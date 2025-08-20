@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 19d6f5b fix: (test): apply correct date mock to parser unit test (0 seconds ago) <Bryce>
-- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (88 seconds ago) <Bryce>
-- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (3 minutes ago) <Bryce>
-- b1b82ac feat: (core): implement task number recycling (19 minutes ago) <Bryce>
-- c02cba9 feat: (core): implement task numbering processor (21 minutes ago) <Bryce>
-- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (26 minutes ago) <Bryce>
-- 4bdd09c fix: (test): correct mock and assertions in CLI tests (28 minutes ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (30 minutes ago) <Bryce>
-- 4f06367 test: (test): update import path in e2e test after refactor (31 minutes ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (32 minutes ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (33 minutes ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (35 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (36 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (37 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (38 minutes ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (40 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (40 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (43 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (62 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (65 minutes ago) <Bryce>
+- d91abdc feat: (recurrence): implement advanced recurrence processing (0 seconds ago) <Bryce>
+- ba0b083 fix: (test): apply correct date mock to parser unit test (80 seconds ago) <Bryce>
+- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (3 minutes ago) <Bryce>
+- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (4 minutes ago) <Bryce>
+- b1b82ac feat: (core): implement task number recycling (20 minutes ago) <Bryce>
+- c02cba9 feat: (core): implement task numbering processor (23 minutes ago) <Bryce>
+- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (27 minutes ago) <Bryce>
+- 4bdd09c fix: (test): correct mock and assertions in CLI tests (29 minutes ago) <Bryce>
+- 124cee2 feat: (cli): implement 'list' command with tag filtering (32 minutes ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (33 minutes ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (33 minutes ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (35 minutes ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (36 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (38 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (39 minutes ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (40 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (41 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (42 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (44 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (63 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -175,19 +175,71 @@ The last 20 commits to the repository.
 """
 Tests for advanced recurrence parsing and processing.
 """
+from datetime import date
 from src.parser import Parser
+from src.processor import RecurrenceProcessor
+from src.task import Task
 
 def test_key_value_recurrence_parsing():
     """
     Tests that the parser correctly extracts key-value recurrence rules.
     """
     parser = Parser()
-    task = parser._parse_line("Weekly meeting r:freq=weekly;by=thursday", is_ghost=True)
+    task = parser._parse_line("Weekly meeting r:freq=weekly;byday=TH", is_ghost=True)
     
     assert isinstance(task.recurrence, dict)
     assert task.recurrence.get("freq") == "weekly"
-    assert task.recurrence.get("by") == "thursday"
+    assert task.recurrence.get("byday") == "TH"
     assert task.description == "Weekly meeting"
+
+def test_recurrence_spawning_and_updating(mocker):
+    """
+    Tests that a new task is spawned and the ghost's date is updated.
+    """
+    today = date(2025, 8, 20) # A Wednesday
+    mocker.patch('src.processor.date.today', return_value=today)
+
+    ghost_task = Task(
+        raw_line="Clean kitchen r:freq=weekly;byday=FR",
+        description="Clean kitchen",
+        is_ghost=True,
+        recurrence={"freq": "weekly", "byday": "FR"}, # Every Friday
+        next_recurrence_date=date(2025, 8, 15) # Last Friday (due)
+    )
+    
+    processor = RecurrenceProcessor()
+    new_tasks = processor.process([ghost_task])
+
+    # 1. A new task should be spawned for last Friday
+    assert len(new_tasks) == 1
+    spawned_task = new_tasks[0]
+    assert spawned_task.description == "Clean kitchen"
+    assert spawned_task.due_date == date(2025, 8, 15)
+    assert spawned_task.is_ghost is False
+
+    # 2. The ghost's next_recurrence_date should be updated to this coming Friday
+    assert ghost_task.next_recurrence_date == date(2025, 8, 22)
+
+def test_initial_recurrence_date_setting(mocker):
+    """
+    Tests that a ghost task with no rd: gets its first date calculated correctly.
+    """
+    today = date(2025, 8, 20) # A Wednesday
+    mocker.patch('src.processor.date.today', return_value=today)
+
+    ghost_task = Task(
+        raw_line="Plan weekend r:freq=weekly;byday=TH",
+        description="Plan weekend",
+        is_ghost=True,
+        recurrence={"freq": "weekly", "byday": "TH"}, # Every Thursday
+        next_recurrence_date=None # Should be set by the processor
+    )
+    
+    processor = RecurrenceProcessor()
+    processor.process([ghost_task])
+
+    # The next Thursday from Wed, Aug 20 is Aug 21.
+    assert ghost_task.next_recurrence_date == date(2025, 8, 21)
 
 ###--- END: tests/test_recurrence.py ---###
 
@@ -523,38 +575,96 @@ def test_prefix_based_statuses():
 Contains Processors that apply logic and transformations to a list of tasks.
 """
 import logging
-from typing import List
-from datetime import date
-# NOTE: Removed unused imports for now, will add back dateutil when logic is complete
+from typing import List, Dict, Any
+from datetime import date, datetime, time
+from dateutil.rrule import rrule, rrulestr, DAILY, WEEKLY, MONTHLY, YEARLY
+from dateutil.parser import parse as parse_date
 from src.task import Task
 
 logger = logging.getLogger(__name__)
 
 class RecurrenceProcessor:
     """
-    Handles spawning of new tasks based on recurrence rules.
-    (This is a placeholder and will be fully implemented next)
+    Handles spawning of new tasks based on advanced recurrence rules.
     """
     def process(self, tasks: List[Task]) -> List[Task]:
-        logger.info("Skipping recurrence processing (not fully implemented).")
-        return [] # Return an empty list of new tasks for now
+        """
+        Checks for due recurring tasks, spawns new tasks, and updates ghost tasks.
+        """
+        logger.info("Processing recurring tasks...")
+        newly_spawned_tasks = []
+        today = date.today()
 
+        ghost_tasks = [task for task in tasks if task.is_ghost and not task.is_completed]
 
+        for ghost in ghost_tasks:
+            if ghost.next_recurrence_date is None:
+                # First run for this ghost, calculate its first recurrence date
+                self._set_initial_recurrence_date(ghost)
+            
+            # Check if the task is due to spawn
+            if ghost.next_recurrence_date and ghost.next_recurrence_date <= today:
+                # Spawn a new task for each due date from the last check until today
+                last_due = ghost.next_recurrence_date
+                while last_due <= today:
+                    new_task = self._spawn_task(ghost, due_date=last_due)
+                    newly_spawned_tasks.append(new_task)
+                    
+                    # Calculate the next occurrence
+                    next_due = self._calculate_next_occurrence(ghost, from_date=last_due)
+                    if next_due == last_due: # Failsafe for invalid rules
+                        logger.error(f"Recurrence rule for '{ghost.description}' is not advancing.")
+                        break
+                    last_due = next_due
+                
+                ghost.next_recurrence_date = last_due # Update ghost with the next future date
+
+        return newly_spawned_tasks
+
+    def _spawn_task(self, ghost: Task, due_date: date) -> Task:
+        """Creates a new non-ghost task from a ghost template."""
+        return Task(
+            raw_line=ghost.description,
+            description=ghost.description,
+            priority=ghost.priority,
+            tags=ghost.tags.copy(),
+            due_date=due_date,
+            is_ghost=False
+        )
+
+    def _set_initial_recurrence_date(self, ghost: Task):
+        """Calculates the first upcoming recurrence date for a new ghost task."""
+        ghost.next_recurrence_date = self._calculate_next_occurrence(ghost, from_date=date.today())
+        logger.info(f"Set initial recurrence date for '{ghost.description}' to {ghost.next_recurrence_date}")
+
+    def _calculate_next_occurrence(self, ghost: Task, from_date: date) -> date:
+        """Uses dateutil to find the next occurrence based on the rule."""
+        if not ghost.recurrence:
+            return from_date + timedelta(days=9999) # Effectively disable if no rule
+        
+        # Convert our rule dict to something rrulestr can understand
+        rule_parts = [f"{k.upper()}={v}" for k, v in ghost.recurrence.items()]
+        rule_str = f"DTSTART:{from_date.strftime('%Y%m%d')}\nRRULE:{';'.join(rule_parts)}"
+        
+        try:
+            rule = rrulestr(rule_str, ignoretz=True)
+            next_date = rule.after(datetime.combine(from_date, time(0, 0)))
+            return next_date.date() if next_date else from_date
+        except Exception as e:
+            logger.error(f"Could not parse recurrence rule for '{ghost.description}': {e}")
+            return from_date
+
+# ... (NumberingProcessor, ProjectProcessor, StatusProcessor remain the same)
 class NumberingProcessor:
-    """
-    A processor to handle assigning the first available numbers to unnumbered tasks.
-    """
     def process(self, tasks: List[Task]):
         logger.info("Assigning numbers to new tasks...")
         used_numbers = {task.number for task in tasks if task.number is not None}
         next_number = 1
         for task in tasks:
             if task.number is None:
-                while next_number in used_numbers:
-                    next_number += 1
+                while next_number in used_numbers: next_number += 1
                 task.number = next_number
                 used_numbers.add(next_number)
-                logger.info(f"Assigned recycled number {next_number} to task: '{task.description}'")
 
 class ProjectProcessor:
     def process(self, tasks: List[Task]):
