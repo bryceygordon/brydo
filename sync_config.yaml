@@ -30,6 +30,7 @@ files_to_embed:
 - src/display.py
 - tests/test_cli.py
 - tests/test_numbering_processor.py
+- tests/test_recurrence.py
 files_to_ignore:
 - .venv
 - .git

@@ -4,7 +4,7 @@ Contains the Parser class for converting raw text lines into Task objects.
 """
 import logging
 import re
-from typing import List, Optional
+from typing import List, Optional, Dict
 from datetime import datetime, date
 from src.task import Task
 
@@ -12,23 +12,31 @@ logger = logging.getLogger(__name__)
 
 class Parser:
     """
-    Parses a list of raw strings from todo.txt into a list of Task objects,
-    including establishing parent-child relationships for projects.
+    Parses a list of raw strings from todo.txt into a list of Task objects.
     """
-    def parse_lines(self, raw_lines: List[str]) -> List[Task]:
+    def parse_lines(self, tasks_raw: List[str], ghosts_raw: List[str] = None) -> List[Task]:
         """
-        Converts raw text lines into structured Task objects.
+        Parses both regular tasks and ghost tasks from their raw lines.
         """
-        tasks = []
-        parent_stack = [] # A stack to keep track of the current parent at each indent level
-
-        for line in raw_lines:
-            if not line.strip() or line.strip().startswith('#'):
-                continue
+        if ghosts_raw is None:
+            ghosts_raw = []
             
-            task = self._parse_line(line)
+        tasks = self._parse_task_list(tasks_raw, is_ghost=False)
+        ghosts = self._parse_task_list(ghosts_raw, is_ghost=True)
+        
+        all_tasks = tasks + ghosts
+        
+        logger.info(f"Parsed {len(tasks)} regular and {len(ghosts)} ghost tasks.")
+        return all_tasks
 
-            # Determine parent-child relationships based on indentation
+    def _parse_task_list(self, raw_lines: List[str], is_ghost: bool) -> List[Task]:
+        tasks = []
+        parent_stack = []
+        for line in raw_lines:
+            if not line.strip() or line.strip().startswith('#'): continue
+            
+            task = self._parse_line(line, is_ghost=is_ghost)
+            
             while parent_stack and task.indentation_level <= parent_stack[-1].indentation_level:
                 parent_stack.pop()
             
@@ -39,16 +47,13 @@ class Parser:
             
             parent_stack.append(task)
             tasks.append(task)
-            
-        logger.info(f"Parsed {len(tasks)} tasks and established project hierarchies.")
         return tasks
 
-    def _parse_line(self, raw_line: str) -> Task:
+    def _parse_line(self, raw_line: str, is_ghost: bool = False) -> Task:
         """
         Parses a single line into a Task object.
         """
         line = raw_line
-        # ... (Rest of the parsing logic remains the same)
         leading_spaces = len(line) - len(line.lstrip(' '))
         indentation_level = leading_spaces // 4
         line = line.strip()
@@ -64,7 +69,7 @@ class Parser:
             number = int(num_match.group(1))
             line = line[num_match.end():].strip()
 
-        def extract_date(pattern: str, text: str) -> (Optional[date], str):
+        def extract_date(pattern: str, text: str):
             match = re.search(pattern, text)
             if not match: return None, text
             try:
@@ -78,10 +83,21 @@ class Parser:
         creation_date, line = extract_date(r'\sc:(\d{4}-\d{2}-\d{2})', line)
         due_date, line = extract_date(r'\sd:(\d{4}-\d{2}-\d{2})', line)
         start_date, line = extract_date(r'\ss:(\d{4}-\d{2}-\d{2})', line)
+        next_recurrence_date, line = extract_date(r'\srd:(\d{4}-\d{2}-\d{2})', line)
 
-        if creation_date is None:
+        if creation_date is None and not is_ghost:
             creation_date = date.today()
 
+        recurrence = None
+        recurrence_match = re.search(r'\sr:(\S+)', line)
+        if recurrence_match:
+            rule_str = recurrence_match.group(1)
+            line = line.replace(recurrence_match.group(0), '')
+            try:
+                recurrence = dict(item.split("=") for item in rule_str.split(";"))
+            except ValueError:
+                recurrence = {"rule": rule_str} # Handle simple rules like r:daily
+                
         tags = re.findall(r'@(\S+)', line)
         line = re.sub(r'\s*@\S+', '', line).strip()
 
@@ -103,5 +119,7 @@ class Parser:
             is_completed=is_completed, indentation_level=indentation_level,
             number=number, creation_date=creation_date,
             due_date=due_date, start_date=start_date,
+            is_ghost=is_ghost, recurrence=recurrence,
+            next_recurrence_date=next_recurrence_date,
             tags=tags, priority=priority
         )
