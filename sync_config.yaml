@@ -7,6 +7,10 @@ files_to_embed:
 - src/config.py
 - src/logger.py
 - todo.log
+- pyproject.toml
+- src/lock.py
+- tests/test_config.py
+- tests/test_lock.py
 files_to_ignore:
 - .venv
 - .git
@@ -24,3 +28,7 @@ files_to_ignore:
 - rclone-filter
 - update_state.py
 - PROJECT_STATE.md.kate-swp
+- .pytest_cache
+- src/__init__.py
+- tests/__init__.py
+- todo.bak

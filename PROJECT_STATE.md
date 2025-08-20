@@ -141,17 +141,42 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- f1f7a6d feat: setup core application structure and configuration (0 seconds ago) <Bryce>
-- 39408aa chore: updated meta prompt (5 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (12 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (19 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (19 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (29 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (32 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (33 minutes ago) <Bryce>
+- 3471a35 feat: (core): implement testing framework and file lock (0 seconds ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (6 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (12 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (19 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (26 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (26 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (36 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (38 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (39 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ---
+### `tests/test_lock.py`
+###--- START: tests/test_lock.py ---###
+
+###--- END: tests/test_lock.py ---###
+
+---
+### `tests/test_config.py`
+###--- START: tests/test_config.py ---###
+
+###--- END: tests/test_config.py ---###
+
+---
+### `src/lock.py`
+###--- START: src/lock.py ---###
+
+###--- END: src/lock.py ---###
+
+---
+### `pyproject.toml`
+###--- START: pyproject.toml ---###
+
+###--- END: pyproject.toml ---###
+---
+
 ### `todo.log`
 ###--- START: todo.log ---###
 
