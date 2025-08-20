@@ -143,19 +143,38 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 7af9017 chore: inject file content into roadmap (0 seconds ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (14 seconds ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (3 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (10 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (15 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (22 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (29 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (29 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (39 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (41 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (42 minutes ago) <Bryce>
+- 44de4cf feat: (parser): implement basic parser and safe file I/O (0 seconds ago) <Bryce>
+- b218111 chore: inject file content into roadmap (4 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (5 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (8 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (14 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (19 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (26 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (33 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (33 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (43 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (46 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (47 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
+---
+### `tests/test_parser.py`
+###--- START: tests/test_parser.py ---###
+
+###--- END: tests/test_parser.py ---###
+
+---
+### `src/parser.py`
+###--- START: src/parser.py ---###
+
+###--- END: src/parser.py ---###
+
+---
+### `src/file_manager.py`
+###--- START: src/file_manager.py ---###
+
+###--- END: src/file_manager.py ---###
+
 ---
 ### `tests/test_task.py`
 ###--- START: tests/test_task.py ---###

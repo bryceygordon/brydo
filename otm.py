@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Obsidian Task Manager (otm)
+Brydo Task Manager (otm)
 
 Main entry point for the command-line interface.
 """
@@ -9,6 +9,7 @@ import sys
 from src.logger import setup_logging
 from src.config import Config
 from src.lock import acquire_lock, release_lock
+from src.parser import Parser
 
 def main():
     """
@@ -24,7 +25,13 @@ def main():
         logger.info("Application starting...")
         config = Config(filepath='todo.txt')
         logger.info("Configuration loaded successfully.")
-        # Business logic will go here in the future
+        
+        parser = Parser()
+        tasks = parser.parse_lines(config.tasks_raw)
+
+        # For now, we just print the number of parsed tasks
+        logger.info(f"Successfully parsed {len(tasks)} tasks from the file.")
+
         logger.info("Application finished.")
 
     except FileNotFoundError as e:
@@ -37,4 +44,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
