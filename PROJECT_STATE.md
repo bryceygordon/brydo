@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- d63fba4 feat: (cli): add init command and backup functionality (0 seconds ago) <Bryce>
-- e39d6ca fix: (core): fully implement processor logic and fix test failures (80 seconds ago) <Bryce>
-- 69509ee feat: (core): implement alias and constructor processors (4 minutes ago) <Bryce>
-- e4f2835 fix: (test): apply correct date mock to recurrence tests (5 minutes ago) <Bryce>
-- 1f667ec feat: (recurrence): implement advanced recurrence processing (6 minutes ago) <Bryce>
-- ba0b083 fix: (test): apply correct date mock to parser unit test (8 minutes ago) <Bryce>
-- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (9 minutes ago) <Bryce>
-- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (10 minutes ago) <Bryce>
-- b1b82ac feat: (core): implement task number recycling (26 minutes ago) <Bryce>
-- c02cba9 feat: (core): implement task numbering processor (29 minutes ago) <Bryce>
-- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (34 minutes ago) <Bryce>
-- 4bdd09c fix: (test): correct mock and assertions in CLI tests (36 minutes ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (38 minutes ago) <Bryce>
-- 4f06367 test: (test): update import path in e2e test after refactor (39 minutes ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (40 minutes ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (41 minutes ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (43 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (44 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (45 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (46 minutes ago) <Bryce>
+- ecef6b6 test: (test): apply definitive date mock pattern to all CLI tests (0 seconds ago) <Bryce>
+- f7ed3b9 feat: (cli): add init command and backup functionality (8 minutes ago) <Bryce>
+- e39d6ca fix: (core): fully implement processor logic and fix test failures (9 minutes ago) <Bryce>
+- 69509ee feat: (core): implement alias and constructor processors (12 minutes ago) <Bryce>
+- e4f2835 fix: (test): apply correct date mock to recurrence tests (13 minutes ago) <Bryce>
+- 1f667ec feat: (recurrence): implement advanced recurrence processing (14 minutes ago) <Bryce>
+- ba0b083 fix: (test): apply correct date mock to parser unit test (16 minutes ago) <Bryce>
+- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (17 minutes ago) <Bryce>
+- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (18 minutes ago) <Bryce>
+- b1b82ac feat: (core): implement task number recycling (34 minutes ago) <Bryce>
+- c02cba9 feat: (core): implement task numbering processor (37 minutes ago) <Bryce>
+- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (42 minutes ago) <Bryce>
+- 4bdd09c fix: (test): correct mock and assertions in CLI tests (44 minutes ago) <Bryce>
+- 124cee2 feat: (cli): implement 'list' command with tag filtering (46 minutes ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (47 minutes ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (48 minutes ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (49 minutes ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (51 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (52 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (53 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -470,37 +470,35 @@ from otm import cli
 import os
 
 def test_init_command(tmp_path):
-    """
-    Tests that the 'init' command creates a new todo file.
-    """
     runner = CliRunner()
     with runner.isolated_filesystem(temp_dir=tmp_path):
         result = runner.invoke(cli, ['init'])
         assert result.exit_code == 0
         assert "Created a new file" in result.output
         assert os.path.exists('todo.txt')
-        
-        # Test that it doesn't overwrite an existing file
         result_rerun = runner.invoke(cli, ['init'])
         assert "already exists" in result_rerun.output
 
 def test_process_command_with_backup(tmp_path):
-    """
-    Tests that the --backup flag creates a .bak file.
-    """
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\na task\n###---todo end---###")
-    
     runner = CliRunner()
     with runner.isolated_filesystem(temp_dir=tmp_path):
         result = runner.invoke(cli, ['process', '--file', str(todo_file), '--backup'])
         assert result.exit_code == 0
         assert os.path.exists(f"{todo_file}.bak")
 
-# ... (other tests remain the same)
 def test_process_command(tmp_path, mocker):
+    """
+    Tests the 'process' command of the CLI.
+    """
+    # DEFINITIVE FIX: Use the full, robust mocking pattern
     mock_today = date(2025, 8, 20)
-    mocker.patch('src.parser.date.today', return_value=mock_today)
+    mock_parser_date = mocker.patch('src.parser.date')
+    mock_parser_date.today.return_value = mock_today
+    mock_processor_date = mocker.patch('src.processor.date')
+    mock_processor_date.today.return_value = mock_today
+    
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\na task\n###---todo end---###")
     runner = CliRunner()
@@ -528,7 +526,16 @@ def test_add_command(tmp_path):
     assert "A new test task" in todo_file.read_text()
 
 def test_done_command(tmp_path, mocker):
-    mocker.patch('src.parser.date.today')
+    """
+    Tests that the 'done' command marks a task as done.
+    """
+    # DEFINITIVE FIX: Use the full, robust mocking pattern
+    mock_today = date(2025, 8, 20)
+    mock_parser_date = mocker.patch('src.parser.date')
+    mock_parser_date.today.return_value = mock_today
+    mock_processor_date = mocker.patch('src.processor.date')
+    mock_processor_date.today.return_value = mock_today
+    
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\nan existing task\n###---todo end---###\n")
     runner = CliRunner()

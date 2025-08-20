@@ -7,37 +7,35 @@ from otm import cli
 import os
 
 def test_init_command(tmp_path):
-    """
-    Tests that the 'init' command creates a new todo file.
-    """
     runner = CliRunner()
     with runner.isolated_filesystem(temp_dir=tmp_path):
         result = runner.invoke(cli, ['init'])
         assert result.exit_code == 0
         assert "Created a new file" in result.output
         assert os.path.exists('todo.txt')
-        
-        # Test that it doesn't overwrite an existing file
         result_rerun = runner.invoke(cli, ['init'])
         assert "already exists" in result_rerun.output
 
 def test_process_command_with_backup(tmp_path):
-    """
-    Tests that the --backup flag creates a .bak file.
-    """
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\na task\n###---todo end---###")
-    
     runner = CliRunner()
     with runner.isolated_filesystem(temp_dir=tmp_path):
         result = runner.invoke(cli, ['process', '--file', str(todo_file), '--backup'])
         assert result.exit_code == 0
         assert os.path.exists(f"{todo_file}.bak")
 
-# ... (other tests remain the same)
 def test_process_command(tmp_path, mocker):
+    """
+    Tests the 'process' command of the CLI.
+    """
+    # DEFINITIVE FIX: Use the full, robust mocking pattern
     mock_today = date(2025, 8, 20)
-    mocker.patch('src.parser.date.today', return_value=mock_today)
+    mock_parser_date = mocker.patch('src.parser.date')
+    mock_parser_date.today.return_value = mock_today
+    mock_processor_date = mocker.patch('src.processor.date')
+    mock_processor_date.today.return_value = mock_today
+    
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\na task\n###---todo end---###")
     runner = CliRunner()
@@ -65,7 +63,16 @@ def test_add_command(tmp_path):
     assert "A new test task" in todo_file.read_text()
 
 def test_done_command(tmp_path, mocker):
-    mocker.patch('src.parser.date.today')
+    """
+    Tests that the 'done' command marks a task as done.
+    """
+    # DEFINITIVE FIX: Use the full, robust mocking pattern
+    mock_today = date(2025, 8, 20)
+    mock_parser_date = mocker.patch('src.parser.date')
+    mock_parser_date.today.return_value = mock_today
+    mock_processor_date = mocker.patch('src.processor.date')
+    mock_processor_date.today.return_value = mock_today
+    
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\nan existing task\n###---todo end---###\n")
     runner = CliRunner()
