@@ -20,12 +20,13 @@
 > 5.  **Source First:** All code changes will be made directly to the source code files (`.py`, `.yaml`, `.md` etc.).
 > 6.  **Patch Style:** The AI assistant will provide code changes as full, corrected functions/classes with instructions to "replace" the corresponding file.
 > 7.  **Quality Check & Commit (The Chore):** After each significant feature or fix, the test suite must be run (`./run_tests.sh`). If all tests pass, the `./commit.py` script must be run to sync the `PROJECT_STATE.md` and commit all changes to Git.
-> 8. **Testing & Testing evolution:** For every new feature, we add a new test. For every bug we fix, we first write a test that fails because of the bug, and then confirm the test passes after the fix is applied.
+> 8. **Shell Command Execution:** All file creation and modification steps will be provided as a single, copy-paste-ready shell command block. This block will use heredoc syntax (e.g., `cat << 'EOF' > filename`) to create or overwrite files, ensuring a seamless terminal workflow.
+> 9. **Testing & Testing evolution:** For every new feature, we add a new test. For every bug we fix, we first write a test that fails because of the bug, and then confirm the test passes after the fix is applied.
 > **Code Quality & Conventions:**
-> 9.  **Code Style:** All Python code will adhere to the PEP 8 style guide to ensure consistency and readability.
-> 10.  **Commit Messages:** All Git commits will follow the "Conventional Commits" specification (e.g., `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`). Where AI anticipates a commit it will provide the appropriate specification and message.
-> 11. **AI commit awareness:** AI will read the latest commits and ensure they are happy with what has been done before proceeding.
-> 12.  **Self Policing AI:** AI will  police its own work being sure to test it against this charter. before posting the end result. If it does not pass the charter it is illegal. If the AI feels it needs to deviate it will ask for permission before it does. AI will pay extremely close attention to ensuring existing functionality is not accidentally omitted in patching.
+> 10.  **Code Style:** All Python code will adhere to the PEP 8 style guide to ensure consistency and readability.
+> 11.  **Commit Messages:** All Git commits will follow the "Conventional Commits" specification (e.g., `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`). Where AI anticipates a commit it will provide the appropriate specification and message.
+> 12. **AI commit awareness:** AI will read the latest commits and ensure they are happy with what has been done before proceeding.
+> 13.  **Self Policing AI:** AI will  police its own work being sure to test it against this charter. before posting the end result. If it does not pass the charter it is illegal. If the AI feels it needs to deviate it will ask for permission before it does. AI will pay extremely close attention to ensuring existing functionality is not accidentally omitted in patching.
 >
 >**Design Philosophy:**
 > Modular Plug-and-Play Architecture
@@ -59,6 +60,7 @@ The goal of this phase is to establish a robust framework for development, inclu
 
 -   [ ] **Project Structure**: Create the initial directory structure (`src`, `tests`, `docs`).
 -   [ ] **Configuration Management**: Implement a class/module to parse `todo.txt` and load settings from all sections (tags, aliases, defaults).
+-   [ ] **initial setup script**: this project needs a way to set itself up influding the todo.txt with all the fenced sections pre populated
 -   [ ] **Centralized Logging**: Set up a logging module to handle all informational messages and errors, writing to a `todo.log` file.
 -   [ ] **Testing Framework**: Configure `pytest` as our testing framework. Create the first test file in the `tests/` directory.
 -   [ ] **File Locking Mechanism**:
@@ -141,9 +143,10 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 34bf912 feat: (task): create Task class to represent a to-do item (0 seconds ago) <Bryce>
+- 7af9017 chore: inject file content into roadmap (0 seconds ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (14 seconds ago) <Bryce>
 - 55909f2 feat: (core): implement testing framework and file lock (3 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (9 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (10 minutes ago) <Bryce>
 - 39408aa chore: updated meta prompt (15 minutes ago) <Bryce>
 - b704ecc chore: updated roadmap (22 minutes ago) <Bryce>
 - eb0bdea chore: inject roadmap (29 minutes ago) <Bryce>
@@ -157,11 +160,77 @@ The last 20 commits to the repository.
 ### `tests/test_task.py`
 ###--- START: tests/test_task.py ---###
 
+"""
+Tests for the Task class in src.task.
+"""
+from src.task import Task
+
+def test_task_instantiation():
+    """
+    Tests that a Task object can be created with default values.
+    """
+    raw_line = "this is a basic task"
+    task = Task(raw_line=raw_line, description="this is a basic task")
+
+    assert task.raw_line == raw_line
+    assert task.description == "this is a basic task"
+    assert task.number is None
+    assert task.is_completed is False
+    assert task.priority == 0
+    assert task.due_date is None
+    assert task.tags == []
+    assert task.virtual_tags == []
+    assert task.indentation_level == 0
+    assert task.parent is None
+
 ###--- END: tests/test_task.py ---###
 
 ---
 ### `src/task.py`
 ###--- START: src/task.py ---###
+
+# src/task.py
+"""
+Defines the Task class, which represents a single to-do item.
+"""
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Optional, List
+
+@dataclass
+class Task:
+    """
+    A structured representation of a single to-do item.
+    """
+    # Core Attributes
+    raw_line: str
+    description: str
+    
+    # Metadata
+    number: Optional[int] = None
+    is_completed: bool = False
+    priority: int = 0
+    
+    # Date Information
+    due_date: Optional[date] = None
+    start_date: Optional[date] = None
+    
+    # Tags & Recurrence
+    tags: List[str] = field(default_factory=list)
+    virtual_tags: List[str] = field(default_factory=list)
+    recurrence_rule: Optional[str] = None
+    
+    # Project/Subtask Information
+    indentation_level: int = 0
+    parent: Optional['Task'] = None
+
+    def __repr__(self):
+        """
+        Provides a developer-friendly representation of the Task object.
+        """
+        num = f"#{self.number}" if self.number else ""
+        status = "[x]" if self.is_completed else "[ ]"
+        return f"<Task {status}{num} '{self.description[:30]}...'>"
 
 ###--- END: src/task.py ---###
 
@@ -169,11 +238,66 @@ The last 20 commits to the repository.
 ### `tests/test_lock.py`
 ###--- START: tests/test_lock.py ---###
 
+"""
+Tests for the file locking mechanism in src.lock.
+"""
+import os
+from src.lock import acquire_lock, release_lock, LOCK_FILE
+
+def test_lock_acquire_and_release(tmp_path):
+    """
+    Tests the basic acquire and release cycle of the lock.
+    """
+    # Change directory to temp path to contain the lock file
+    os.chdir(tmp_path)
+
+    # 1. Acquire lock
+    assert acquire_lock() is True
+    assert os.path.exists(LOCK_FILE)
+
+    # 2. Try to acquire lock again (should fail)
+    assert acquire_lock() is False
+
+    # 3. Release lock
+    release_lock()
+    assert not os.path.exists(LOCK_FILE)
+
+    # 4. Re-acquire lock (should succeed)
+    assert acquire_lock() is True
+    release_lock() # Cleanup
+
 ###--- END: tests/test_lock.py ---###
 
 ---
 ### `tests/test_config.py`
 ###--- START: tests/test_config.py ---###
+
+"""
+Tests for the Config class in src.config.
+"""
+import pytest
+from src.config import Config
+
+def test_config_loads_successfully(tmp_path):
+    """
+    Tests that the Config class initializes correctly when todo.txt exists.
+    """
+    # Create a dummy todo.txt file with a todo section
+    todo_content = "###---todo---###\na task\n###---todo end---###"
+    p = tmp_path / "todo.txt"
+    p.write_text(todo_content)
+
+    # Initialize Config with the path to the dummy file
+    config = Config(filepath=p)
+    assert config.filepath == p
+    assert config.tasks_raw == ["a task"]
+
+def test_config_raises_error_if_file_not_found():
+    """
+    Tests that Config raises FileNotFoundError if the todo.txt file doesn't exist.
+    """
+    with pytest.raises(FileNotFoundError):
+        Config(filepath="non_existent_file.txt")
 
 ###--- END: tests/test_config.py ---###
 
@@ -181,11 +305,59 @@ The last 20 commits to the repository.
 ### `src/lock.py`
 ###--- START: src/lock.py ---###
 
+"""
+Handles file-based locking to prevent concurrent script execution.
+"""
+import os
+import logging
+
+logger = logging.getLogger(__name__)
+LOCK_FILE = ".todo.lock"
+
+def acquire_lock():
+    """
+    Acquires a lock by creating a .todo.lock file.
+
+    Returns:
+        bool: True if the lock was acquired, False otherwise.
+    """
+    if os.path.exists(LOCK_FILE):
+        logger.error("Lock file already exists. Another instance may be running.")
+        return False
+    try:
+        with open(LOCK_FILE, 'w', encoding='utf-8') as f:
+            f.write(str(os.getpid()))
+        logger.info(f"Lock acquired. PID: {os.getpid()}")
+        return True
+    except IOError as e:
+        logger.error(f"Failed to acquire lock: {e}")
+        return False
+
+def release_lock():
+    """
+    Releases the lock by deleting the .todo.lock file.
+    """
+    if os.path.exists(LOCK_FILE):
+        try:
+            os.remove(LOCK_FILE)
+            logger.info("Lock released.")
+        except IOError as e:
+            logger.error(f"Failed to release lock: {e}")
+
 ###--- END: src/lock.py ---###
 
 ---
 ### `pyproject.toml`
 ###--- START: pyproject.toml ---###
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "otm"
+version = "0.1.0"
+packages = [{find = {where = "src"}}]
 
 ###--- END: pyproject.toml ---###
 ---
@@ -193,11 +365,62 @@ The last 20 commits to the repository.
 ### `todo.log`
 ###--- START: todo.log ---###
 
+2025-08-20 20:58:50 - root - INFO - Logging has been setup.
+2025-08-20 20:58:50 - __main__ - INFO - Application starting...
+2025-08-20 20:58:50 - src.config - INFO - Loading and parsing configuration from: todo.txt
+2025-08-20 20:58:50 - src.config - WARNING - Section 'constructers' not found in the file.
+2025-08-20 20:58:50 - src.config - ERROR - Error parsing YAML content in todo.txt: while scanning for the next token
+found character '@' that cannot start any token
+  in "<unicode string>", line 2, column 1:
+    @tags
+    ^
+2025-08-20 20:58:50 - __main__ - INFO - Configuration loaded successfully.
+2025-08-20 20:58:50 - __main__ - INFO - Application finished.
+
 ###--- END: todo.log ---###
 
 ---
 ### `src/logger.py`
 ###--- START: src/logger.py ---###
+
+# src/logger.py
+"""
+Configures the centralized logging system for the application.
+"""
+import logging
+import sys
+
+def setup_logging():
+    """
+    Sets up logging to both a file (todo.log) and the console.
+    """
+    # Create a logger object
+    logger = logging.getLogger()
+    logger.setLevel(logging.INFO) # Set the lowest level of logging to capture
+
+    # Create a formatter
+    formatter = logging.Formatter(
+        '%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S'
+    )
+
+    # File handler - logs to todo.log
+    file_handler = logging.FileHandler('todo.log')
+    file_handler.setLevel(logging.INFO)
+    file_handler.setFormatter(formatter)
+
+    # Console handler - logs to stdout
+    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler.setLevel(logging.INFO)
+    console_handler.setFormatter(formatter)
+
+    # Add handlers to the logger
+    # Check if handlers have already been added to avoid duplication
+    if not logger.handlers:
+        logger.addHandler(file_handler)
+        logger.addHandler(console_handler)
+
+    logging.info("Logging has been setup.")
 
 ###--- END: src/logger.py ---###
 
@@ -205,15 +428,156 @@ The last 20 commits to the repository.
 ### `src/config.py`
 ###--- START: src/config.py ---###
 
+# src/config.py
+"""
+Handles the loading and parsing of the todo.txt file, including all configuration sections.
+"""
+import logging
+import os
+import re
+import yaml
+
+# Initialize logger
+logger = logging.getLogger(__name__)
+
+class Config:
+    """
+    Manages the application configuration by parsing the todo.txt file.
+    """
+    def __init__(self, filepath='todo.txt'):
+        """
+        Initializes the Config object.
+
+        Args:
+            filepath (str): The path to the todo.txt file.
+        """
+        self.filepath = filepath
+        self.tasks_raw = []
+        self.tags_config = {}
+        self.aliases_config = {}
+        self.constructors_config = {}
+        self.defaults_config = {}
+
+        if not os.path.exists(self.filepath):
+            logger.error(f"Configuration file not found at: {self.filepath}")
+            raise FileNotFoundError(f"todo.txt not found at the specified path: {self.filepath}")
+
+        self._load_and_parse_file()
+
+    def _load_and_parse_file(self):
+        """
+        Loads the content of the todo.txt file and parses it into sections.
+        """
+        logger.info(f"Loading and parsing configuration from: {self.filepath}")
+        try:
+            with open(self.filepath, 'r', encoding='utf-8') as f:
+                content = f.read()
+
+            self.tasks_raw = self._extract_section(content, 'todo')
+            
+            tags_content = self._extract_section(content, 'tags', is_yaml=True)
+            aliases_content = self._extract_section(content, 'alias', is_yaml=True)
+            constructors_content = self._extract_section(content, 'constructers', is_yaml=True)
+            defaults_content = self._extract_section(content, 'default values', is_yaml=True)
+
+            if tags_content:
+                self.tags_config = yaml.safe_load('\n'.join(tags_content)) or {}
+            if aliases_content:
+                self.aliases_config = yaml.safe_load('\n'.join(aliases_content)) or {}
+            if constructors_content:
+                self.constructors_config = yaml.safe_load('\n'.join(constructors_content)) or {}
+            if defaults_content:
+                self.defaults_config = yaml.safe_load('\n'.join(defaults_content)) or {}
+            
+            logger.info("Successfully parsed all configuration sections.")
+
+        except yaml.YAMLError as e:
+            logger.error(f"Error parsing YAML content in {self.filepath}: {e}")
+        except Exception as e:
+            logger.error(f"An unexpected error occurred while reading {self.filepath}: {e}")
+
+    def _extract_section(self, content, section_name, is_yaml=False):
+        """
+        Extracts a specific section from the raw file content.
+
+        Args:
+            content (str): The full content of the todo.txt file.
+            section_name (str): The name of the section to extract (e.g., 'todo', 'tags').
+            is_yaml (bool): If True, removes initial comment lines from the section.
+
+        Returns:
+            list: A list of strings, where each string is a line from the section.
+        """
+        pattern = re.compile(
+            rf"###---{re.escape(section_name)}---###\n(.*?)\n###---{re.escape(section_name)} end---###",
+            re.DOTALL
+        )
+        match = pattern.search(content)
+        if not match:
+            logger.warning(f"Section '{section_name}' not found in the file.")
+            return []
+
+        section_content = match.group(1).strip().split('\n')
+        
+        if is_yaml:
+            # For YAML sections, filter out comment lines at the start
+            return [line for line in section_content if not line.strip().startswith('#')]
+            
+        return section_content
+
 ###--- END: src/config.py ---###
 ---
 ### `requirements.txt`
 ###--- START: requirements.txt ---###
 
+# requirements.txt
+PyYAML==6.0.1
+pytest==8.4.0
+
 ###--- END: requirements.txt ---###
 ---
 ### `otm.py`
 ###--- START: otm.py ---###
+
+#!/usr/bin/env python3
+"""
+Obsidian Task Manager (otm)
+
+Main entry point for the command-line interface.
+"""
+import logging
+import sys
+from src.logger import setup_logging
+from src.config import Config
+from src.lock import acquire_lock, release_lock
+
+def main():
+    """
+    Main function to run the application.
+    """
+    setup_logging()
+    logger = logging.getLogger(__name__)
+
+    if not acquire_lock():
+        sys.exit(1) # Exit if lock is not acquired
+
+    try:
+        logger.info("Application starting...")
+        config = Config(filepath='todo.txt')
+        logger.info("Configuration loaded successfully.")
+        # Business logic will go here in the future
+        logger.info("Application finished.")
+
+    except FileNotFoundError as e:
+        logger.error(f"Critical error: {e}")
+    except Exception as e:
+        logger.error(f"An unexpected critical error occurred: {e}", exc_info=True)
+    finally:
+        release_lock()
+
+
+if __name__ == "__main__":
+    main()
 
 ###--- END: otm.py ---###
 ---
