@@ -5,6 +5,7 @@ Contains the Parser class for converting raw text lines into Task objects.
 import logging
 import re
 from typing import List, Optional
+from datetime import datetime
 from src.task import Task
 
 logger = logging.getLogger(__name__)
@@ -36,10 +37,11 @@ class Parser:
 
     def _parse_line(self, raw_line: str) -> Task:
         """
-
         Parses a single line into a Task object.
+
         Args:
             raw_line (str): The raw string for a single task.
+
         Returns:
             Task: The parsed Task object.
         """
@@ -56,34 +58,49 @@ class Parser:
             is_completed = True
             line = line[2:].strip()
 
-        # 3. Task Number (at the start of the line)
+        # 3. Task Number
         number: Optional[int] = None
         num_match = re.match(r'^(\d+)\s', line)
         if num_match:
             number = int(num_match.group(1))
             line = line[num_match.end():].strip()
+        
+        # 4. Dates (due: and start:)
+        due_date_match = re.search(r'\sd:(\d{4}-\d{2}-\d{2})', line)
+        due_date = None
+        if due_date_match:
+            try:
+                due_date = datetime.strptime(due_date_match.group(1), '%Y-%m-%d').date()
+                line = line.replace(due_date_match.group(0), '')
+            except ValueError:
+                logger.warning(f"Invalid due date format found in line: '{raw_line}'")
 
-        # 4. Tags (@word)
+        start_date_match = re.search(r'\ss:(\d{4}-\d{2}-\d{2})', line)
+        start_date = None
+        if start_date_match:
+            try:
+                start_date = datetime.strptime(start_date_match.group(1), '%Y-%m-%d').date()
+                line = line.replace(start_date_match.group(0), '')
+            except ValueError:
+                logger.warning(f"Invalid start date format found in line: '{raw_line}'")
+
+        # 5. Tags (@word)
         tags = re.findall(r'@(\S+)', line)
-        # Remove tags from the line to not interfere with other parsers
         line = re.sub(r'\s*@\S+', '', line).strip()
 
-        # 5. Priorities (! and p: format)
+        # 6. Priorities (! and p: format)
         priority = 0
-        # Handle p:XX format
         priority_match = re.search(r'\sp:(\d+)', line)
         if priority_match:
             priority = int(priority_match.group(1))
-            line = line[:priority_match.start()] + line[priority_match.end():]
-            line = line.strip()
+            line = line.replace(priority_match.group(0), '')
         else:
-            # Handle trailing '!' format
             priority_bangs = re.search(r'(\s!+)$', line)
             if priority_bangs:
                 priority = len(priority_bangs.group(1).replace(" ", ""))
-                line = line[:priority_bangs.start()].strip()
+                line = line[:priority_bangs.start()]
 
-        description = line
+        description = line.strip()
 
         return Task(
             raw_line=raw_line,
@@ -91,6 +108,8 @@ class Parser:
             is_completed=is_completed,
             indentation_level=indentation_level,
             number=number,
+            due_date=due_date,
+            start_date=start_date,
             tags=tags,
             priority=priority,
         )

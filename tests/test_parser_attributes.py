@@ -1,6 +1,7 @@
 """
 Tests for the attribute parsing capabilities of the Parser class.
 """
+from datetime import date
 from src.parser import Parser
 
 def test_parser_handles_task_numbers():
@@ -43,18 +44,37 @@ def test_parser_handles_priority_p_format():
     assert task.priority == 5
     assert task.description == "A task with explicit priority"
 
+def test_parser_handles_due_date():
+    """
+    Tests that the parser correctly handles the d:YYYY-MM-DD format.
+    """
+    parser = Parser()
+    task = parser._parse_line("A task with a deadline d:2025-12-25")
+    assert task.due_date == date(2025, 12, 25)
+    assert task.description == "A task with a deadline"
+
+def test_parser_handles_start_date():
+    """
+    Tests that the parser correctly handles the s:YYYY-MM-DD format.
+    """
+    parser = Parser()
+    task = parser._parse_line("A future task s:2026-01-31")
+    assert task.start_date == date(2026, 1, 31)
+    assert task.description == "A future task"
+
 def test_parser_handles_all_attributes_together():
     """
     Tests that the parser handles a complex line with multiple attributes.
     """
     parser = Parser()
-    line = "x 42 A complex @tagged task with priority p:10 !!"
-    # Note: p: takes precedence over bangs in our current implementation
+    line = "x 42 A complex @tagged task s:2025-08-20 d:2025-08-27 p:10"
     task = parser._parse_line(line)
 
     assert task.is_completed is True
     assert task.number == 42
     assert task.tags == ["tagged"]
     assert task.priority == 10
-    assert task.description == "A complex task with priority !!"
+    assert task.start_date == date(2025, 8, 20)
+    assert task.due_date == date(2025, 8, 27)
+    assert task.description == "A complex task"
 

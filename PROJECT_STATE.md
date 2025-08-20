@@ -143,19 +143,20 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 853b7de feat: (parser): parse task numbers, priorities, and tags (0 seconds ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (2 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (7 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (7 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (10 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (16 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (22 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (28 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (35 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (36 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (46 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (48 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (49 minutes ago) <Bryce>
+- 1195c83 feat: (parser): parse due and start dates (0 seconds ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (61 seconds ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (3 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (8 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (8 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (11 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (17 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (23 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (29 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (36 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (37 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (47 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (49 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (50 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -163,11 +164,125 @@ The last 20 commits to the repository.
 ### `tests/test_parser_attributes.py`
 ###--- START: tests/test_parser_attributes.py ---###
 
+"""
+Tests for the attribute parsing capabilities of the Parser class.
+"""
+from datetime import date
+from src.parser import Parser
+
+def test_parser_handles_task_numbers():
+    """
+    Tests that the parser correctly extracts a task number.
+    """
+    parser = Parser()
+    task = parser._parse_line("123 this is a numbered task")
+    assert task.number == 123
+    assert task.description == "this is a numbered task"
+
+def test_parser_handles_tags():
+    """
+    Tests that the parser correctly extracts tags from anywhere in the line.
+    """
+    parser = Parser()
+    task = parser._parse_line("A task with @one and @two tags")
+    assert task.tags == ["one", "two"]
+    assert task.description == "A task with and tags"
+
+def test_parser_handles_priority_bangs():
+    """
+    Tests that the parser correctly handles trailing '!' for priority.
+    """
+    parser = Parser()
+    task = parser._parse_line("This is an important task !!!")
+    assert task.priority == 3
+    assert task.description == "This is an important task"
+    
+    task_no_space = parser._parse_line("This has no priority!")
+    assert task_no_space.priority == 0
+    assert task_no_space.description == "This has no priority!"
+
+def test_parser_handles_priority_p_format():
+    """
+    Tests that the parser correctly handles the p:XX priority format.
+    """
+    parser = Parser()
+    task = parser._parse_line("A task with explicit priority p:5")
+    assert task.priority == 5
+    assert task.description == "A task with explicit priority"
+
+def test_parser_handles_due_date():
+    """
+    Tests that the parser correctly handles the d:YYYY-MM-DD format.
+    """
+    parser = Parser()
+    task = parser._parse_line("A task with a deadline d:2025-12-25")
+    assert task.due_date == date(2025, 12, 25)
+    assert task.description == "A task with a deadline"
+
+def test_parser_handles_start_date():
+    """
+    Tests that the parser correctly handles the s:YYYY-MM-DD format.
+    """
+    parser = Parser()
+    task = parser._parse_line("A future task s:2026-01-31")
+    assert task.start_date == date(2026, 1, 31)
+    assert task.description == "A future task"
+
+def test_parser_handles_all_attributes_together():
+    """
+    Tests that the parser handles a complex line with multiple attributes.
+    """
+    parser = Parser()
+    line = "x 42 A complex @tagged task s:2025-08-20 d:2025-08-27 p:10"
+    task = parser._parse_line(line)
+
+    assert task.is_completed is True
+    assert task.number == 42
+    assert task.tags == ["tagged"]
+    assert task.priority == 10
+    assert task.start_date == date(2025, 8, 20)
+    assert task.due_date == date(2025, 8, 27)
+    assert task.description == "A complex task"
+
 ###--- END: tests/test_parser_attributes.py ---###
 
 ---
 ### `tests/test_parser.py`
 ###--- START: tests/test_parser.py ---###
+
+"""
+Tests for the Parser class in src.parser.
+"""
+from src.parser import Parser
+
+def test_parser_handles_basic_tasks():
+    """
+    Tests that the parser correctly handles simple, completed, and indented tasks.
+    """
+    raw_lines = [
+        "this is a normal task",
+        "x this is a completed task",
+        "    this is an indented task"
+    ]
+    parser = Parser()
+    tasks = parser.parse_lines(raw_lines)
+
+    assert len(tasks) == 3
+
+    # Test normal task
+    assert tasks[0].description == "this is a normal task"
+    assert tasks[0].is_completed is False
+    assert tasks[0].indentation_level == 0
+
+    # Test completed task
+    assert tasks[1].description == "this is a completed task"
+    assert tasks[1].is_completed is True
+    assert tasks[1].indentation_level == 0
+
+    # Test indented task
+    assert tasks[2].description == "this is an indented task"
+    assert tasks[2].is_completed is False
+    assert tasks[2].indentation_level == 1
 
 ###--- END: tests/test_parser.py ---###
 
@@ -175,11 +290,171 @@ The last 20 commits to the repository.
 ### `src/parser.py`
 ###--- START: src/parser.py ---###
 
+# src/parser.py
+"""
+Contains the Parser class for converting raw text lines into Task objects.
+"""
+import logging
+import re
+from typing import List, Optional
+from datetime import datetime
+from src.task import Task
+
+logger = logging.getLogger(__name__)
+
+class Parser:
+    """
+    Parses a list of raw strings from todo.txt into a list of Task objects.
+    """
+    def parse_lines(self, raw_lines: List[str]) -> List[Task]:
+        """
+        Converts raw text lines into structured Task objects.
+
+        Args:
+            raw_lines (List[str]): A list of strings from the todo section.
+
+        Returns:
+            List[Task]: A list of parsed Task objects.
+        """
+        tasks = []
+        for line in raw_lines:
+            if not line.strip() or line.strip().startswith('#'):
+                continue # Skip empty or comment lines
+
+            task = self._parse_line(line)
+            tasks.append(task)
+        
+        logger.info(f"Parsed {len(tasks)} tasks.")
+        return tasks
+
+    def _parse_line(self, raw_line: str) -> Task:
+        """
+        Parses a single line into a Task object.
+
+        Args:
+            raw_line (str): The raw string for a single task.
+
+        Returns:
+            Task: The parsed Task object.
+        """
+        line = raw_line
+
+        # 1. Indentation
+        leading_spaces = len(line) - len(line.lstrip(' '))
+        indentation_level = leading_spaces // 4 # Assuming 4-space indents
+        line = line.strip()
+
+        # 2. Completion Status
+        is_completed = False
+        if line.startswith('x '):
+            is_completed = True
+            line = line[2:].strip()
+
+        # 3. Task Number
+        number: Optional[int] = None
+        num_match = re.match(r'^(\d+)\s', line)
+        if num_match:
+            number = int(num_match.group(1))
+            line = line[num_match.end():].strip()
+        
+        # 4. Dates (due: and start:)
+        due_date_match = re.search(r'\sd:(\d{4}-\d{2}-\d{2})', line)
+        due_date = None
+        if due_date_match:
+            try:
+                due_date = datetime.strptime(due_date_match.group(1), '%Y-%m-%d').date()
+                line = line.replace(due_date_match.group(0), '')
+            except ValueError:
+                logger.warning(f"Invalid due date format found in line: '{raw_line}'")
+
+        start_date_match = re.search(r'\ss:(\d{4}-\d{2}-\d{2})', line)
+        start_date = None
+        if start_date_match:
+            try:
+                start_date = datetime.strptime(start_date_match.group(1), '%Y-%m-%d').date()
+                line = line.replace(start_date_match.group(0), '')
+            except ValueError:
+                logger.warning(f"Invalid start date format found in line: '{raw_line}'")
+
+        # 5. Tags (@word)
+        tags = re.findall(r'@(\S+)', line)
+        line = re.sub(r'\s*@\S+', '', line).strip()
+
+        # 6. Priorities (! and p: format)
+        priority = 0
+        priority_match = re.search(r'\sp:(\d+)', line)
+        if priority_match:
+            priority = int(priority_match.group(1))
+            line = line.replace(priority_match.group(0), '')
+        else:
+            priority_bangs = re.search(r'(\s!+)$', line)
+            if priority_bangs:
+                priority = len(priority_bangs.group(1).replace(" ", ""))
+                line = line[:priority_bangs.start()]
+
+        description = line.strip()
+
+        return Task(
+            raw_line=raw_line,
+            description=description,
+            is_completed=is_completed,
+            indentation_level=indentation_level,
+            number=number,
+            due_date=due_date,
+            start_date=start_date,
+            tags=tags,
+            priority=priority,
+        )
+
 ###--- END: src/parser.py ---###
 
 ---
 ### `src/file_manager.py`
 ###--- START: src/file_manager.py ---###
+
+# src/file_manager.py
+"""
+Handles safe reading and writing of files.
+"""
+import os
+import logging
+from typing import List
+
+logger = logging.getLogger(__name__)
+
+class FileManager:
+    """
+    Manages atomic file writing to prevent data corruption.
+    """
+    @staticmethod
+    def atomic_write(filepath: str, lines: List[str]):
+        """
+        Atomically writes a list of lines to a file.
+
+        It writes to a temporary file first, then renames it to the
+        final destination to ensure the operation is atomic.
+
+        Args:
+            filepath (str): The final path of the file to write.
+            lines (List[str]): The lines of content to write to the file.
+        """
+        temp_filepath = f"{filepath}.tmp"
+        try:
+            with open(temp_filepath, 'w', encoding='utf-8') as f:
+                for line in lines:
+                    f.write(f"{line}\n")
+            
+            os.rename(temp_filepath, filepath)
+            logger.info(f"Successfully wrote to {filepath}")
+        except IOError as e:
+            logger.error(f"Failed to write to file {filepath}: {e}")
+            # Clean up the temp file if it exists
+            if os.path.exists(temp_filepath):
+                os.remove(temp_filepath)
+        except Exception as e:
+            logger.error(f"An unexpected error occurred during file write: {e}")
+            if os.path.exists(temp_filepath):
+                os.remove(temp_filepath)
 
 ###--- END: src/file_manager.py ---###
 
@@ -568,7 +843,7 @@ pytest==8.4.0
 
 #!/usr/bin/env python3
 """
-Obsidian Task Manager (otm)
+Brydo Task Manager (otm)
 
 Main entry point for the command-line interface.
 """
@@ -577,6 +852,7 @@ import sys
 from src.logger import setup_logging
 from src.config import Config
 from src.lock import acquire_lock, release_lock
+from src.parser import Parser
 
 def main():
     """
@@ -592,7 +868,13 @@ def main():
         logger.info("Application starting...")
         config = Config(filepath='todo.txt')
         logger.info("Configuration loaded successfully.")
-        # Business logic will go here in the future
+        
+        parser = Parser()
+        tasks = parser.parse_lines(config.tasks_raw)
+
+        # For now, we just print the number of parsed tasks
+        logger.info(f"Successfully parsed {len(tasks)} tasks from the file.")
+
         logger.info("Application finished.")
 
     except FileNotFoundError as e:
