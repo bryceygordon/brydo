@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- d91abdc feat: (recurrence): implement advanced recurrence processing (0 seconds ago) <Bryce>
-- ba0b083 fix: (test): apply correct date mock to parser unit test (80 seconds ago) <Bryce>
-- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (3 minutes ago) <Bryce>
-- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (4 minutes ago) <Bryce>
-- b1b82ac feat: (core): implement task number recycling (20 minutes ago) <Bryce>
-- c02cba9 feat: (core): implement task numbering processor (23 minutes ago) <Bryce>
-- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (27 minutes ago) <Bryce>
-- 4bdd09c fix: (test): correct mock and assertions in CLI tests (29 minutes ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (32 minutes ago) <Bryce>
-- 4f06367 test: (test): update import path in e2e test after refactor (33 minutes ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (33 minutes ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (35 minutes ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (36 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (38 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (39 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (40 minutes ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (41 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (42 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (44 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (63 minutes ago) <Bryce>
+- e4a8316 fix: (test): apply correct date mock to recurrence tests (0 seconds ago) <Bryce>
+- 1f667ec feat: (recurrence): implement advanced recurrence processing (2 minutes ago) <Bryce>
+- ba0b083 fix: (test): apply correct date mock to parser unit test (3 minutes ago) <Bryce>
+- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (4 minutes ago) <Bryce>
+- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (6 minutes ago) <Bryce>
+- b1b82ac feat: (core): implement task number recycling (21 minutes ago) <Bryce>
+- c02cba9 feat: (core): implement task numbering processor (24 minutes ago) <Bryce>
+- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (29 minutes ago) <Bryce>
+- 4bdd09c fix: (test): correct mock and assertions in CLI tests (31 minutes ago) <Bryce>
+- 124cee2 feat: (cli): implement 'list' command with tag filtering (33 minutes ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (34 minutes ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (35 minutes ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (36 minutes ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (38 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (39 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (40 minutes ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (41 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (42 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (43 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (46 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -175,7 +175,7 @@ The last 20 commits to the repository.
 """
 Tests for advanced recurrence parsing and processing.
 """
-from datetime import date
+from datetime import date, timedelta
 from src.parser import Parser
 from src.processor import RecurrenceProcessor
 from src.task import Task
@@ -197,8 +197,11 @@ def test_recurrence_spawning_and_updating(mocker):
     Tests that a new task is spawned and the ghost's date is updated.
     """
     today = date(2025, 8, 20) # A Wednesday
-    mocker.patch('src.processor.date.today', return_value=today)
+    # CORRECTED MOCK: Patch 'date' within the processor's namespace
+    mock_date = mocker.patch('src.processor.date')
+    mock_date.today.return_value = today
 
+    # This ghost task was due last Friday, so it should spawn a task
     ghost_task = Task(
         raw_line="Clean kitchen r:freq=weekly;byday=FR",
         description="Clean kitchen",
@@ -225,7 +228,9 @@ def test_initial_recurrence_date_setting(mocker):
     Tests that a ghost task with no rd: gets its first date calculated correctly.
     """
     today = date(2025, 8, 20) # A Wednesday
-    mocker.patch('src.processor.date.today', return_value=today)
+    # CORRECTED MOCK: Patch 'date' within the processor's namespace
+    mock_date = mocker.patch('src.processor.date')
+    mock_date.today.return_value = today
 
     ghost_task = Task(
         raw_line="Plan weekend r:freq=weekly;byday=TH",

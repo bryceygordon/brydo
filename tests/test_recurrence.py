@@ -1,7 +1,7 @@
 """
 Tests for advanced recurrence parsing and processing.
 """
-from datetime import date
+from datetime import date, timedelta
 from src.parser import Parser
 from src.processor import RecurrenceProcessor
 from src.task import Task
@@ -23,8 +23,11 @@ def test_recurrence_spawning_and_updating(mocker):
     Tests that a new task is spawned and the ghost's date is updated.
     """
     today = date(2025, 8, 20) # A Wednesday
-    mocker.patch('src.processor.date.today', return_value=today)
+    # CORRECTED MOCK: Patch 'date' within the processor's namespace
+    mock_date = mocker.patch('src.processor.date')
+    mock_date.today.return_value = today
 
+    # This ghost task was due last Friday, so it should spawn a task
     ghost_task = Task(
         raw_line="Clean kitchen r:freq=weekly;byday=FR",
         description="Clean kitchen",
@@ -51,7 +54,9 @@ def test_initial_recurrence_date_setting(mocker):
     Tests that a ghost task with no rd: gets its first date calculated correctly.
     """
     today = date(2025, 8, 20) # A Wednesday
-    mocker.patch('src.processor.date.today', return_value=today)
+    # CORRECTED MOCK: Patch 'date' within the processor's namespace
+    mock_date = mocker.patch('src.processor.date')
+    mock_date.today.return_value = today
 
     ghost_task = Task(
         raw_line="Plan weekend r:freq=weekly;byday=TH",
