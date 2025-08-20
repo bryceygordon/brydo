@@ -24,7 +24,6 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     
     config = Config(filepath=todo_filepath)
     parser = Parser()
-    # CORRECTED CALL: Pass both task lists to the parser
     tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw)
 
     recurrence_processor = RecurrenceProcessor()
@@ -48,7 +47,7 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     sorted_tasks = sorter.sort_tasks(all_tasks)
     
     return sorted_tasks
-# ... (rest of the file remains the same)
+
 def add_task(todo_filepath: str, description: str):
     logger.info(f"Adding new task: '{description}'")
     try:
@@ -68,7 +67,8 @@ def add_task(todo_filepath: str, description: str):
 
 def complete_task(todo_filepath: str, task_number: int):
     logger.info(f"Attempting to mark task #{task_number} as complete.")
-    tasks = get_tasks(todo_filepath)
+    # CORRECTED CALL: Pass only the filepath to get_tasks
+    tasks = get_tasks(todo_filepath=todo_filepath)
     task_to_complete = next((task for task in tasks if task.number == task_number), None)
     if not task_to_complete:
         logger.error(f"Task with number {task_number} not found.")

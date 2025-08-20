@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 540aa7b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (0 seconds ago) <Bryce>
-- b1b82ac feat: (core): implement task number recycling (16 minutes ago) <Bryce>
-- c02cba9 feat: (core): implement task numbering processor (19 minutes ago) <Bryce>
-- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (24 minutes ago) <Bryce>
-- 4bdd09c fix: (test): correct mock and assertions in CLI tests (25 minutes ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (28 minutes ago) <Bryce>
-- 4f06367 test: (test): update import path in e2e test after refactor (29 minutes ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (29 minutes ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (31 minutes ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (32 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (34 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (35 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (36 minutes ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (37 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (38 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (40 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (59 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (62 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (63 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (70 minutes ago) <Bryce>
+- 08c9ac0 fix: fix(core): resolve import errors from recurrence refactor (0 seconds ago) <Bryce>
+- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (70 seconds ago) <Bryce>
+- b1b82ac feat: (core): implement task number recycling (17 minutes ago) <Bryce>
+- c02cba9 feat: (core): implement task numbering processor (20 minutes ago) <Bryce>
+- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (25 minutes ago) <Bryce>
+- 4bdd09c fix: (test): correct mock and assertions in CLI tests (26 minutes ago) <Bryce>
+- 124cee2 feat: (cli): implement 'list' command with tag filtering (29 minutes ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (30 minutes ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (31 minutes ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (32 minutes ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (34 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (35 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (36 minutes ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (37 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (38 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (39 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (41 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (61 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (63 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (64 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -255,7 +255,6 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     
     config = Config(filepath=todo_filepath)
     parser = Parser()
-    # CORRECTED CALL: Pass both task lists to the parser
     tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw)
 
     recurrence_processor = RecurrenceProcessor()
@@ -279,7 +278,7 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     sorted_tasks = sorter.sort_tasks(all_tasks)
     
     return sorted_tasks
-# ... (rest of the file remains the same)
+
 def add_task(todo_filepath: str, description: str):
     logger.info(f"Adding new task: '{description}'")
     try:
@@ -299,7 +298,8 @@ def add_task(todo_filepath: str, description: str):
 
 def complete_task(todo_filepath: str, task_number: int):
     logger.info(f"Attempting to mark task #{task_number} as complete.")
-    tasks = get_tasks(todo_filepath)
+    # CORRECTED CALL: Pass only the filepath to get_tasks
+    tasks = get_tasks(todo_filepath=todo_filepath)
     task_to_complete = next((task for task in tasks if task.number == task_number), None)
     if not task_to_complete:
         logger.error(f"Task with number {task_number} not found.")
@@ -525,23 +525,28 @@ Contains Processors that apply logic and transformations to a list of tasks.
 import logging
 from typing import List
 from datetime import date
+# NOTE: Removed unused imports for now, will add back dateutil when logic is complete
 from src.task import Task
 
 logger = logging.getLogger(__name__)
+
+class RecurrenceProcessor:
+    """
+    Handles spawning of new tasks based on recurrence rules.
+    (This is a placeholder and will be fully implemented next)
+    """
+    def process(self, tasks: List[Task]) -> List[Task]:
+        logger.info("Skipping recurrence processing (not fully implemented).")
+        return [] # Return an empty list of new tasks for now
+
 
 class NumberingProcessor:
     """
     A processor to handle assigning the first available numbers to unnumbered tasks.
     """
     def process(self, tasks: List[Task]):
-        """
-        Assigns the lowest available sequential numbers to tasks that do not have one.
-        This system recycles numbers if they become available.
-        """
         logger.info("Assigning numbers to new tasks...")
-        
         used_numbers = {task.number for task in tasks if task.number is not None}
-        
         next_number = 1
         for task in tasks:
             if task.number is None:
@@ -552,19 +557,15 @@ class NumberingProcessor:
                 logger.info(f"Assigned recycled number {next_number} to task: '{task.description}'")
 
 class ProjectProcessor:
-    # ... (this class remains the same)
     def process(self, tasks: List[Task]):
         logger.info("Applying project blocking statuses...")
         for task in tasks:
             if task.children and any(not child.is_completed for child in task.children):
-                if "@@blocked" not in task.virtual_tags:
-                    task.virtual_tags.append("@@blocked")
+                if "@@blocked" not in task.virtual_tags: task.virtual_tags.append("@@blocked")
             if task.parent and not task.is_completed:
-                if "@@blocking" not in task.virtual_tags:
-                    task.virtual_tags.append("@@blocking")
+                if "@@blocking" not in task.virtual_tags: task.virtual_tags.append("@@blocking")
 
 class StatusProcessor:
-    # ... (this class remains the same)
     def process(self, tasks: List[Task]):
         logger.info("Applying virtual status tags...")
         today = date.today()
@@ -573,8 +574,7 @@ class StatusProcessor:
                 if task.due_date < today: task.virtual_tags.append("@@overdue")
                 elif task.due_date == today: task.virtual_tags.append("@@due")
                 else: task.virtual_tags.append("@@upcoming")
-            if task.start_date and task.start_date > today:
-                task.virtual_tags.append("@@notyet")
+            if task.start_date and task.start_date > today: task.virtual_tags.append("@@notyet")
             raw_stripped = task.raw_line.lstrip()
             if raw_stripped.startswith('w '):
                 task.virtual_tags.append("@@waiting")
