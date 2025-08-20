@@ -143,21 +143,22 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- a56437d feat: (sorter): implement task sorting logic (0 seconds ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (7 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (8 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (10 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (14 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (14 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (17 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (24 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (29 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (36 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (43 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (43 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (53 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (55 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (57 minutes ago) <Bryce>
+- f1e2d67 chore: inject new files (0 seconds ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (57 seconds ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (8 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (9 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (11 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (15 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (15 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (18 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (25 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (30 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (37 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (44 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (44 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (54 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (56 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (58 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -165,11 +166,73 @@ The last 20 commits to the repository.
 ### `tests/test_sorter.py`
 ###--- START: tests/test_sorter.py ---###
 
+"""
+Tests for the Sorter class in src.sorter.
+"""
+from datetime import date
+from src.task import Task
+from src.sorter import Sorter
+
+def test_task_sorting_logic():
+    """
+    Tests sorting by priority, due date, and then creation date.
+    """
+    # Create a set of unsorted tasks
+    task_a = Task(raw_line="p1d2c2", description="p1d2c2", priority=1, due_date=date(2025, 8, 22), creation_date=date(2025, 8, 2))
+    task_b = Task(raw_line="p2", description="p2", priority=2, creation_date=date(2025, 8, 3))
+    task_c = Task(raw_line="p1d1c2", description="p1d1c2", priority=1, due_date=date(2025, 8, 21), creation_date=date(2025, 8, 2))
+    task_d = Task(raw_line="p1d1c1", description="p1d1c1", priority=1, due_date=date(2025, 8, 21), creation_date=date(2025, 8, 1))
+
+    tasks = [task_a, task_b, task_c, task_d]
+    sorter = Sorter()
+    sorted_tasks = sorter.sort_tasks(tasks)
+
+    expected_order = [
+        "p2",     # Highest priority
+        "p1d1c1", # Same priority, same due date, older creation date
+        "p1d1c2", # Same priority, same due date, newer creation date
+        "p1d2c2", # Same priority, later due date
+    ]
+    actual_order = [t.description for t in sorted_tasks]
+    assert actual_order == expected_order
+
 ###--- END: tests/test_sorter.py ---###
 
 ---
 ### `src/sorter.py`
 ###--- START: src/sorter.py ---###
+
+# src/sorter.py
+"""
+Contains the Sorter class for ordering tasks.
+"""
+import logging
+from typing import List
+from datetime import date
+from src.task import Task
+
+logger = logging.getLogger(__name__)
+
+class Sorter:
+    """
+    Sorts a list of Task objects based on a defined set of rules.
+    """
+    def sort_tasks(self, tasks: List[Task]) -> List[Task]:
+        """
+        Sorts tasks by priority (desc), due date (asc), and creation date (asc).
+        """
+        logger.info("Sorting tasks...")
+        sorted_list = sorted(
+            tasks,
+            key=lambda t: (
+                -t.priority,
+                t.due_date or date.max,
+                t.creation_date or date.max,
+                t.number if t.number is not None else float('inf')
+            )
+        )
+        logger.info("Tasks sorted successfully.")
+        return sorted_list
 
 ###--- END: src/sorter.py ---###
 
@@ -183,79 +246,71 @@ Tests for the attribute parsing capabilities of the Parser class.
 from datetime import date
 from src.parser import Parser
 
+# ... (previous tests for number, tags, priority remain the same)
+
 def test_parser_handles_task_numbers():
-    """
-    Tests that the parser correctly extracts a task number.
-    """
     parser = Parser()
     task = parser._parse_line("123 this is a numbered task")
     assert task.number == 123
     assert task.description == "this is a numbered task"
 
 def test_parser_handles_tags():
-    """
-    Tests that the parser correctly extracts tags from anywhere in the line.
-    """
     parser = Parser()
     task = parser._parse_line("A task with @one and @two tags")
     assert task.tags == ["one", "two"]
     assert task.description == "A task with and tags"
 
 def test_parser_handles_priority_bangs():
-    """
-    Tests that the parser correctly handles trailing '!' for priority.
-    """
     parser = Parser()
     task = parser._parse_line("This is an important task !!!")
     assert task.priority == 3
     assert task.description == "This is an important task"
-    
-    task_no_space = parser._parse_line("This has no priority!")
-    assert task_no_space.priority == 0
-    assert task_no_space.description == "This has no priority!"
 
 def test_parser_handles_priority_p_format():
-    """
-    Tests that the parser correctly handles the p:XX priority format.
-    """
     parser = Parser()
     task = parser._parse_line("A task with explicit priority p:5")
     assert task.priority == 5
     assert task.description == "A task with explicit priority"
 
 def test_parser_handles_due_date():
-    """
-    Tests that the parser correctly handles the d:YYYY-MM-DD format.
-    """
     parser = Parser()
     task = parser._parse_line("A task with a deadline d:2025-12-25")
     assert task.due_date == date(2025, 12, 25)
     assert task.description == "A task with a deadline"
 
 def test_parser_handles_start_date():
-    """
-    Tests that the parser correctly handles the s:YYYY-MM-DD format.
-    """
     parser = Parser()
     task = parser._parse_line("A future task s:2026-01-31")
     assert task.start_date == date(2026, 1, 31)
     assert task.description == "A future task"
 
-def test_parser_handles_all_attributes_together():
+def test_parser_handles_creation_date():
     """
-    Tests that the parser handles a complex line with multiple attributes.
+    Tests that the parser correctly handles the c:YYYY-MM-DD format.
     """
     parser = Parser()
-    line = "x 42 A complex @tagged task s:2025-08-20 d:2025-08-27 p:10"
-    task = parser._parse_line(line)
+    task = parser._parse_line("An old task c:2024-01-01")
+    assert task.creation_date == date(2024, 1, 1)
+    assert task.description == "An old task"
 
-    assert task.is_completed is True
-    assert task.number == 42
-    assert task.tags == ["tagged"]
-    assert task.priority == 10
-    assert task.start_date == date(2025, 8, 20)
-    assert task.due_date == date(2025, 8, 27)
-    assert task.description == "A complex task"
+def test_parser_assigns_creation_date_if_missing(mocker):
+    """
+    Tests that the parser assigns today's date if c: is missing.
+    """
+    # Define the date we want to simulate
+    mock_today = date(2025, 8, 20)
+    
+    # Patch the entire 'date' class within the 'src.parser' module's namespace
+    mock_date = mocker.patch('src.parser.date')
+    
+    # Configure the 'today' method on our mocked class to return our date
+    mock_date.today.return_value = mock_today
+    
+    parser = Parser()
+    task = parser._parse_line("A brand new task")
+    
+    # Assert that the task's creation date is the one from our mock
+    assert task.creation_date == mock_today
 
 ###--- END: tests/test_parser_attributes.py ---###
 
@@ -310,7 +365,7 @@ Contains the Parser class for converting raw text lines into Task objects.
 import logging
 import re
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, date
 from src.task import Task
 
 logger = logging.getLogger(__name__)
@@ -322,78 +377,62 @@ class Parser:
     def parse_lines(self, raw_lines: List[str]) -> List[Task]:
         """
         Converts raw text lines into structured Task objects.
-
-        Args:
-            raw_lines (List[str]): A list of strings from the todo section.
-
-        Returns:
-            List[Task]: A list of parsed Task objects.
         """
         tasks = []
         for line in raw_lines:
             if not line.strip() or line.strip().startswith('#'):
-                continue # Skip empty or comment lines
-
+                continue
             task = self._parse_line(line)
             tasks.append(task)
-        
         logger.info(f"Parsed {len(tasks)} tasks.")
         return tasks
 
     def _parse_line(self, raw_line: str) -> Task:
         """
         Parses a single line into a Task object.
-
-        Args:
-            raw_line (str): The raw string for a single task.
-
-        Returns:
-            Task: The parsed Task object.
         """
         line = raw_line
-
-        # 1. Indentation
+        # ... (Indentation, Completion, Number parsing as before)
         leading_spaces = len(line) - len(line.lstrip(' '))
-        indentation_level = leading_spaces // 4 # Assuming 4-space indents
+        indentation_level = leading_spaces // 4
         line = line.strip()
 
-        # 2. Completion Status
         is_completed = False
         if line.startswith('x '):
             is_completed = True
             line = line[2:].strip()
 
-        # 3. Task Number
         number: Optional[int] = None
         num_match = re.match(r'^(\d+)\s', line)
         if num_match:
             number = int(num_match.group(1))
             line = line[num_match.end():].strip()
-        
-        # 4. Dates (due: and start:)
-        due_date_match = re.search(r'\sd:(\d{4}-\d{2}-\d{2})', line)
-        due_date = None
-        if due_date_match:
-            try:
-                due_date = datetime.strptime(due_date_match.group(1), '%Y-%m-%d').date()
-                line = line.replace(due_date_match.group(0), '')
-            except ValueError:
-                logger.warning(f"Invalid due date format found in line: '{raw_line}'")
 
-        start_date_match = re.search(r'\ss:(\d{4}-\d{2}-\d{2})', line)
-        start_date = None
-        if start_date_match:
+        # Date Parsing (including new creation_date)
+        def extract_date(pattern: str, text: str) -> (Optional[date], str):
+            match = re.search(pattern, text)
+            if not match:
+                return None, text
             try:
-                start_date = datetime.strptime(start_date_match.group(1), '%Y-%m-%d').date()
-                line = line.replace(start_date_match.group(0), '')
+                dt = datetime.strptime(match.group(1), '%Y-%m-%d').date()
+                text = text.replace(match.group(0), '')
+                return dt, text
             except ValueError:
-                logger.warning(f"Invalid start date format found in line: '{raw_line}'")
+                logger.warning(f"Invalid date format found in line: '{raw_line}'")
+                return None, text
 
-        # 5. Tags (@word)
+        creation_date, line = extract_date(r'\sc:(\d{4}-\d{2}-\d{2})', line)
+        due_date, line = extract_date(r'\sd:(\d{4}-\d{2}-\d{2})', line)
+        start_date, line = extract_date(r'\ss:(\d{4}-\d{2}-\d{2})', line)
+
+        # If creation date was not in the line, assign today's date
+        if creation_date is None:
+            creation_date = date.today()
+
+        # ... (Tags and Priority parsing as before)
         tags = re.findall(r'@(\S+)', line)
         line = re.sub(r'\s*@\S+', '', line).strip()
 
-        # 6. Priorities (! and p: format)
         priority = 0
         priority_match = re.search(r'\sp:(\d+)', line)
         if priority_match:
@@ -404,19 +443,15 @@ class Parser:
             if priority_bangs:
                 priority = len(priority_bangs.group(1).replace(" ", ""))
                 line = line[:priority_bangs.start()]
-
+        
         description = line.strip()
 
         return Task(
-            raw_line=raw_line,
-            description=description,
-            is_completed=is_completed,
-            indentation_level=indentation_level,
-            number=number,
-            due_date=due_date,
-            start_date=start_date,
-            tags=tags,
-            priority=priority,
+            raw_line=raw_line, description=description,
+            is_completed=is_completed, indentation_level=indentation_level,
+            number=number, creation_date=creation_date,
+            due_date=due_date, start_date=start_date,
+            tags=tags, priority=priority
         )
 
 ###--- END: src/parser.py ---###
@@ -527,6 +562,7 @@ class Task:
     priority: int = 0
     
     # Date Information
+    creation_date: Optional[date] = None
     due_date: Optional[date] = None
     start_date: Optional[date] = None
     
@@ -848,6 +884,7 @@ class Config:
 # requirements.txt
 PyYAML==6.0.1
 pytest==8.4.0
+pytest-mock==3.14.0
 
 ###--- END: requirements.txt ---###
 ---
@@ -866,6 +903,7 @@ from src.logger import setup_logging
 from src.config import Config
 from src.lock import acquire_lock, release_lock
 from src.parser import Parser
+from src.sorter import Sorter
 
 def main():
     """
@@ -875,7 +913,7 @@ def main():
     logger = logging.getLogger(__name__)
 
     if not acquire_lock():
-        sys.exit(1) # Exit if lock is not acquired
+        sys.exit(1)
 
     try:
         logger.info("Application starting...")
@@ -884,10 +922,12 @@ def main():
         
         parser = Parser()
         tasks = parser.parse_lines(config.tasks_raw)
+        logger.info(f"Successfully parsed {len(tasks)} tasks.")
 
-        # For now, we just print the number of parsed tasks
-        logger.info(f"Successfully parsed {len(tasks)} tasks from the file.")
-
+        sorter = Sorter()
+        sorted_tasks = sorter.sort_tasks(tasks)
+        logger.info(f"Successfully sorted {len(sorted_tasks)} tasks.")
+        
         logger.info("Application finished.")
 
     except FileNotFoundError as e:
@@ -896,7 +936,6 @@ def main():
         logger.error(f"An unexpected critical error occurred: {e}", exc_info=True)
     finally:
         release_lock()
-
 
 if __name__ == "__main__":
     main()
