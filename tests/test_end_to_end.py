@@ -39,17 +39,14 @@ def test_full_process_run(tmp_path, mocker):
     # --- Verification ---
     # Read the content of the file after the script has run
     final_content_text = todo_filepath.read_text(encoding='utf-8').strip()
-    
-    # The Composer adds a trailing newline, which is expected.
-    # We will split by newline to check the lines.
     final_content_lines = final_content_text.split('\n')
     
-    # Define the expected order and format of the tasks
+    # Define the corrected expected order and format of the tasks
     expected_content = [
         "a higher priority task p:5 c:2025-08-20",
-        "task with a due date d:2025-08-25 c:2025-08-20",
+        "task with a due date d:2025-08-25 c:2025-08-20", # Priority 0, so no p:0
         "task with priority p:1 c:2025-08-20",
-        "a simple task with no attributes c:2025-08-20",
+        "a simple task with no attributes c:2025-08-20", # Priority 0, so no p:0
     ]
 
     assert final_content_lines == expected_content

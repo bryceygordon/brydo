@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 8ab1041 fix: (test): apply correct date mock to end-to-end test (0 seconds ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (48 seconds ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (3 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (23 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (25 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (26 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (33 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (34 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (36 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (40 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (40 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (43 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (50 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (55 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (62 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (69 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (69 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (79 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (81 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (83 minutes ago) <Bryce>
+- 1b46f71 fix: (core): correct priority handling in composer and tests (0 seconds ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (81 seconds ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (2 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (5 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (24 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (26 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (27 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (34 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (35 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (37 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (42 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (42 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (45 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (51 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (57 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (63 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (70 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (71 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (81 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (83 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -293,17 +293,14 @@ def test_full_process_run(tmp_path, mocker):
     # --- Verification ---
     # Read the content of the file after the script has run
     final_content_text = todo_filepath.read_text(encoding='utf-8').strip()
-    
-    # The Composer adds a trailing newline, which is expected.
-    # We will split by newline to check the lines.
     final_content_lines = final_content_text.split('\n')
     
-    # Define the expected order and format of the tasks
+    # Define the corrected expected order and format of the tasks
     expected_content = [
         "a higher priority task p:5 c:2025-08-20",
-        "task with a due date d:2025-08-25 c:2025-08-20",
+        "task with a due date d:2025-08-25 c:2025-08-20", # Priority 0, so no p:0
         "task with priority p:1 c:2025-08-20",
-        "a simple task with no attributes c:2025-08-20",
+        "a simple task with no attributes c:2025-08-20", # Priority 0, so no p:0
     ]
 
     assert final_content_lines == expected_content
@@ -423,7 +420,7 @@ class Composer:
             formatted_tags = [f"@{tag}" for tag in task.tags]
             parts.append(" ".join(formatted_tags))
             
-        # 5. Priority
+        # 5. Priority - ONLY if priority is greater than 0
         if task.priority > 0:
             parts.append(f"p:{task.priority}")
             

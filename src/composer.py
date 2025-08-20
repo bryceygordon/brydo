@@ -53,7 +53,7 @@ class Composer:
             formatted_tags = [f"@{tag}" for tag in task.tags]
             parts.append(" ".join(formatted_tags))
             
-        # 5. Priority
+        # 5. Priority - ONLY if priority is greater than 0
         if task.priority > 0:
             parts.append(f"p:{task.priority}")
             
@@ -72,4 +72,3 @@ class Composer:
         indent = "    " * task.indentation_level
         
         return f"{indent}{line}"
-
