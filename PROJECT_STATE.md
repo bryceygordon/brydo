@@ -143,31 +143,99 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- be1a535 feat: (projects): implement project hierarchy and blocking statuses (0 seconds ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (81 seconds ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (2 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (3 minutes ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (4 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (5 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (8 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (27 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (29 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (30 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (37 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (38 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (40 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (45 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (45 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (48 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (54 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (60 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (66 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (74 minutes ago) <Bryce>
+- 20c31b7 feat: (processor): implement virtual tag and status processing (0 seconds ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (2 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (3 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (4 minutes ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (5 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (6 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (7 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (10 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (29 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (31 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (32 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (39 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (40 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (42 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (46 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (47 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (50 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (56 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (61 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (68 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `tests/test_status_processor.py`
+###--- START: tests/test_status_processor.py ---###
+
+"""
+Tests for the StatusProcessor class.
+"""
+from datetime import date, timedelta
+from src.task import Task
+from src.processor import StatusProcessor
+
+def create_task(raw_line, description, due_date=None, start_date=None):
+    """Helper function to create a task for testing."""
+    return Task(raw_line=raw_line, description=description, due_date=due_date, start_date=start_date)
+
+def test_date_based_statuses():
+    """
+    Tests that @@overdue, @@due, and @@upcoming are applied correctly.
+    """
+    today = date.today()
+    yesterday = today - timedelta(days=1)
+    tomorrow = today + timedelta(days=1)
+
+    overdue_task = create_task("overdue", "overdue", due_date=yesterday)
+    due_task = create_task("due", "due", due_date=today)
+    upcoming_task = create_task("upcoming", "upcoming", due_date=tomorrow)
+    
+    tasks = [overdue_task, due_task, upcoming_task]
+    processor = StatusProcessor()
+    processor.process(tasks)
+
+    assert "@@overdue" in overdue_task.virtual_tags
+    assert "@@due" in due_task.virtual_tags
+    assert "@@upcoming" in upcoming_task.virtual_tags
+
+def test_notyet_status():
+    """
+    Tests that @@notyet is applied for tasks with a future start date.
+    """
+    tomorrow = date.today() + timedelta(days=1)
+    task = create_task("notyet", "notyet", start_date=tomorrow)
+    
+    processor = StatusProcessor()
+    processor.process([task])
+    
+    assert "@@notyet" in task.virtual_tags
+
+def test_prefix_based_statuses():
+    """
+    Tests that w and n prefixes are correctly processed.
+    """
+    waiting_task = create_task("w waiting task", "w waiting task")
+    no_task = create_task("n not doing this", "n not doing this")
+    
+    tasks = [waiting_task, no_task]
+    processor = StatusProcessor()
+    processor.process(tasks)
+
+    # Check for virtual tags
+    assert "@@waiting" in waiting_task.virtual_tags
+    assert "@@no" in no_task.virtual_tags
+    
+    # Check that prefixes are removed from the final description
+    assert waiting_task.description == "waiting task"
+    assert no_task.description == "not doing this"
+
+###--- END: tests/test_status_processor.py ---###
+
 
 ### `src/processor.py`
 ###--- START: src/processor.py ---###
@@ -178,6 +246,7 @@ Contains Processors that apply logic and transformations to a list of tasks.
 """
 import logging
 from typing import List
+from datetime import date
 from src.task import Task
 
 logger = logging.getLogger(__name__)
@@ -189,21 +258,56 @@ class ProjectProcessor:
     def process(self, tasks: List[Task]):
         """
         Applies blocking statuses to tasks based on their hierarchy.
-
-        Args:
-            tasks (List[Task]): A list of all Task objects.
         """
         logger.info("Applying project blocking statuses...")
         for task in tasks:
-            # A task is blocked if it has any uncompleted children
             if task.children and any(not child.is_completed for child in task.children):
                 if "@@blocked" not in task.virtual_tags:
                     task.virtual_tags.append("@@blocked")
             
-            # A task is a blocking task if it's not completed and has a parent
             if task.parent and not task.is_completed:
                 if "@@blocking" not in task.virtual_tags:
                     task.virtual_tags.append("@@blocking")
+
+
+class StatusProcessor:
+    """
+    A processor to handle status-related logic, like virtual tags from dates or prefixes.
+    """
+    def process(self, tasks: List[Task]):
+        """
+        Applies virtual tags and processes status prefixes.
+        """
+        logger.info("Applying virtual status tags...")
+        today = date.today()
+
+        for task in tasks:
+            # --- Date-based Statuses ---
+            if task.due_date:
+                if task.due_date < today:
+                    task.virtual_tags.append("@@overdue")
+                elif task.due_date == today:
+                    task.virtual_tags.append("@@due")
+                else:
+                    task.virtual_tags.append("@@upcoming")
+            
+            if task.start_date and task.start_date > today:
+                task.virtual_tags.append("@@notyet")
+
+            # --- Prefix-based Statuses ---
+            # Note: We check the raw_line to see the original user input
+            raw_stripped = task.raw_line.lstrip()
+            
+            if raw_stripped.startswith('w '):
+                task.virtual_tags.append("@@waiting")
+                # Clean the description
+                if task.description.startswith('w '):
+                    task.description = task.description[2:].lstrip()
+
+            if raw_stripped.startswith('n '):
+                task.virtual_tags.append("@@no")
+                if task.description.startswith('n '):
+                    task.description = task.description[2:].lstrip()
 
 ###--- END: src/processor.py ---###
 
@@ -283,7 +387,7 @@ from src.logger import setup_logging
 from src.config import Config
 from src.lock import acquire_lock, release_lock
 from src.parser import Parser
-from src.processor import ProjectProcessor # Import the new processor
+from src.processor import ProjectProcessor, StatusProcessor # Import the new processor
 from src.sorter import Sorter
 from src.composer import Composer
 from src.file_manager import FileManager
@@ -301,29 +405,23 @@ def main(todo_filepath='todo.txt'):
     try:
         logger.info(f"Application starting for {todo_filepath}...")
         
-        # 1. Load config and raw lines
         config = Config(filepath=todo_filepath)
-        
-        # 2. Parse raw lines into a list of structured Task objects
         parser = Parser()
         tasks = parser.parse_lines(config.tasks_raw)
 
-        # 3. Apply processing logic (NEW STEP)
+        # Apply processing logic in order
         project_processor = ProjectProcessor()
-        project_processor.process(tasks) # This modifies tasks in-place
+        project_processor.process(tasks)
+        
+        status_processor = StatusProcessor()
+        status_processor.process(tasks)
 
-        # 4. Sort the processed tasks
         sorter = Sorter()
         sorted_tasks = sorter.sort_tasks(tasks)
         
-        # 5. Compose tasks back into strings
         composer = Composer()
-        # NOTE: We need to compose from a flat list of top-level tasks.
-        # The parser returns all tasks, but for writing we only want the root tasks.
-        # This will be refined later, for now we compose all tasks.
         composed_lines = composer.compose_lines(sorted_tasks)
         
-        # 6. Write back to the file
         FileManager.atomic_write(todo_filepath, composed_lines)
 
         logger.info("Processing complete. File has been updated.")
