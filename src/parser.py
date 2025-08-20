@@ -12,19 +12,35 @@ logger = logging.getLogger(__name__)
 
 class Parser:
     """
-    Parses a list of raw strings from todo.txt into a list of Task objects.
+    Parses a list of raw strings from todo.txt into a list of Task objects,
+    including establishing parent-child relationships for projects.
     """
     def parse_lines(self, raw_lines: List[str]) -> List[Task]:
         """
         Converts raw text lines into structured Task objects.
         """
         tasks = []
+        parent_stack = [] # A stack to keep track of the current parent at each indent level
+
         for line in raw_lines:
             if not line.strip() or line.strip().startswith('#'):
                 continue
+            
             task = self._parse_line(line)
+
+            # Determine parent-child relationships based on indentation
+            while parent_stack and task.indentation_level <= parent_stack[-1].indentation_level:
+                parent_stack.pop()
+            
+            if parent_stack:
+                parent = parent_stack[-1]
+                parent.children.append(task)
+                task.parent = parent
+            
+            parent_stack.append(task)
             tasks.append(task)
-        logger.info(f"Parsed {len(tasks)} tasks.")
+            
+        logger.info(f"Parsed {len(tasks)} tasks and established project hierarchies.")
         return tasks
 
     def _parse_line(self, raw_line: str) -> Task:
@@ -32,7 +48,7 @@ class Parser:
         Parses a single line into a Task object.
         """
         line = raw_line
-        # ... (Indentation, Completion, Number parsing as before)
+        # ... (Rest of the parsing logic remains the same)
         leading_spaces = len(line) - len(line.lstrip(' '))
         indentation_level = leading_spaces // 4
         line = line.strip()
@@ -48,28 +64,24 @@ class Parser:
             number = int(num_match.group(1))
             line = line[num_match.end():].strip()
 
-        # Date Parsing (including new creation_date)
         def extract_date(pattern: str, text: str) -> (Optional[date], str):
             match = re.search(pattern, text)
-            if not match:
-                return None, text
+            if not match: return None, text
             try:
                 dt = datetime.strptime(match.group(1), '%Y-%m-%d').date()
                 text = text.replace(match.group(0), '')
                 return dt, text
             except ValueError:
-                logger.warning(f"Invalid date format found in line: '{raw_line}'")
+                logger.warning(f"Invalid date format found: '{raw_line}'")
                 return None, text
 
         creation_date, line = extract_date(r'\sc:(\d{4}-\d{2}-\d{2})', line)
         due_date, line = extract_date(r'\sd:(\d{4}-\d{2}-\d{2})', line)
         start_date, line = extract_date(r'\ss:(\d{4}-\d{2}-\d{2})', line)
 
-        # If creation date was not in the line, assign today's date
         if creation_date is None:
             creation_date = date.today()
 
-        # ... (Tags and Priority parsing as before)
         tags = re.findall(r'@(\S+)', line)
         line = re.sub(r'\s*@\S+', '', line).strip()
 

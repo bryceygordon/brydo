@@ -33,6 +33,7 @@ class Task:
     # Project/Subtask Information
     indentation_level: int = 0
     parent: Optional['Task'] = None
+    children: List['Task'] = field(default_factory=list)
 
     def __repr__(self):
         """
