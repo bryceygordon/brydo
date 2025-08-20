@@ -143,35 +143,161 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 0d37948 feat: (core): implement task composer and file writing (0 seconds ago) <Bryce>
-- 6ddd187 chore: inject new files (2 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (3 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (10 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (11 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (13 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (18 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (18 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (21 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (27 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (33 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (39 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (47 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (47 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (57 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (59 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (60 minutes ago) <Bryce>
+- 7330fa5 chore: added new post and updated the sync sript to auto inject (0 seconds ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (19 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (22 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (23 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (29 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (30 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (32 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (37 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (37 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (40 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (47 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (52 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (59 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (66 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (66 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (76 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (78 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (79 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
+
+###>>> BRYDO-SYNC-POINT <<<###
+
+###--- START: CODE ---###
 ---
 ### `tests/test_composer.py`
 ###--- START: tests/test_composer.py ---###
+
+"""
+Tests for the Composer class in src/composer.
+"""
+from datetime import date
+from src.task import Task
+from src.composer import Composer
+
+def test_compose_line():
+    """
+    Tests that the composer correctly formats a complex task back into a string.
+    """
+    task = Task(
+        raw_line="", # Not needed for composing
+        description="A complex task",
+        is_completed=True,
+        number=42,
+        tags=["tagged", "important"],
+        priority=10,
+        creation_date=date(2025, 8, 1),
+        start_date=date(2025, 8, 20),
+        due_date=date(2025, 8, 27),
+        indentation_level=1
+    )
+
+    composer = Composer()
+    composed_line = composer._compose_line(task)
+    
+    expected_line = "    x 42 A complex task @tagged @important p:10 c:2025-08-01 s:2025-08-20 d:2025-08-27"
+    assert composed_line == expected_line
+
+def test_compose_minimal_task():
+    """
+    Tests composing a task with only a description.
+    """
+    task = Task(
+        raw_line="",
+        description="A minimal task",
+        creation_date=date(2025, 8, 20) # Parser adds this automatically
+    )
+    
+    composer = Composer()
+    composed_line = composer._compose_line(task)
+    
+    expected_line = "A minimal task c:2025-08-20"
+    assert composed_line == expected_line
 
 ###--- END: tests/test_composer.py ---###
 
 ---
 ### `src/composer.py`
 ###--- START: src/composer.py ---###
+
+# src/composer.py
+"""
+Contains the Composer class for converting Task objects back into strings.
+"""
+import logging
+from typing import List
+from src.task import Task
+
+logger = logging.getLogger(__name__)
+
+class Composer:
+    """
+    Composes a list of Task objects back into a list of strings for file writing.
+    """
+    def compose_lines(self, tasks: List[Task]) -> List[str]:
+        """
+        Converts a list of Task objects into their string representations.
+
+        Args:
+            tasks (List[Task]): A list of sorted Task objects.
+
+        Returns:
+            List[str]: A list of strings ready to be written to the todo file.
+        """
+        lines = []
+        for task in tasks:
+            lines.append(self._compose_line(task))
+        
+        logger.info(f"Composed {len(lines)} lines.")
+        return lines
+
+    def _compose_line(self, task: Task) -> str:
+        """
+        Formats a single Task object into its string representation.
+        
+        The format is assembled in a specific order to maintain consistency.
+        """
+        parts = []
+
+        # 1. Completion marker
+        if task.is_completed:
+            parts.append("x")
+        
+        # 2. Task number
+        if task.number is not None:
+            parts.append(str(task.number))
+            
+        # 3. Description
+        parts.append(task.description)
+        
+        # 4. Tags
+        if task.tags:
+            formatted_tags = [f"@{tag}" for tag in task.tags]
+            parts.append(" ".join(formatted_tags))
+            
+        # 5. Priority
+        if task.priority > 0:
+            parts.append(f"p:{task.priority}")
+            
+        # 6. Dates
+        if task.creation_date:
+            parts.append(f"c:{task.creation_date.strftime('%Y-%m-%d')}")
+        if task.start_date:
+            parts.append(f"s:{task.start_date.strftime('%Y-%m-%d')}")
+        if task.due_date:
+            parts.append(f"d:{task.due_date.strftime('%Y-%m-%d')}")
+
+        # Join all parts with a space
+        line = " ".join(parts)
+        
+        # Prepend indentation
+        indent = "    " * task.indentation_level
+        
+        return f"{indent}{line}"
 
 ###--- END: src/composer.py ---###
 
@@ -917,6 +1043,8 @@ from src.config import Config
 from src.lock import acquire_lock, release_lock
 from src.parser import Parser
 from src.sorter import Sorter
+from src.composer import Composer
+from src.file_manager import FileManager
 
 def main():
     """
@@ -930,17 +1058,28 @@ def main():
 
     try:
         logger.info("Application starting...")
-        config = Config(filepath='todo.txt')
-        logger.info("Configuration loaded successfully.")
         
+        # 1. Load configuration and raw task lines
+        config = Config(filepath='todo.txt')
+        
+        # 2. Parse raw lines into Task objects
         parser = Parser()
         tasks = parser.parse_lines(config.tasks_raw)
-        logger.info(f"Successfully parsed {len(tasks)} tasks.")
 
+        # 3. Sort the Task objects
         sorter = Sorter()
         sorted_tasks = sorter.sort_tasks(tasks)
-        logger.info(f"Successfully sorted {len(sorted_tasks)} tasks.")
         
+        # 4. Compose Task objects back into strings
+        composer = Composer()
+        composed_lines = composer.compose_lines(sorted_tasks)
+        
+        # 5. Write the composed lines back to the file
+        # This is commented out for now to avoid modifying the file
+        # until we are sure all logic is complete.
+        # FileManager.atomic_write('todo.txt', composed_lines)
+
+        logger.info("Processing complete. File write is currently disabled.")
         logger.info("Application finished.")
 
     except FileNotFoundError as e:
@@ -949,6 +1088,7 @@ def main():
         logger.error(f"An unexpected critical error occurred: {e}", exc_info=True)
     finally:
         release_lock()
+
 
 if __name__ == "__main__":
     main()
@@ -1097,3 +1237,4 @@ daily
 
 ###--- END: todo.txt ---###
 ---
+###--- END: CODE ---###
