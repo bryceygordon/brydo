@@ -141,17 +141,30 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 3471a35 feat: (core): implement testing framework and file lock (0 seconds ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (6 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (12 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (19 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (26 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (26 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (36 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (38 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (39 minutes ago) <Bryce>
+- 34bf912 feat: (task): create Task class to represent a to-do item (0 seconds ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (3 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (9 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (15 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (22 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (29 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (29 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (39 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (41 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (42 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
+---
+### `tests/test_task.py`
+###--- START: tests/test_task.py ---###
+
+###--- END: tests/test_task.py ---###
+
+---
+### `src/task.py`
+###--- START: src/task.py ---###
+
+###--- END: src/task.py ---###
+
 ---
 ### `tests/test_lock.py`
 ###--- START: tests/test_lock.py ---###

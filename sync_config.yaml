@@ -11,6 +11,8 @@ files_to_embed:
 - src/lock.py
 - tests/test_config.py
 - tests/test_lock.py
+- src/task.py
+- tests/test_task.py
 files_to_ignore:
 - .venv
 - .git
