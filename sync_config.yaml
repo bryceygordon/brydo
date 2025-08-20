@@ -29,6 +29,7 @@ files_to_embed:
 - src/core.py
 - src/display.py
 - tests/test_cli.py
+- tests/test_numbering_processor.py
 files_to_ignore:
 - .venv
 - .git

@@ -143,31 +143,65 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- a4eef7f feat: (core): implement task numbering processor (0 seconds ago) <Bryce>
-- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (5 minutes ago) <Bryce>
-- 4bdd09c fix: (test): correct mock and assertions in CLI tests (6 minutes ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (9 minutes ago) <Bryce>
-- 4f06367 test: (test): update import path in e2e test after refactor (10 minutes ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (11 minutes ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (12 minutes ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (14 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (15 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (16 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (17 minutes ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (18 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (19 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (22 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (41 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (43 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (44 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (51 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (52 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (54 minutes ago) <Bryce>
+- 9298167 feat: (core): implement task number recycling (0 seconds ago) <Bryce>
+- c02cba9 feat: (core): implement task numbering processor (3 minutes ago) <Bryce>
+- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (8 minutes ago) <Bryce>
+- 4bdd09c fix: (test): correct mock and assertions in CLI tests (9 minutes ago) <Bryce>
+- 124cee2 feat: (cli): implement 'list' command with tag filtering (12 minutes ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (13 minutes ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (14 minutes ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (15 minutes ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (17 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (18 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (19 minutes ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (20 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (21 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (22 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (24 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (44 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (46 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (47 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (54 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (55 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `tests/test_numbering_processor.py`
+###--- START: tests/test_numbering_processor.py ---###
+
+"""
+Tests for the NumberingProcessor.
+"""
+from src.task import Task
+from src.processor import NumberingProcessor
+
+def test_number_recycling():
+    """
+    Tests that the processor correctly recycles the lowest available number.
+    """
+    tasks = [
+        Task(raw_line="task 1", description="task 1", number=1),
+        Task(raw_line="task 2", description="task 2", number=2),
+        Task(raw_line="task 4", description="task 4", number=4), # Gap at 3
+        Task(raw_line="new task A", description="new task A"),
+        Task(raw_line="new task B", description="new task B"),
+    ]
+    
+    processor = NumberingProcessor()
+    processor.process(tasks)
+    
+    # Find the new tasks to check their numbers
+    task_a = next(t for t in tasks if t.description == "new task A")
+    task_b = next(t for t in tasks if t.description == "new task B")
+    
+    assert task_a.number == 3 # Should fill the gap first
+    assert task_b.number == 5 # Should take the next available number
+
+###--- END: tests/test_numbering_processor.py ---###
+
 
 ### `src/core.py`
 ###--- START: src/core.py ---###
@@ -354,16 +388,13 @@ def test_process_command(tmp_path, mocker):
         result = runner.invoke(cli, ['process', '--file', str(todo_file)])
         assert result.exit_code == 0
         updated_content = todo_file.read_text()
-        assert "1 a task" in updated_content # Check that numbering works
+        assert "1 a task" in updated_content
         assert "c:2025-08-20" in updated_content
 
 def test_list_command_with_tag_filter(tmp_path):
     todo_content = [
-        "###---todo---###",
-        "A task for @work",
-        "A task for @home",
-        "Another @work task",
-        "###---todo end---###"
+        "###---todo---###", "A task for @work", "A task for @home",
+        "Another @work task", "###---todo end---###"
     ]
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("\n".join(todo_content))
@@ -390,21 +421,18 @@ def test_done_command(tmp_path, mocker):
     Tests that the 'done' command finds a task by its number and completes it.
     """
     mock_today = date(2025, 8, 20)
-    mocker.patch('src.parser.date.today', return_value=mock_today)
+    mock_date = mocker.patch('src.parser.date')
+    mock_date.today.return_value = mock_today
     
     todo_file = tmp_path / "todo.txt"
-    # This task will be assigned number 1 by the NumberingProcessor
     todo_file.write_text("###---todo---###\nan existing task\n###---todo end---###\n")
     
     runner = CliRunner()
     with runner.isolated_filesystem(temp_dir=tmp_path):
         result = runner.invoke(cli, ['done', '1', '--file', str(todo_file)])
-
         assert result.exit_code == 0
         assert "Marked task #1 as done." in result.output
-        
         content = todo_file.read_text()
-        # Check that the final composed line has the 'x'
         assert "x 1 an existing task" in content
 
 ###--- END: tests/test_cli.py ---###
@@ -494,27 +522,25 @@ logger = logging.getLogger(__name__)
 
 class NumberingProcessor:
     """
-    A processor to handle assigning numbers to unnumbered tasks.
+    A processor to handle assigning the first available numbers to unnumbered tasks.
     """
     def process(self, tasks: List[Task]):
         """
-        Assigns sequential numbers to tasks that do not have one.
+        Assigns the lowest available sequential numbers to tasks that do not have one.
+        This system recycles numbers if they become available.
         """
         logger.info("Assigning numbers to new tasks...")
         
-        # Find the highest existing number
-        max_number = 0
-        for task in tasks:
-            if task.number is not None and task.number > max_number:
-                max_number = task.number
+        used_numbers = {task.number for task in tasks if task.number is not None}
         
-        # Assign new numbers sequentially
-        next_number = max_number + 1
+        next_number = 1
         for task in tasks:
             if task.number is None:
+                while next_number in used_numbers:
+                    next_number += 1
                 task.number = next_number
-                logger.info(f"Assigned number {next_number} to task: '{task.description}'")
-                next_number += 1
+                used_numbers.add(next_number)
+                logger.info(f"Assigned recycled number {next_number} to task: '{task.description}'")
 
 class ProjectProcessor:
     # ... (this class remains the same)
@@ -690,13 +716,12 @@ End-to-end test for the main application workflow.
 """
 import os
 from datetime import date
-from src.core import process_tasks as otm_main # CORRECTED: Import from src.core
+from src.core import process_tasks as otm_main
 
 def test_full_process_run(tmp_path, mocker):
     """
     Tests the full read -> parse -> sort -> compose -> write cycle.
     """
-    # --- Setup ---
     mock_today = date(2025, 8, 20)
     mock_date = mocker.patch('src.parser.date')
     mock_date.today.return_value = mock_today
@@ -704,30 +729,24 @@ def test_full_process_run(tmp_path, mocker):
     todo_filepath = tmp_path / "todo.txt"
     initial_content = [
         "###---todo---###",
-        "task with priority p:1", # Priority 1, No Due Date
-        "a simple task with no attributes", # Priority 0, No Due Date
-        "task with a due date d:2025-08-25", # Priority 0, Due Date
-        "a higher priority task p:5", # Priority 5, No Due Date
+        "task with priority p:1",
+        "a simple task with no attributes",
+        "task with a due date d:2025-08-25",
+        "a higher priority task p:5",
         "###---todo end---###"
     ]
     todo_filepath.write_text("\n".join(initial_content), encoding='utf-8')
-
     os.chdir(tmp_path)
-
-    # --- Execution ---
     otm_main(todo_filepath=str(todo_filepath))
-
-    # --- Verification ---
-    final_content_text = todo_filepath.read_text(encoding='utf-8').strip()
-    final_content_lines = final_content_text.split('\n')
+    final_content_lines = todo_filepath.read_text(encoding='utf-8').strip().split('\n')
     
+    # Expected content now includes the assigned numbers
     expected_content = [
-        "a higher priority task p:5 c:2025-08-20",
-        "task with priority p:1 c:2025-08-20",
-        "task with a due date c:2025-08-20 d:2025-08-25",
-        "a simple task with no attributes c:2025-08-20",
+        "4 a higher priority task p:5 c:2025-08-20",
+        "1 task with priority p:1 c:2025-08-20",
+        "3 task with a due date c:2025-08-20 d:2025-08-25",
+        "2 a simple task with no attributes c:2025-08-20",
     ]
-
     assert final_content_lines == expected_content
 
 ###--- END: tests/test_end_to_end.py ---###

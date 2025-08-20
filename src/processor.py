@@ -11,27 +11,25 @@ logger = logging.getLogger(__name__)
 
 class NumberingProcessor:
     """
-    A processor to handle assigning numbers to unnumbered tasks.
+    A processor to handle assigning the first available numbers to unnumbered tasks.
     """
     def process(self, tasks: List[Task]):
         """
-        Assigns sequential numbers to tasks that do not have one.
+        Assigns the lowest available sequential numbers to tasks that do not have one.
+        This system recycles numbers if they become available.
         """
         logger.info("Assigning numbers to new tasks...")
         
-        # Find the highest existing number
-        max_number = 0
-        for task in tasks:
-            if task.number is not None and task.number > max_number:
-                max_number = task.number
+        used_numbers = {task.number for task in tasks if task.number is not None}
         
-        # Assign new numbers sequentially
-        next_number = max_number + 1
+        next_number = 1
         for task in tasks:
             if task.number is None:
+                while next_number in used_numbers:
+                    next_number += 1
                 task.number = next_number
-                logger.info(f"Assigned number {next_number} to task: '{task.description}'")
-                next_number += 1
+                used_numbers.add(next_number)
+                logger.info(f"Assigned recycled number {next_number} to task: '{task.description}'")
 
 class ProjectProcessor:
     # ... (this class remains the same)
