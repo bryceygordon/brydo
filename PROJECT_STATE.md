@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 1b46f71 fix: (core): correct priority handling in composer and tests (0 seconds ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (81 seconds ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (2 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (5 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (24 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (26 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (27 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (34 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (35 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (37 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (42 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (42 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (45 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (51 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (57 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (63 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (70 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (71 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (81 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (83 minutes ago) <Bryce>
+- 7e89e6d fix: (test): correct assertion order in end-to-end test (0 seconds ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (58 seconds ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (2 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (3 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (6 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (25 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (27 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (28 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (35 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (36 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (38 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (43 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (43 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (46 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (52 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (58 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (64 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (71 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (72 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (82 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -264,14 +264,10 @@ def test_full_process_run(tmp_path, mocker):
     Tests the full read -> parse -> sort -> compose -> write cycle.
     """
     # --- Setup ---
-    # Mock date.today() to ensure the test is deterministic
     mock_today = date(2025, 8, 20)
-    
-    # CORRECTED MOCK: Patch the entire 'date' class within the parser's namespace
     mock_date = mocker.patch('src.parser.date')
     mock_date.today.return_value = mock_today
 
-    # Create a dummy todo.txt in a temporary directory
     todo_filepath = tmp_path / "todo.txt"
     initial_content = [
         "###---todo---###",
@@ -283,24 +279,21 @@ def test_full_process_run(tmp_path, mocker):
     ]
     todo_filepath.write_text("\n".join(initial_content), encoding='utf-8')
 
-    # Change the current working directory to the temp path
-    # so the lock file is also created here.
     os.chdir(tmp_path)
 
     # --- Execution ---
     otm_main(todo_filepath=str(todo_filepath))
 
     # --- Verification ---
-    # Read the content of the file after the script has run
     final_content_text = todo_filepath.read_text(encoding='utf-8').strip()
     final_content_lines = final_content_text.split('\n')
     
-    # Define the corrected expected order and format of the tasks
+    # Define the corrected expected order and format based on the Composer's logic
     expected_content = [
         "a higher priority task p:5 c:2025-08-20",
-        "task with a due date d:2025-08-25 c:2025-08-20", # Priority 0, so no p:0
+        "task with a due date c:2025-08-20 d:2025-08-25", # Corrected order of date tags
         "task with priority p:1 c:2025-08-20",
-        "a simple task with no attributes c:2025-08-20", # Priority 0, so no p:0
+        "a simple task with no attributes c:2025-08-20",
     ]
 
     assert final_content_lines == expected_content
