@@ -6,6 +6,7 @@ The goal of this phase is to establish a robust framework for development, inclu
 
 -   [ ] **Project Structure**: Create the initial directory structure (`src`, `tests`, `docs`).
 -   [ ] **Configuration Management**: Implement a class/module to parse `todo.txt` and load settings from all sections (tags, aliases, defaults).
+-   [ ] **initial setup script**: this project needs a way to set itself up influding the todo.txt with all the fenced sections pre populated
 -   [ ] **Centralized Logging**: Set up a logging module to handle all informational messages and errors, writing to a `todo.log` file.
 -   [ ] **Testing Framework**: Configure `pytest` as our testing framework. Create the first test file in the `tests/` directory.
 -   [ ] **File Locking Mechanism**:
