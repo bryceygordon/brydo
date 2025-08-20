@@ -143,31 +143,140 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- ecef6b6 test: (test): apply definitive date mock pattern to all CLI tests (0 seconds ago) <Bryce>
-- f7ed3b9 feat: (cli): add init command and backup functionality (8 minutes ago) <Bryce>
-- e39d6ca fix: (core): fully implement processor logic and fix test failures (9 minutes ago) <Bryce>
-- 69509ee feat: (core): implement alias and constructor processors (12 minutes ago) <Bryce>
-- e4f2835 fix: (test): apply correct date mock to recurrence tests (13 minutes ago) <Bryce>
-- 1f667ec feat: (recurrence): implement advanced recurrence processing (14 minutes ago) <Bryce>
-- ba0b083 fix: (test): apply correct date mock to parser unit test (16 minutes ago) <Bryce>
-- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (17 minutes ago) <Bryce>
-- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (18 minutes ago) <Bryce>
-- b1b82ac feat: (core): implement task number recycling (34 minutes ago) <Bryce>
-- c02cba9 feat: (core): implement task numbering processor (37 minutes ago) <Bryce>
-- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (42 minutes ago) <Bryce>
-- 4bdd09c fix: (test): correct mock and assertions in CLI tests (44 minutes ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (46 minutes ago) <Bryce>
-- 4f06367 test: (test): update import path in e2e test after refactor (47 minutes ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (48 minutes ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (49 minutes ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (51 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (52 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (53 minutes ago) <Bryce>
+- b514578 docs: create user manual and change log (0 seconds ago) <Bryce>
+- e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (2 minutes ago) <Bryce>
+- f7ed3b9 feat: (cli): add init command and backup functionality (10 minutes ago) <Bryce>
+- e39d6ca fix: (core): fully implement processor logic and fix test failures (11 minutes ago) <Bryce>
+- 69509ee feat: (core): implement alias and constructor processors (13 minutes ago) <Bryce>
+- e4f2835 fix: (test): apply correct date mock to recurrence tests (14 minutes ago) <Bryce>
+- 1f667ec feat: (recurrence): implement advanced recurrence processing (16 minutes ago) <Bryce>
+- ba0b083 fix: (test): apply correct date mock to parser unit test (17 minutes ago) <Bryce>
+- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (19 minutes ago) <Bryce>
+- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (20 minutes ago) <Bryce>
+- b1b82ac feat: (core): implement task number recycling (36 minutes ago) <Bryce>
+- c02cba9 feat: (core): implement task numbering processor (39 minutes ago) <Bryce>
+- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (43 minutes ago) <Bryce>
+- 4bdd09c fix: (test): correct mock and assertions in CLI tests (45 minutes ago) <Bryce>
+- 124cee2 feat: (cli): implement 'list' command with tag filtering (48 minutes ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (49 minutes ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (49 minutes ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (51 minutes ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (52 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (54 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `CHANGE_LOG.md`
+###--- START: CHANGE_LOG.md ---###
+
+# Change Log
+
+All notable changes to this project will be documented in this file.
+
+---
+### [0.1.0] - 2025-08-20
+
+#### Added
+-   **Core Engine**: Full pipeline for parsing, processing, sorting, composing, and writing tasks from a `todo.txt` file.
+-   **Task Model**: Tasks are represented as structured objects with attributes for priority, dates, tags, and project hierarchy.
+-   **Processors**:
+    -   `NumberingProcessor`: Assigns and recycles the lowest available numbers to new tasks.
+    -   `ProjectProcessor`: Establishes parent-child relationships and applies `@@blocked`/`@@blocking` statuses.
+    -   `StatusProcessor`: Assigns date-based (`@@due`, `@@overdue`) and prefix-based (`@@waiting`, `@@no`) virtual tags.
+    -   `RecurrenceProcessor`: Handles `r:key=value` rules for ghost tasks, automatically calculating the next occurrence and spawning new tasks.
+    -   `AliasProcessor`: Expands recurrence aliases.
+-   **CLI (`click`)**:
+    -   `process`: Runs the full processing pipeline. Supports `--backup` flag.
+    -   `list`: Displays tasks in a `rich` table. Supports `--tag` filtering.
+    -   `add`: Adds a new task.
+    -   `done`: Marks a task as complete by its number.
+    -   `init`: Creates a boilerplate `todo.txt` file.
+-   **Safe Operations**:
+    -   Uses a `.todo.lock` file to prevent concurrent runs.
+    -   Uses atomic writes to prevent data corruption.
+-   **Testing (`pytest`)**: Comprehensive test suite covering all core logic, processors, and CLI commands.
+
+#### Fixed
+-   Resolved a persistent `TypeError` related to mocking the C-implemented `datetime.date` object by applying a robust patching pattern consistently across the test suite.
+-   Corrected numerous logical errors in tests and the core application revealed by the TDD process.
+
+###--- END: CHANGE_LOG.md ---###
+
+### `DOCS.md`
+###--- START: DOCS.md ---###
+
+# Brydo (otm) Documentation
+
+Brydo is a powerful, text-file-based task manager that runs in your terminal. It uses a simple, human-readable `todo.txt` file to manage your tasks, projects, and recurring items.
+
+## Core Philosophy
+
+-   **Text-File First**: Your `todo.txt` is the single source of truth. You can edit it directly at any time.
+-   **CLI as an Enhancer**: The `otm` command-line tool is a lens for processing, viewing, and quickly interacting with your tasks.
+-   **Automation**: The tool automatically handles task numbering, date stamping, status updates, and recurrence, keeping your list clean and organized.
+
+## Commands
+
+All commands are run via the main `otm.py` script.
+
+### `process`
+
+This is the main command that runs the full processing pipeline on your file.
+
+**Usage:** `python otm.py process [OPTIONS]`
+
+-   It reads all tasks and ghosts.
+-   It applies all rules (aliases, constructors, recurrence, numbering, statuses).
+-   It sorts the tasks by priority, due date, and creation date.
+-   It writes the updated and formatted tasks back to your `todo.txt` file.
+
+**Options:**
+-   `--file, -f TEXT`: Specify the path to your todo file (default: `todo.txt`).
+-   `--backup`: Creates a `todo.txt.bak` backup before making any changes.
+
+---
+### `list`
+
+Displays your tasks in a clean table format without modifying the file.
+
+**Usage:** `python otm.py list [OPTIONS]`
+
+**Options:**
+-   `--file, -f TEXT`: Specify the path to your todo file.
+-   `--tag TEXT`: Filter the list to show only tasks with a specific tag.
+
+---
+### `add`
+
+Quickly adds a new task to your list.
+
+**Usage:** `python otm.py add "DESCRIPTION"`
+
+-   The `DESCRIPTION` is the full text of your task, including any tags (`@tag`) or priorities (`p:5`).
+
+---
+### `done`
+
+Marks an existing task as complete.
+
+**Usage:** `python otm.py done TASK_NUMBER`
+
+-   Finds the task with the given `TASK_NUMBER` and marks it as complete (`x `).
+
+---
+### `init`
+
+Creates a new, boilerplate `todo.txt` file if one doesn't exist.
+
+**Usage:** `python otm.py init`
+
+-   This is useful for starting a new project or setting up `brydo` for the first time.
+
+###--- END: DOCS.md ---###
+
 
 ### `tests/test_advanced_features.py`
 ###--- START: tests/test_advanced_features.py ---###

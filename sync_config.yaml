@@ -32,6 +32,8 @@ files_to_embed:
 - tests/test_numbering_processor.py
 - tests/test_recurrence.py
 - tests/test_advanced_features.py
+- CHANGE_LOG.md
+- DOCS.md
 files_to_ignore:
 - .venv
 - .git
