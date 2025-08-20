@@ -143,25 +143,38 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- f1e2d67 chore: inject new files (0 seconds ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (57 seconds ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (8 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (9 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (11 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (15 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (15 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (18 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (25 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (30 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (37 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (44 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (44 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (54 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (56 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (58 minutes ago) <Bryce>
+- 0d37948 feat: (core): implement task composer and file writing (0 seconds ago) <Bryce>
+- 6ddd187 chore: inject new files (2 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (3 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (10 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (11 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (13 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (18 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (18 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (21 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (27 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (33 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (39 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (47 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (47 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (57 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (59 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (60 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
+---
+### `tests/test_composer.py`
+###--- START: tests/test_composer.py ---###
+
+###--- END: tests/test_composer.py ---###
+
+---
+### `src/composer.py`
+###--- START: src/composer.py ---###
+
+###--- END: src/composer.py ---###
+
 ---
 ### `tests/test_sorter.py`
 ###--- START: tests/test_sorter.py ---###

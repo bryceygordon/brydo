@@ -19,6 +19,8 @@ files_to_embed:
 - tests/test_parser_attributes.py
 - src/sorter.py
 - tests/test_sorter.py
+- src/composer.py
+- tests/test_composer.py
 files_to_ignore:
 - .venv
 - .git
