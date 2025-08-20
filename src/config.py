@@ -16,9 +16,8 @@ class Config:
     def __init__(self, filepath='todo.txt'):
         self.filepath = filepath
         self.tasks_raw = []
-        self.ghosts_raw = [] # NEW: For recurring task templates
+        self.ghosts_raw = []
         self.tags_config = {}
-        # ... (rest of attributes are the same)
         self.aliases_config = {}
         self.constructors_config = {}
         self.defaults_config = {}
@@ -35,24 +34,34 @@ class Config:
                 content = f.read()
 
             self.tasks_raw = self._extract_section(content, 'todo')
-            self.ghosts_raw = self._extract_section(content, 'ghosts') # NEW
-
-            # ... (rest of the parsing is the same)
+            self.ghosts_raw = self._extract_section(content, 'ghosts')
+            
             tags_content = self._extract_section(content, 'tags', is_yaml=True)
+            aliases_content = self._extract_section(content, 'alias', is_yaml=True)
+            constructors_content = self._extract_section(content, 'constructers', is_yaml=True)
+            defaults_content = self._extract_section(content, 'default values', is_yaml=True)
+
             if tags_content: self.tags_config = yaml.safe_load('\n'.join(tags_content)) or {}
-            # ... (other sections)
+            if aliases_content: self.aliases_config = yaml.safe_load('\n'.join(aliases_content)) or {}
+            if constructors_content: self.constructors_config = yaml.safe_load('\n'.join(constructors_content)) or {}
+            if defaults_content: self.defaults_config = yaml.safe_load('\n'.join(defaults_content)) or {}
+            
             logger.info("Successfully parsed all configuration sections.")
+
+        except yaml.YAMLError as e:
+            logger.error(f"Error parsing YAML content in {self.filepath}: {e}")
         except Exception as e:
-            logger.error(f"An error occurred while reading {self.filepath}: {e}", exc_info=True)
+            logger.error(f"An unexpected error occurred while reading {self.filepath}: {e}", exc_info=True)
 
     def _extract_section(self, content, section_name, is_yaml=False):
-        # ... (this function remains the same)
         pattern = re.compile(
             rf"###---{re.escape(section_name)}---###\n(.*?)\n###---{re.escape(section_name)} end---###", re.DOTALL
         )
         match = pattern.search(content)
         if not match:
-            logger.warning(f"Section '{section_name}' not found in the file.")
+            # For ghosts, it's okay if the section doesn't exist.
+            if section_name != 'ghosts':
+                logger.warning(f"Section '{section_name}' not found in the file.")
             return []
         section_content = match.group(1).strip().split('\n')
         if is_yaml:
