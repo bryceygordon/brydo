@@ -1,0 +1,21 @@
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+.venv/
+
+# Build and distribution artifacts
+build/
+dist/
+*.egg-info/
+
+# Local configuration files
+.vscode/
+*.env
+*.log
+
+# Testing artifacts
+.pytest_cache/

@@ -1,0 +1,14 @@
+files_to_embed:
+- todo.txt
+files_to_ignore:
+- .venv
+- .git
+- .vscode
+- __pycache__
+- node_modules
+- dist
+- build
+- '*.pyc'
+- '*.log'
+- PROJECT_STATE.md
+- sync_config.yaml

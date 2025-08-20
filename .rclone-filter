@@ -1,0 +1,6 @@
+# Exclude the virtual environment directory and everything inside it
+- .venv/**
+
+# Also good to exclude Python's cache files
+- __pycache__/
+- *.pyc
