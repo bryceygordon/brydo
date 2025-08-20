@@ -16,6 +16,7 @@ files_to_embed:
 - src/file_manager.py
 - src/parser.py
 - tests/test_parser.py
+- tests/test_parser_attributes.py
 files_to_ignore:
 - .venv
 - .git

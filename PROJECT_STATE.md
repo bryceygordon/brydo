@@ -143,20 +143,28 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 44de4cf feat: (parser): implement basic parser and safe file I/O (0 seconds ago) <Bryce>
-- b218111 chore: inject file content into roadmap (4 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (5 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (8 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (14 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (19 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (26 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (33 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (33 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (43 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (46 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (47 minutes ago) <Bryce>
+- 853b7de feat: (parser): parse task numbers, priorities, and tags (0 seconds ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (2 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (7 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (7 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (10 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (16 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (22 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (28 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (35 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (36 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (46 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (48 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (49 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
+###-- findme <--so i can find this placed
+---
+### `tests/test_parser_attributes.py`
+###--- START: tests/test_parser_attributes.py ---###
+
+###--- END: tests/test_parser_attributes.py ---###
+
 ---
 ### `tests/test_parser.py`
 ###--- START: tests/test_parser.py ---###
