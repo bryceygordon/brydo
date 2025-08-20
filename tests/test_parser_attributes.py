@@ -4,9 +4,6 @@ Tests for the attribute parsing capabilities of the Parser class.
 from datetime import date
 from src.parser import Parser
 
-# CORRECTED: All tests now use the public `parse_lines` method
-# and check the result, which is more robust.
-
 def test_parser_handles_task_numbers():
     parser = Parser()
     tasks = parser.parse_lines(["123 this is a numbered task"])
@@ -47,8 +44,14 @@ def test_parser_handles_creation_date():
     assert tasks[0].creation_date == date(2024, 1, 1)
 
 def test_parser_assigns_creation_date_if_missing(mocker):
+    """
+    Tests that the parser assigns today's date if c: is missing.
+    """
+    # CORRECTED MOCK: Apply the robust pattern for mocking date
     mock_today = date(2025, 8, 20)
-    mocker.patch('src.parser.date.today', return_value=mock_today)
+    mock_date = mocker.patch('src.parser.date')
+    mock_date.today.return_value = mock_today
+    
     parser = Parser()
     tasks = parser.parse_lines(["A brand new task"])
     assert tasks[0].creation_date == mock_today

@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 08c9ac0 fix: fix(core): resolve import errors from recurrence refactor (0 seconds ago) <Bryce>
-- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (70 seconds ago) <Bryce>
-- b1b82ac feat: (core): implement task number recycling (17 minutes ago) <Bryce>
-- c02cba9 feat: (core): implement task numbering processor (20 minutes ago) <Bryce>
-- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (25 minutes ago) <Bryce>
-- 4bdd09c fix: (test): correct mock and assertions in CLI tests (26 minutes ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (29 minutes ago) <Bryce>
-- 4f06367 test: (test): update import path in e2e test after refactor (30 minutes ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (31 minutes ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (32 minutes ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (34 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (35 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (36 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (37 minutes ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (38 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (39 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (41 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (61 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (63 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (64 minutes ago) <Bryce>
+- 19d6f5b fix: (test): apply correct date mock to parser unit test (0 seconds ago) <Bryce>
+- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (88 seconds ago) <Bryce>
+- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (3 minutes ago) <Bryce>
+- b1b82ac feat: (core): implement task number recycling (19 minutes ago) <Bryce>
+- c02cba9 feat: (core): implement task numbering processor (21 minutes ago) <Bryce>
+- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (26 minutes ago) <Bryce>
+- 4bdd09c fix: (test): correct mock and assertions in CLI tests (28 minutes ago) <Bryce>
+- 124cee2 feat: (cli): implement 'list' command with tag filtering (30 minutes ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (31 minutes ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (32 minutes ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (33 minutes ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (35 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (36 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (37 minutes ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (38 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (40 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (40 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (43 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (62 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (65 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -966,9 +966,6 @@ Tests for the attribute parsing capabilities of the Parser class.
 from datetime import date
 from src.parser import Parser
 
-# CORRECTED: All tests now use the public `parse_lines` method
-# and check the result, which is more robust.
-
 def test_parser_handles_task_numbers():
     parser = Parser()
     tasks = parser.parse_lines(["123 this is a numbered task"])
@@ -1009,8 +1006,14 @@ def test_parser_handles_creation_date():
     assert tasks[0].creation_date == date(2024, 1, 1)
 
 def test_parser_assigns_creation_date_if_missing(mocker):
+    """
+    Tests that the parser assigns today's date if c: is missing.
+    """
+    # CORRECTED MOCK: Apply the robust pattern for mocking date
     mock_today = date(2025, 8, 20)
-    mocker.patch('src.parser.date.today', return_value=mock_today)
+    mock_date = mocker.patch('src.parser.date')
+    mock_date.today.return_value = mock_today
+    
     parser = Parser()
     tasks = parser.parse_lines(["A brand new task"])
     assert tasks[0].creation_date == mock_today
