@@ -5,12 +5,29 @@ Brydo Task Manager (otm)
 A feature-rich, text-file-based task manager.
 """
 import click
+import os
 from src.core import process_tasks, get_tasks, add_task, complete_task
 from src.display import display_tasks
 from src.logger import setup_logging
 
 # Set up logging at the very start
 setup_logging()
+
+BOILERPLATE_CONTENT = """###---todo---###
+1 Welcome to brydo!
+    This is a sub-task. Complete it to complete the parent task.
+x A completed task @done
+###---todo end---###
+###---ghosts---###
+A daily recurring task r:freq=daily
+###---ghosts end---###
+###---tags---###
+# Add tag colors here in YAML format
+###---tags end---###
+###---alias---###
+# Add aliases here in YAML format
+###---alias end---###
+"""
 
 @click.group()
 def cli():
@@ -19,12 +36,13 @@ def cli():
 
 @cli.command()
 @click.option('--file', '-f', 'filepath', default='todo.txt', help='Path to the todo.txt file.')
-def process(filepath):
+@click.option('--backup', is_flag=True, help='Create a .bak backup before processing.')
+def process(filepath, backup):
     """
     Process the todo.txt file (sort, add dates, etc.).
     """
     click.echo(f"Processing {filepath}...")
-    process_tasks(todo_filepath=filepath)
+    process_tasks(todo_filepath=filepath, backup=backup)
     click.echo("✅ Done.")
 
 @cli.command()
@@ -56,6 +74,19 @@ def done(task_number, filepath):
     """
     complete_task(filepath, task_number)
     click.echo(f"Marked task #{task_number} as done.")
+
+@cli.command()
+@click.option('--file', '-f', 'filepath', default='todo.txt', help='Path to the todo.txt file.')
+def init(filepath):
+    """
+    Creates a new todo.txt file with boilerplate if it doesn't exist.
+    """
+    if os.path.exists(filepath):
+        click.echo(f"'{filepath}' already exists. No action taken.")
+    else:
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(BOILERPLATE_CONTENT)
+        click.echo(f"✅ Created a new file at '{filepath}'.")
 
 
 if __name__ == '__main__':
