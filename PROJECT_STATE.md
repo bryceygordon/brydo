@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 7e89e6d fix: (test): correct assertion order in end-to-end test (0 seconds ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (58 seconds ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (2 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (3 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (6 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (25 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (27 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (28 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (35 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (36 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (38 minutes ago) <Bryce>
+- a172240 fix: (test): definitively correct assertion order in e2e test (0 seconds ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (47 seconds ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (2 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (3 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (4 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (7 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (26 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (28 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (29 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (36 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (37 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (39 minutes ago) <Bryce>
 - b218111 chore: inject file content into roadmap (43 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (43 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (46 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (52 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (44 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (47 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (53 minutes ago) <Bryce>
 - 39408aa chore: updated meta prompt (58 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (64 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (71 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (65 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (72 minutes ago) <Bryce>
 - 3f199b6 chore: write and implement roadmap (72 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (82 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -271,10 +271,10 @@ def test_full_process_run(tmp_path, mocker):
     todo_filepath = tmp_path / "todo.txt"
     initial_content = [
         "###---todo---###",
-        "task with priority p:1",
-        "a simple task with no attributes",
-        "task with a due date d:2025-08-25",
-        "a higher priority task p:5",
+        "task with priority p:1", # Priority 1, No Due Date
+        "a simple task with no attributes", # Priority 0, No Due Date
+        "task with a due date d:2025-08-25", # Priority 0, Due Date
+        "a higher priority task p:5", # Priority 5, No Due Date
         "###---todo end---###"
     ]
     todo_filepath.write_text("\n".join(initial_content), encoding='utf-8')
@@ -288,11 +288,15 @@ def test_full_process_run(tmp_path, mocker):
     final_content_text = todo_filepath.read_text(encoding='utf-8').strip()
     final_content_lines = final_content_text.split('\n')
     
-    # Define the corrected expected order and format based on the Composer's logic
+    # --- Corrected Expected Order ---
+    # 1. Highest priority (p:5)
+    # 2. Next highest priority (p:1)
+    # 3. Next highest priority (p:0), this one has a due date, so it comes first
+    # 4. Next highest priority (p:0), this one has no due date, so it comes last
     expected_content = [
         "a higher priority task p:5 c:2025-08-20",
-        "task with a due date c:2025-08-20 d:2025-08-25", # Corrected order of date tags
         "task with priority p:1 c:2025-08-20",
+        "task with a due date c:2025-08-20 d:2025-08-25",
         "a simple task with no attributes c:2025-08-20",
     ]
 
