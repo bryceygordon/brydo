@@ -5,7 +5,8 @@ Brydo Task Manager (otm)
 A feature-rich, text-file-based task manager.
 """
 import click
-from src.core import process_tasks
+from src.core import process_tasks, get_tasks
+from src.display import display_tasks
 from src.logger import setup_logging
 
 # Set up logging at the very start
@@ -20,14 +21,22 @@ def cli():
 @click.option('--file', '-f', 'filepath', default='todo.txt', help='Path to the todo.txt file.')
 def process(filepath):
     """
-    Process the todo.txt file.
-
-    This command reads the tasks, applies all processing and sorting rules,
-    and writes the changes back to the file.
+    Process the todo.txt file (sort, add dates, etc.).
     """
     click.echo(f"Processing {filepath}...")
     process_tasks(todo_filepath=filepath)
     click.echo("✅ Done.")
+
+@cli.command()
+@click.option('--file', '-f', 'filepath', default='todo.txt', help='Path to the todo.txt file.')
+@click.option('--tag', '-t', help='Filter tasks by a specific tag.')
+def list(filepath, tag):
+    """
+    List and filter tasks without modifying the file.
+    """
+    tasks = get_tasks(todo_filepath=filepath, tag_filter=tag)
+    display_tasks(tasks)
+
 
 if __name__ == '__main__':
     cli()

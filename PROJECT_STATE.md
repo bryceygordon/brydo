@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 7dba23c test: (test): update import path in e2e test after refactor (0 seconds ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (46 seconds ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (2 minutes ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (4 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (5 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (6 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (7 minutes ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (8 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (9 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (12 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (31 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (33 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (34 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (41 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (42 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (44 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (48 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (49 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (52 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (58 minutes ago) <Bryce>
+- e121d58 feat: (cli): implement 'list' command with tag filtering (0 seconds ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (60 seconds ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (2 minutes ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (3 minutes ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (5 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (6 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (7 minutes ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (8 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (9 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (10 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (13 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (32 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (34 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (35 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (42 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (43 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (45 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (49 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (50 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (53 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -178,6 +178,7 @@ Core processing logic for the Brydo Task Manager.
 """
 import logging
 import sys
+from typing import List, Optional
 from src.config import Config
 from src.lock import acquire_lock, release_lock
 from src.parser import Parser
@@ -185,8 +186,42 @@ from src.processor import ProjectProcessor, StatusProcessor
 from src.sorter import Sorter
 from src.composer import Composer
 from src.file_manager import FileManager
+from src.task import Task
 
 logger = logging.getLogger(__name__)
+
+def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task]:
+    """
+    Reads, parses, processes, and filters tasks without writing changes.
+
+    Args:
+        todo_filepath (str): The path to the todo.txt file.
+        tag_filter (Optional[str]): A tag to filter the tasks by.
+
+    Returns:
+        List[Task]: A list of sorted and filtered Task objects.
+    """
+    logger.info(f"Getting tasks from {todo_filepath}...")
+    
+    config = Config(filepath=todo_filepath)
+    parser = Parser()
+    tasks = parser.parse_lines(config.tasks_raw)
+
+    project_processor = ProjectProcessor()
+    project_processor.process(tasks)
+    
+    status_processor = StatusProcessor()
+    status_processor.process(tasks)
+
+    if tag_filter:
+        tasks = [task for task in tasks if tag_filter in task.tags]
+        logger.info(f"Filtered tasks by tag: @{tag_filter}")
+
+    sorter = Sorter()
+    sorted_tasks = sorter.sort_tasks(tasks)
+    
+    return sorted_tasks
+
 
 def process_tasks(todo_filepath='todo.txt'):
     """
@@ -198,21 +233,12 @@ def process_tasks(todo_filepath='todo.txt'):
     try:
         logger.info(f"Core processing started for {todo_filepath}...")
         
-        config = Config(filepath=todo_filepath)
-        parser = Parser()
-        tasks = parser.parse_lines(config.tasks_raw)
-
-        project_processor = ProjectProcessor()
-        project_processor.process(tasks)
-        
-        status_processor = StatusProcessor()
-        status_processor.process(tasks)
-
-        sorter = Sorter()
-        sorted_tasks = sorter.sort_tasks(tasks)
+        # This function reuses the get_tasks logic to avoid code duplication
+        # In a real run, we don't need the returned tasks, just the processing.
+        tasks_to_process = get_tasks(todo_filepath)
         
         composer = Composer()
-        composed_lines = composer.compose_lines(sorted_tasks)
+        composed_lines = composer.compose_lines(tasks_to_process)
         
         FileManager.atomic_write(todo_filepath, composed_lines)
 
@@ -240,19 +266,35 @@ Handles the presentation of tasks and other info to the terminal using Rich.
 """
 from typing import List
 from rich.console import Console
+from rich.table import Table
 from src.task import Task
 
 console = Console()
 
 def display_tasks(tasks: List[Task]):
     """
-    Displays a list of tasks in a formatted way.
-    (This will be expanded later with colors and tables).
+    Displays a list of tasks in a Rich table format.
     """
-    console.print(f"[bold green]Found {len(tasks)} tasks.[/bold green]")
+    if not tasks:
+        console.print("[yellow]No tasks to display.[/yellow]")
+        return
+
+    table = Table(title="Tasks")
+    table.add_column("#", justify="right", style="cyan", no_wrap=True)
+    table.add_column("Description", style="magenta")
+    table.add_column("Tags", justify="left", style="green")
+
     for task in tasks:
-        # A simple representation for now
-        console.print(f"- {task.description}")
+        # Format tags for display
+        tags_str = ", ".join([f"@{tag}" for tag in task.tags])
+        
+        table.add_row(
+            str(task.number) if task.number else "-",
+            task.description,
+            tags_str
+        )
+    
+    console.print(table)
 
 ###--- END: src/display.py ---###
 
@@ -265,10 +307,13 @@ Tests for the command-line interface.
 from click.testing import CliRunner
 from otm import cli
 
-def test_process_command(tmp_path):
+def test_process_command(tmp_path, mocker):
     """
     Tests the 'process' command of the CLI.
     """
+    # Mock date so the output is predictable
+    mocker.patch('src.parser.date.today', return_value="2025-08-20")
+
     # Setup a dummy todo.txt file
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\na task\n###---todo end---###")
@@ -282,7 +327,31 @@ def test_process_command(tmp_path):
     
     # Check that the file was modified (creation date was added)
     updated_content = todo_file.read_text()
-    assert "c:2025-08-20" in updated_content # Assuming today's date from previous tests
+    assert "c:2025-08-20" in updated_content
+
+def test_list_command_with_tag_filter(tmp_path):
+    """
+    Tests the 'list' command with the --tag filter.
+    """
+    todo_content = [
+        "###---todo---###",
+        "A task for @work",
+        "A task for @home",
+        "Another @work task",
+        "###---todo end---###"
+    ]
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text("\n".join(todo_content))
+    
+    runner = CliRunner()
+    result = runner.invoke(cli, ['list', '--file', str(todo_file), '--tag', 'work'])
+
+    assert result.exit_code == 0
+    # Check that only the 'work' tasks are in the output
+    assert "A task for @work" in result.output
+    assert "Another @work task" in result.output
+    # Check that the 'home' task is NOT in the output
+    assert "A task for @home" not in result.output
 
 ###--- END: tests/test_cli.py ---###
 
@@ -1497,7 +1566,8 @@ Brydo Task Manager (otm)
 A feature-rich, text-file-based task manager.
 """
 import click
-from src.core import process_tasks
+from src.core import process_tasks, get_tasks
+from src.display import display_tasks
 from src.logger import setup_logging
 
 # Set up logging at the very start
@@ -1512,14 +1582,22 @@ def cli():
 @click.option('--file', '-f', 'filepath', default='todo.txt', help='Path to the todo.txt file.')
 def process(filepath):
     """
-    Process the todo.txt file.
-
-    This command reads the tasks, applies all processing and sorting rules,
-    and writes the changes back to the file.
+    Process the todo.txt file (sort, add dates, etc.).
     """
     click.echo(f"Processing {filepath}...")
     process_tasks(todo_filepath=filepath)
     click.echo("✅ Done.")
+
+@cli.command()
+@click.option('--file', '-f', 'filepath', default='todo.txt', help='Path to the todo.txt file.')
+@click.option('--tag', '-t', help='Filter tasks by a specific tag.')
+def list(filepath, tag):
+    """
+    List and filter tasks without modifying the file.
+    """
+    tasks = get_tasks(todo_filepath=filepath, tag_filter=tag)
+    display_tasks(tasks)
+
 
 if __name__ == '__main__':
     cli()
