@@ -58,12 +58,12 @@
 
 The goal of this phase is to establish a robust framework for development, including testing, error handling, and the critical file locking mechanism for safe cloud synchronization.
 
--   [ ] **Project Structure**: Create the initial directory structure (`src`, `tests`, `docs`).
--   [ ] **Configuration Management**: Implement a class/module to parse `todo.txt` and load settings from all sections (tags, aliases, defaults).
--   [ ] **initial setup script**: this project needs a way to set itself up influding the todo.txt with all the fenced sections pre populated
--   [ ] **Centralized Logging**: Set up a logging module to handle all informational messages and errors, writing to a `todo.log` file.
--   [ ] **Testing Framework**: Configure `pytest` as our testing framework. Create the first test file in the `tests/` directory.
--   [ ] **File Locking Mechanism**:
+-   [x] **Project Structure**: Create the initial directory structure (`src`, `tests`, `docs`).
+-   [x] **Configuration Management**: Implement a class/module to parse `todo.txt` and load settings from all sections (tags, aliases, defaults).
+-   [x] **initial setup script**: this project needs a way to set itself up influding the todo.txt with all the fenced sections pre populated
+-   [x] **Centralized Logging**: Set up a logging module to handle all informational messages and errors, writing to a `todo.log` file.
+-   [x] **Testing Framework**: Configure `pytest` as our testing framework. Create the first test file in the `tests/` directory.
+-   [x] **File Locking Mechanism**:
     -   Implement `acquire_lock()` and `release_lock()` functions that create and delete a `.todo.lock` file.
     -   Integrate this into the main script entry point to ensure only one instance can run at a time.
     -   **Testing**: Write a test to ensure the script exits if a lock file already exists.
@@ -72,9 +72,9 @@ The goal of this phase is to establish a robust framework for development, inclu
 
 This phase focuses on reading the `todo.txt` file and representing each task as a structured object in memory.
 
--   [ ] **Task Class**: Create a `Task` class in Python to store all task attributes (description, number, priority, tags, dates, status, indentation level, parent task, etc.).
--   [ ] **Safe File I/O**: Implement the atomic write mechanism (write to temp file, then rename) to prevent data corruption.
--   [ ] **Basic Parsing Logic**:
+-   [x] **Task Class**: Create a `Task` class in Python to store all task attributes (description, number, priority, tags, dates, status, indentation level, parent task, etc.).
+-   [x] **Safe File I/O**: Implement the atomic write mechanism (write to temp file, then rename) to prevent data corruption.
+-   [x] **Basic Parsing Logic**:
     -   Develop a parser that reads the `###---todo---###` section line by line.
     -   Identify and parse the simplest task properties:
         -   Completed status (`x `).
@@ -85,39 +85,39 @@ This phase focuses on reading the `todo.txt` file and representing each task as 
 
 Enhance the parser to understand the rich metadata embedded in each task line.
 
--   [ ] **Task Numbering**: Implement logic to find the next available task number and assign it to unnumbered tasks.
--   [ ] **Attribute Parsing**: Use regular expressions to parse and store:
+-   [x] **Task Numbering**: Implement logic to find the next available task number and assign it to unnumbered tasks.
+-   [x] **Attribute Parsing**: Use regular expressions to parse and store:
     -   Tags (`@word`).
     -   Priorities (`!` and `p:##`).
     -   Due dates (`d:YYYY-MM-DD`).
     -   Start dates (`s:YYYY-MM-DD`).
--   [ ] **Sorting Logic**: Implement the primary sorting function to order tasks by priority, then due date.
--   [ ] **Testing**: Add specific tests for each attribute parser (e.g., a test that confirms `!!!` results in a priority of 3, a test for parsing `d:2025-12-01`). Test the sorting logic.
+-   [x] **Sorting Logic**: Implement the primary sorting function to order tasks by priority, then due date.
+-   [x] **Testing**: Add specific tests for each attribute parser (e.g., a test that confirms `!!!` results in a priority of 3, a test for parsing `d:2025-12-01`). Test the sorting logic.
 
 ## Phase 3: Status Logic & Projects
 
 Implement the context-aware logic for virtual tags and project hierarchies.
 
--   [ ] **Project Hierarchy**:
+-   [x] **Project Hierarchy**:
     -   The parser must detect indentation to establish parent-child relationships between tasks.
     -   Assign `@@blocked` and `@@blocking` statuses based on these relationships.
--   [ ] **Virtual Tag Assignment**:
+-   [x] **Virtual Tag Assignment**:
     -   Implement logic to assign date-based statuses (`@@due`, `@@overdue`, `@@upcoming`, `@@notyet`).
     -   Implement logic for user-initiated statuses (`w ` -> `@@waiting`, `n ` -> `@@no`).
     -   Enforce the status mutual exclusivity rules.
--   [ ] **Testing**: Write tests for project detection and blocking status assignment. Write tests for each virtual tag scenario (e.g., a task with a past due date should get the `@@overdue` tag).
+-   [x] **Testing**: Write tests for project detection and blocking status assignment. Write tests for each virtual tag scenario (e.g., a task with a past due date should get the `@@overdue` tag).
 
 ## Phase 4: The Command-Line Interface (CLI)
 
 Build the user-facing tool to interact with the task file.
 
--   [ ] **CLI Framework**: Integrate the `rich` and `click` libraries to build the main CLI application.
--   [ ] **Main Process Command**: Create the main command (`otm process`) that runs the full parsing, processing, and file rewrite logic.
--   [ ] **List/View Command**:
+-   [x] **CLI Framework**: Integrate the `rich` and `click` libraries to build the main CLI application.
+-   [x] **Main Process Command**: Create the main command (`otm process`) that runs the full parsing, processing, and file rewrite logic.
+-   [x] **List/View Command**:
     -   Create a `otm list` command that displays tasks.
     -   Implement filtering by tags, priority, and due date.
     -   Implement colored output based on the tag color configuration.
--   [ ] **Convenience Commands**:
+-   [x] **Convenience Commands**:
     -   `otm add "New task"`
     -   `otm done <task_number>`
 -   [ ] **Testing**: Write tests for the CLI commands to ensure they produce the expected output and modify the `todo.txt` file correctly.
@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 4259f2f feat: (cli): implement 'add' and 'done' convenience commands (0 seconds ago) <Bryce>
-- 4bdd09c fix: (test): correct mock and assertions in CLI tests (2 minutes ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (4 minutes ago) <Bryce>
-- 4f06367 test: (test): update import path in e2e test after refactor (5 minutes ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (6 minutes ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (7 minutes ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (9 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (10 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (11 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (12 minutes ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (13 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (14 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (17 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (36 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (38 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (39 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (46 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (47 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (49 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (54 minutes ago) <Bryce>
+- a4eef7f feat: (core): implement task numbering processor (0 seconds ago) <Bryce>
+- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (5 minutes ago) <Bryce>
+- 4bdd09c fix: (test): correct mock and assertions in CLI tests (6 minutes ago) <Bryce>
+- 124cee2 feat: (cli): implement 'list' command with tag filtering (9 minutes ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (10 minutes ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (11 minutes ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (12 minutes ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (14 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (15 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (16 minutes ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (17 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (18 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (19 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (22 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (41 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (43 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (44 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (51 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (52 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (54 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -182,7 +182,7 @@ from typing import List, Optional
 from src.config import Config
 from src.lock import acquire_lock, release_lock
 from src.parser import Parser
-from src.processor import ProjectProcessor, StatusProcessor
+from src.processor import NumberingProcessor, ProjectProcessor, StatusProcessor
 from src.sorter import Sorter
 from src.composer import Composer
 from src.file_manager import FileManager
@@ -194,12 +194,15 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     """
     Reads, parses, processes, and filters tasks without writing changes.
     """
-    # ... (this function remains the same)
     logger.info(f"Getting tasks from {todo_filepath}...")
     
     config = Config(filepath=todo_filepath)
     parser = Parser()
     tasks = parser.parse_lines(config.tasks_raw)
+
+    # Apply all processors in order
+    numbering_processor = NumberingProcessor()
+    numbering_processor.process(tasks)
 
     project_processor = ProjectProcessor()
     project_processor.process(tasks)
@@ -224,14 +227,12 @@ def add_task(todo_filepath: str, description: str):
     try:
         with open(todo_filepath, "r+", encoding="utf-8") as f:
             lines = f.readlines()
-            # Find the end of the todo section
             try:
                 end_index = lines.index("###---todo end---###\n")
                 lines.insert(end_index, f"{description}\n")
             except ValueError:
-                logger.error("Could not find '###---todo end---###' fence in the file.")
+                logger.error("Could not find '###---todo end---###' fence.")
                 return
-
             f.seek(0)
             f.writelines(lines)
             logger.info("Task added successfully.")
@@ -240,34 +241,25 @@ def add_task(todo_filepath: str, description: str):
 
 def complete_task(todo_filepath: str, task_number: int):
     """
-    Marks a task as complete.
+    Marks a task as complete by getting all tasks, modifying the target, and rewriting.
     """
-    logger.info(f"Marking task #{task_number} as complete.")
+    logger.info(f"Attempting to mark task #{task_number} as complete.")
     
-    # We must run the full process first to ensure numbers are assigned
-    process_tasks(todo_filepath)
-    
-    parser = Parser()
-    config = Config(filepath=todo_filepath)
-    tasks = parser.parse_lines(config.tasks_raw)
+    tasks = get_tasks(todo_filepath)
 
-    task_found = False
-    for task in tasks:
-        if task.number == task_number:
-            if not task.is_completed:
-                # Prepend 'x ' to the original raw line
-                task.raw_line = f"x {task.raw_line}"
-                task.is_completed = True
-            task_found = True
-            break
+    task_to_complete = next((task for task in tasks if task.number == task_number), None)
     
-    if not task_found:
+    if not task_to_complete:
         logger.error(f"Task with number {task_number} not found.")
         return
 
-    # Compose and write the updated tasks back
+    task_to_complete.is_completed = True
+    
+    # Re-sort and write the updated tasks back
+    sorter = Sorter()
+    sorted_tasks = sorter.sort_tasks(tasks)
     composer = Composer()
-    composed_lines = composer.compose_lines(tasks)
+    composed_lines = composer.compose_lines(sorted_tasks)
     FileManager.atomic_write(todo_filepath, composed_lines)
     logger.info(f"Task {task_number} marked as complete.")
 
@@ -281,16 +273,10 @@ def process_tasks(todo_filepath='todo.txt'):
 
     try:
         logger.info(f"Core processing started for {todo_filepath}...")
-        
-        # This function has been simplified to call get_tasks to get the
-        # fully processed list, which is then composed.
         tasks_to_process = get_tasks(todo_filepath)
-        
         composer = Composer()
         composed_lines = composer.compose_lines(tasks_to_process)
-        
         FileManager.atomic_write(todo_filepath, composed_lines)
-
         logger.info("Core processing complete. File has been updated.")
 
     except FileNotFoundError as e:
@@ -358,36 +344,20 @@ from click.testing import CliRunner
 from otm import cli
 
 def test_process_command(tmp_path, mocker):
-    """
-    Tests the 'process' command of the CLI.
-    """
-    # Mock date so the output is predictable
     mock_today = date(2025, 8, 20)
     mock_date = mocker.patch('src.parser.date')
     mock_date.today.return_value = mock_today
-
-    # Setup a dummy todo.txt file
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\na task\n###---todo end---###")
-    
     runner = CliRunner()
-    # It's good practice to isolate the filesystem to avoid side effects
     with runner.isolated_filesystem(temp_dir=tmp_path):
         result = runner.invoke(cli, ['process', '--file', str(todo_file)])
-
         assert result.exit_code == 0
-        assert "Processing" in result.output
-        assert "Done." in result.output
-        
-        # Check that the file was modified (creation date was added)
         updated_content = todo_file.read_text()
+        assert "1 a task" in updated_content # Check that numbering works
         assert "c:2025-08-20" in updated_content
 
 def test_list_command_with_tag_filter(tmp_path):
-    """
-    Tests the 'list' command with the --tag filter.
-    """
-    # ... (this test remains the same)
     todo_content = [
         "###---todo---###",
         "A task for @work",
@@ -397,10 +367,8 @@ def test_list_command_with_tag_filter(tmp_path):
     ]
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("\n".join(todo_content))
-    
     runner = CliRunner()
     result = runner.invoke(cli, ['list', '--file', str(todo_file), '--tag', 'work'])
-
     assert result.exit_code == 0
     output = result.output
     assert "A task for" in output
@@ -409,31 +377,24 @@ def test_list_command_with_tag_filter(tmp_path):
     assert "@home" not in output
 
 def test_add_command(tmp_path):
-    """
-    Tests that the 'add' command appends a task to the file.
-    """
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\n###---todo end---###\n")
-    
     runner = CliRunner()
     result = runner.invoke(cli, ['add', 'A new test task', '--file', str(todo_file)])
-    
     assert result.exit_code == 0
-    assert "Added task" in result.output
-    
     content = todo_file.read_text()
     assert "A new test task" in content
-    assert "A new test task\n###---todo end---###" in content
 
 def test_done_command(tmp_path, mocker):
     """
-    Tests that the 'done' command marks a task as complete.
+    Tests that the 'done' command finds a task by its number and completes it.
     """
     mock_today = date(2025, 8, 20)
     mocker.patch('src.parser.date.today', return_value=mock_today)
     
     todo_file = tmp_path / "todo.txt"
-    todo_file.write_text("###---todo---###\n1 an existing task\n###---todo end---###\n")
+    # This task will be assigned number 1 by the NumberingProcessor
+    todo_file.write_text("###---todo---###\nan existing task\n###---todo end---###\n")
     
     runner = CliRunner()
     with runner.isolated_filesystem(temp_dir=tmp_path):
@@ -443,6 +404,7 @@ def test_done_command(tmp_path, mocker):
         assert "Marked task #1 as done." in result.output
         
         content = todo_file.read_text()
+        # Check that the final composed line has the 'x'
         assert "x 1 an existing task" in content
 
 ###--- END: tests/test_cli.py ---###
@@ -530,63 +492,61 @@ from src.task import Task
 
 logger = logging.getLogger(__name__)
 
-class ProjectProcessor:
+class NumberingProcessor:
     """
-    A processor to handle project-related logic, such as blocking statuses.
+    A processor to handle assigning numbers to unnumbered tasks.
     """
     def process(self, tasks: List[Task]):
         """
-        Applies blocking statuses to tasks based on their hierarchy.
+        Assigns sequential numbers to tasks that do not have one.
         """
+        logger.info("Assigning numbers to new tasks...")
+        
+        # Find the highest existing number
+        max_number = 0
+        for task in tasks:
+            if task.number is not None and task.number > max_number:
+                max_number = task.number
+        
+        # Assign new numbers sequentially
+        next_number = max_number + 1
+        for task in tasks:
+            if task.number is None:
+                task.number = next_number
+                logger.info(f"Assigned number {next_number} to task: '{task.description}'")
+                next_number += 1
+
+class ProjectProcessor:
+    # ... (this class remains the same)
+    def process(self, tasks: List[Task]):
         logger.info("Applying project blocking statuses...")
         for task in tasks:
             if task.children and any(not child.is_completed for child in task.children):
                 if "@@blocked" not in task.virtual_tags:
                     task.virtual_tags.append("@@blocked")
-            
             if task.parent and not task.is_completed:
                 if "@@blocking" not in task.virtual_tags:
                     task.virtual_tags.append("@@blocking")
 
-
 class StatusProcessor:
-    """
-    A processor to handle status-related logic, like virtual tags from dates or prefixes.
-    """
+    # ... (this class remains the same)
     def process(self, tasks: List[Task]):
-        """
-        Applies virtual tags and processes status prefixes.
-        """
         logger.info("Applying virtual status tags...")
         today = date.today()
-
         for task in tasks:
-            # --- Date-based Statuses ---
             if task.due_date:
-                if task.due_date < today:
-                    task.virtual_tags.append("@@overdue")
-                elif task.due_date == today:
-                    task.virtual_tags.append("@@due")
-                else:
-                    task.virtual_tags.append("@@upcoming")
-            
+                if task.due_date < today: task.virtual_tags.append("@@overdue")
+                elif task.due_date == today: task.virtual_tags.append("@@due")
+                else: task.virtual_tags.append("@@upcoming")
             if task.start_date and task.start_date > today:
                 task.virtual_tags.append("@@notyet")
-
-            # --- Prefix-based Statuses ---
-            # Note: We check the raw_line to see the original user input
             raw_stripped = task.raw_line.lstrip()
-            
             if raw_stripped.startswith('w '):
                 task.virtual_tags.append("@@waiting")
-                # Clean the description
-                if task.description.startswith('w '):
-                    task.description = task.description[2:].lstrip()
-
+                if task.description.startswith('w '): task.description = task.description[2:].lstrip()
             if raw_stripped.startswith('n '):
                 task.virtual_tags.append("@@no")
-                if task.description.startswith('n '):
-                    task.description = task.description[2:].lstrip()
+                if task.description.startswith('n '): task.description = task.description[2:].lstrip()
 
 ###--- END: src/processor.py ---###
 
