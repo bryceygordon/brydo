@@ -143,23 +143,36 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 1195c83 feat: (parser): parse due and start dates (0 seconds ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (61 seconds ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (3 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (8 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (8 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (11 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (17 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (23 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (29 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (36 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (37 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (47 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (49 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (50 minutes ago) <Bryce>
+- a56437d feat: (sorter): implement task sorting logic (0 seconds ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (7 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (8 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (10 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (14 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (14 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (17 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (24 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (29 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (36 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (43 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (43 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (53 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (55 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (57 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
+---
+### `tests/test_sorter.py`
+###--- START: tests/test_sorter.py ---###
+
+###--- END: tests/test_sorter.py ---###
+
+---
+### `src/sorter.py`
+###--- START: src/sorter.py ---###
+
+###--- END: src/sorter.py ---###
+
 ---
 ### `tests/test_parser_attributes.py`
 ###--- START: tests/test_parser_attributes.py ---###

@@ -21,6 +21,7 @@ class Task:
     priority: int = 0
     
     # Date Information
+    creation_date: Optional[date] = None
     due_date: Optional[date] = None
     start_date: Optional[date] = None
     
@@ -40,4 +41,3 @@ class Task:
         num = f"#{self.number}" if self.number else ""
         status = "[x]" if self.is_completed else "[ ]"
         return f"<Task {status}{num} '{self.description[:30]}...'>"
-
