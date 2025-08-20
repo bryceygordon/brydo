@@ -9,7 +9,7 @@ def test_process_command(tmp_path, mocker):
     """
     Tests the 'process' command of the CLI.
     """
-    # CORRECTED MOCK: Apply the robust pattern for mocking date
+    # Mock date so the output is predictable
     mock_today = date(2025, 8, 20)
     mock_date = mocker.patch('src.parser.date')
     mock_date.today.return_value = mock_today
@@ -35,6 +35,7 @@ def test_list_command_with_tag_filter(tmp_path):
     """
     Tests the 'list' command with the --tag filter.
     """
+    # ... (this test remains the same)
     todo_content = [
         "###---todo---###",
         "A task for @work",
@@ -49,11 +50,46 @@ def test_list_command_with_tag_filter(tmp_path):
     result = runner.invoke(cli, ['list', '--file', str(todo_file), '--tag', 'work'])
 
     assert result.exit_code == 0
-    
-    # CORRECTED ASSERTIONS: Check for substrings to make the test robust
-    # against table formatting changes.
     output = result.output
     assert "A task for" in output
-    assert "Another" in output # Check for parts of the second task's description
+    assert "Another" in output
     assert "@work" in output
     assert "@home" not in output
+
+def test_add_command(tmp_path):
+    """
+    Tests that the 'add' command appends a task to the file.
+    """
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text("###---todo---###\n###---todo end---###\n")
+    
+    runner = CliRunner()
+    result = runner.invoke(cli, ['add', 'A new test task', '--file', str(todo_file)])
+    
+    assert result.exit_code == 0
+    assert "Added task" in result.output
+    
+    content = todo_file.read_text()
+    assert "A new test task" in content
+    assert "A new test task\n###---todo end---###" in content
+
+def test_done_command(tmp_path, mocker):
+    """
+    Tests that the 'done' command marks a task as complete.
+    """
+    mock_today = date(2025, 8, 20)
+    mocker.patch('src.parser.date.today', return_value=mock_today)
+    
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text("###---todo---###\n1 an existing task\n###---todo end---###\n")
+    
+    runner = CliRunner()
+    with runner.isolated_filesystem(temp_dir=tmp_path):
+        result = runner.invoke(cli, ['done', '1', '--file', str(todo_file)])
+
+        assert result.exit_code == 0
+        assert "Marked task #1 as done." in result.output
+        
+        content = todo_file.read_text()
+        assert "x 1 an existing task" in content
+
