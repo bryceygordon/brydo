@@ -26,6 +26,9 @@ files_to_embed:
 - src/processor.py
 - tests/test_projects.py
 - tests/test_status_processor.py
+- src/core.py
+- src/display.py
+- tests/test_cli.py
 files_to_ignore:
 - .venv
 - .git

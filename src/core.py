@@ -1,39 +1,33 @@
-#!/usr/bin/env python3
+# src/core.py
 """
-Brydo Task Manager (otm)
-
-Main entry point for the command-line interface.
+Core processing logic for the Brydo Task Manager.
 """
 import logging
 import sys
-import os
-from src.logger import setup_logging
 from src.config import Config
 from src.lock import acquire_lock, release_lock
 from src.parser import Parser
-from src.processor import ProjectProcessor, StatusProcessor # Import the new processor
+from src.processor import ProjectProcessor, StatusProcessor
 from src.sorter import Sorter
 from src.composer import Composer
 from src.file_manager import FileManager
 
-def main(todo_filepath='todo.txt'):
-    """
-    Main function to run the application.
-    """
-    setup_logging()
-    logger = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
+def process_tasks(todo_filepath='todo.txt'):
+    """
+    The main processing pipeline for the application.
+    """
     if not acquire_lock():
         sys.exit(1)
 
     try:
-        logger.info(f"Application starting for {todo_filepath}...")
+        logger.info(f"Core processing started for {todo_filepath}...")
         
         config = Config(filepath=todo_filepath)
         parser = Parser()
         tasks = parser.parse_lines(config.tasks_raw)
 
-        # Apply processing logic in order
         project_processor = ProjectProcessor()
         project_processor.process(tasks)
         
@@ -48,7 +42,7 @@ def main(todo_filepath='todo.txt'):
         
         FileManager.atomic_write(todo_filepath, composed_lines)
 
-        logger.info("Processing complete. File has been updated.")
+        logger.info("Core processing complete. File has been updated.")
 
     except FileNotFoundError as e:
         logger.error(f"Critical error: {e}")
@@ -60,7 +54,3 @@ def main(todo_filepath='todo.txt'):
         sys.exit(1)
     finally:
         release_lock()
-
-
-if __name__ == "__main__":
-    main()

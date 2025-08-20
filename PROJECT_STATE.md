@@ -143,31 +143,149 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 20c31b7 feat: (processor): implement virtual tag and status processing (0 seconds ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (2 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (3 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (4 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (5 minutes ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (6 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (7 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (10 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (29 minutes ago) <Bryce>
-- 6ddd187 chore: inject new files (31 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (32 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (39 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (40 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (42 minutes ago) <Bryce>
-- b218111 chore: inject file content into roadmap (46 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (47 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (50 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (56 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (61 minutes ago) <Bryce>
-- b704ecc chore: updated roadmap (68 minutes ago) <Bryce>
+- 22e78b5 feat: (cli): implement CLI framework with 'process' command (0 seconds ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (78 seconds ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (3 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (4 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (5 minutes ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (6 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (7 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (8 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (11 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (30 minutes ago) <Bryce>
+- 6ddd187 chore: inject new files (33 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (33 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (40 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (41 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (43 minutes ago) <Bryce>
+- b218111 chore: inject file content into roadmap (48 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (48 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (51 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (57 minutes ago) <Bryce>
+- 39408aa chore: updated meta prompt (63 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `src/core.py`
+###--- START: src/core.py ---###
+
+# src/core.py
+"""
+Core processing logic for the Brydo Task Manager.
+"""
+import logging
+import sys
+from src.config import Config
+from src.lock import acquire_lock, release_lock
+from src.parser import Parser
+from src.processor import ProjectProcessor, StatusProcessor
+from src.sorter import Sorter
+from src.composer import Composer
+from src.file_manager import FileManager
+
+logger = logging.getLogger(__name__)
+
+def process_tasks(todo_filepath='todo.txt'):
+    """
+    The main processing pipeline for the application.
+    """
+    if not acquire_lock():
+        sys.exit(1)
+
+    try:
+        logger.info(f"Core processing started for {todo_filepath}...")
+        
+        config = Config(filepath=todo_filepath)
+        parser = Parser()
+        tasks = parser.parse_lines(config.tasks_raw)
+
+        project_processor = ProjectProcessor()
+        project_processor.process(tasks)
+        
+        status_processor = StatusProcessor()
+        status_processor.process(tasks)
+
+        sorter = Sorter()
+        sorted_tasks = sorter.sort_tasks(tasks)
+        
+        composer = Composer()
+        composed_lines = composer.compose_lines(sorted_tasks)
+        
+        FileManager.atomic_write(todo_filepath, composed_lines)
+
+        logger.info("Core processing complete. File has been updated.")
+
+    except FileNotFoundError as e:
+        logger.error(f"Critical error: {e}")
+        release_lock()
+        sys.exit(1)
+    except Exception as e:
+        logger.error(f"An unexpected critical error occurred: {e}", exc_info=True)
+        release_lock()
+        sys.exit(1)
+    finally:
+        release_lock()
+
+###--- END: src/core.py ---###
+
+### `src/display.py`
+###--- START: src/display.py ---###
+
+# src/display.py
+"""
+Handles the presentation of tasks and other info to the terminal using Rich.
+"""
+from typing import List
+from rich.console import Console
+from src.task import Task
+
+console = Console()
+
+def display_tasks(tasks: List[Task]):
+    """
+    Displays a list of tasks in a formatted way.
+    (This will be expanded later with colors and tables).
+    """
+    console.print(f"[bold green]Found {len(tasks)} tasks.[/bold green]")
+    for task in tasks:
+        # A simple representation for now
+        console.print(f"- {task.description}")
+
+###--- END: src/display.py ---###
+
+### `tests/test_cli.py`
+###--- START: tests/test_cli.py ---###
+
+"""
+Tests for the command-line interface.
+"""
+from click.testing import CliRunner
+from otm import cli
+
+def test_process_command(tmp_path):
+    """
+    Tests the 'process' command of the CLI.
+    """
+    # Setup a dummy todo.txt file
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text("###---todo---###\na task\n###---todo end---###")
+    
+    runner = CliRunner()
+    result = runner.invoke(cli, ['process', '--file', str(todo_file)])
+
+    assert result.exit_code == 0
+    assert "Processing" in result.output
+    assert "Done." in result.output
+    
+    # Check that the file was modified (creation date was added)
+    updated_content = todo_file.read_text()
+    assert "c:2025-08-20" in updated_content # Assuming today's date from previous tests
+
+###--- END: tests/test_cli.py ---###
+
 
 ### `tests/test_status_processor.py`
 ###--- START: tests/test_status_processor.py ---###
@@ -1369,6 +1487,8 @@ class Config:
 PyYAML==6.0.1
 pytest==8.4.0
 pytest-mock==3.14.0
+click==8.1.7
+rich==13.7.1
 
 ###--- END: requirements.txt ---###
 ---
@@ -1376,10 +1496,38 @@ pytest-mock==3.14.0
 ###--- START: otm.py ---###
 
 #!/usr/bin/env python3
-from src.main import main
+"""
+Brydo Task Manager (otm)
 
-if __name__ == "__main__":
-    main()
+A feature-rich, text-file-based task manager.
+"""
+import click
+from src.core import process_tasks
+from src.logger import setup_logging
+
+# Set up logging at the very start
+setup_logging()
+
+@click.group()
+def cli():
+    """Brydo Task Manager."""
+    pass
+
+@cli.command()
+@click.option('--file', '-f', 'filepath', default='todo.txt', help='Path to the todo.txt file.')
+def process(filepath):
+    """
+    Process the todo.txt file.
+
+    This command reads the tasks, applies all processing and sorting rules,
+    and writes the changes back to the file.
+    """
+    click.echo(f"Processing {filepath}...")
+    process_tasks(todo_filepath=filepath)
+    click.echo("✅ Done.")
+
+if __name__ == '__main__':
+    cli()
 
 ###--- END: otm.py ---###
 ---
