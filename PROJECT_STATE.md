@@ -28,35 +28,29 @@
 > 12.  **Testing:** All new functionality must be manually tested to confirm it works as expected. The possibility of future automated testing should be considered during development.
 > 13.  **Self Policing AI:** AI will  police its own work being sure to test it against this charter. before posting the end result. If it does not pass the charter it is illegal. If the AI feels it needs to deviate it will ask for permission before it does. AI will pay extremely close attention to ensuring existing functionality is not accidentally omitted in patching.
 >
->**Design Philosophy:**
-> Modular Plug-and-Play Architecture
->_The system will be built as a **plugin framework**. The core is minimal and never rewritten. All features live in **plugins**_.
->**Core Responsibilities:**
->   * Define **interfaces** (abstract base classes or protocols) that every plugin must follow.
->   * Provide a **loader** that dynamically imports all plugins from the `plugins/` folder using `importlib`.
->   * Parse a **config file (YAML/JSON)** that dictates which plugins run and in what order.
->**Plugin Responsibilities:**
->   * Each plugin is a single file or package that implements one class/function following the core interface.
->   * Plugins are **isolated**: no cross-dependencies, no touching core.
->   * Each plugin has **dedicated unit tests**.
->**Workflow:**
->   1. To add or change functionality, drop a new plugin file into `plugins/`.
->   2. Update config if order/selection matters.
->   3. Core auto-loads the plugin at runtime—no edits to existing code.
+>
 >**Changelog & Documentation:**
 >Documentation will be kept current with every patch. If functionality is added it will be added to the `DOCS.md` file. If functionality is removed it will be removed from the documentation. AI assistant will not remove functionality without express permission from me. All changes will be documented in detail in `CHANGE_LOG.md.` Updates to `CHANGE_LOG.md` will not be patch based but rather, every change will be appended to the ongoing list. AI assistant is to present this to me in a "append this to the end of `CHANGE_LOG.md`" style. `CHANGE_LOG.md` is the only file that is to be updated in this manner, all the rest will be in a replace this file type manner.
 
 ###--- END: META_PROMPT.md ---###
 ---
 
+### `ROADMAP.md`
+###--- START: ROADMAP.md ---###
+
+###--- END: ROADMAP.md ---###
+---
+
+
 ## Git Commit History
 
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 0067ccf chore: inject meta prompt (0 seconds ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (2 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (3 minutes ago) <Bryce>
+- f70372d chore: write and implement roadmap (0 seconds ago) <Bryce>
+- d868e08 chore: inject meta prompt (10 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (12 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (13 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 

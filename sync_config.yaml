@@ -1,6 +1,7 @@
 files_to_embed:
 - todo.txt
 - META_PROMPT.md
+- ROADMAP.md
 files_to_ignore:
 - .venv
 - .git

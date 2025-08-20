@@ -21,8 +21,7 @@
 > 9.  **Code Style:** All Python code will adhere to the PEP 8 style guide to ensure consistency and readability.
 > 10.  **Commit Messages:** All Git commits will follow the "Conventional Commits" specification (e.g., `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`). Where AI anticipates a commit it will provide the appropriate specification and message.
 > 11. **AI commit awareness:** AI will read the latest commits and ensure they are happy with what has been done before proceeding.
-> 12.  **Testing:** All new functionality must be manually tested to confirm it works as expected. The possibility of future automated testing should be considered during development.
-> 13.  **Self Policing AI:** AI will  police its own work being sure to test it against this charter. before posting the end result. If it does not pass the charter it is illegal. If the AI feels it needs to deviate it will ask for permission before it does. AI will pay extremely close attention to ensuring existing functionality is not accidentally omitted in patching.
+> 12.  **Self Policing AI:** AI will  police its own work being sure to test it against this charter. before posting the end result. If it does not pass the charter it is illegal. If the AI feels it needs to deviate it will ask for permission before it does. AI will pay extremely close attention to ensuring existing functionality is not accidentally omitted in patching.
 >
 >**Design Philosophy:**
 > Modular Plug-and-Play Architecture
