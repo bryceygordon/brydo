@@ -1,5 +1,6 @@
 files_to_embed:
 - todo.txt
+- META_PROMPT.md
 files_to_ignore:
 - .venv
 - .git
@@ -12,3 +13,7 @@ files_to_ignore:
 - '*.log'
 - PROJECT_STATE.md
 - sync_config.yaml
+- commit.py
+- gitignore
+- rclone-filter
+- update_state.py
