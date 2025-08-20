@@ -2,6 +2,11 @@ files_to_embed:
 - todo.txt
 - META_PROMPT.md
 - ROADMAP.md
+- otm.py
+- requirements.txt
+- src/config.py
+- src/logger.py
+- todo.log
 files_to_ignore:
 - .venv
 - .git
@@ -18,3 +23,4 @@ files_to_ignore:
 - gitignore
 - rclone-filter
 - update_state.py
+- PROJECT_STATE.md.kate-swp

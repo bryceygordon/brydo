@@ -141,16 +141,43 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- ef5bc0e chore: updated meta prompt (0 seconds ago) <Bryce>
-- b704ecc chore: updated roadmap (7 minutes ago) <Bryce>
-- eb0bdea chore: inject roadmap (14 minutes ago) <Bryce>
-- 3f199b6 chore: write and implement roadmap (14 minutes ago) <Bryce>
-- d868e08 chore: inject meta prompt (24 minutes ago) <Bryce>
-- e65e2b5 chore: add meta promp .md (26 minutes ago) <Bryce>
-- e14d016 chore: setup git and basic folder structure (27 minutes ago) <Bryce>
+- f1f7a6d feat: setup core application structure and configuration (0 seconds ago) <Bryce>
+- 39408aa chore: updated meta prompt (5 minutes ago) <Bryce>
+- b704ecc chore: updated roadmap (12 minutes ago) <Bryce>
+- eb0bdea chore: inject roadmap (19 minutes ago) <Bryce>
+- 3f199b6 chore: write and implement roadmap (19 minutes ago) <Bryce>
+- d868e08 chore: inject meta prompt (29 minutes ago) <Bryce>
+- e65e2b5 chore: add meta promp .md (32 minutes ago) <Bryce>
+- e14d016 chore: setup git and basic folder structure (33 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
+---
+### `todo.log`
+###--- START: todo.log ---###
 
+###--- END: todo.log ---###
+
+---
+### `src/logger.py`
+###--- START: src/logger.py ---###
+
+###--- END: src/logger.py ---###
+
+---
+### `src/config.py`
+###--- START: src/config.py ---###
+
+###--- END: src/config.py ---###
+---
+### `requirements.txt`
+###--- START: requirements.txt ---###
+
+###--- END: requirements.txt ---###
+---
+### `otm.py`
+###--- START: otm.py ---###
+
+###--- END: otm.py ---###
 ---
 ### `todo.txt`
 ###--- START: todo.txt ---###
