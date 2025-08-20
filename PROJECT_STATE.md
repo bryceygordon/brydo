@@ -143,26 +143,26 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 22e78b5 feat: (cli): implement CLI framework with 'process' command (0 seconds ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (78 seconds ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (3 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (4 minutes ago) <Bryce>
-- de258af fix: (test): correct assertion order in end-to-end test (5 minutes ago) <Bryce>
-- 3acfc44 fix: (core): correct priority handling in composer and tests (6 minutes ago) <Bryce>
-- f64221c fix: (test): apply correct date mock to end-to-end test (7 minutes ago) <Bryce>
-- d6e3960 chore: (core): enable file writing and add end-to-end test (8 minutes ago) <Bryce>
-- 4cafe03 chore: added new post and updated the sync sript to auto inject (11 minutes ago) <Bryce>
-- 4e0e113 feat: (core): implement task composer and file writing (30 minutes ago) <Bryce>
+- 7dba23c test: (test): update import path in e2e test after refactor (0 seconds ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (46 seconds ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (2 minutes ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (4 minutes ago) <Bryce>
+- 2f59b8e fix: (test): definitively correct assertion order in e2e test (5 minutes ago) <Bryce>
+- de258af fix: (test): correct assertion order in end-to-end test (6 minutes ago) <Bryce>
+- 3acfc44 fix: (core): correct priority handling in composer and tests (7 minutes ago) <Bryce>
+- f64221c fix: (test): apply correct date mock to end-to-end test (8 minutes ago) <Bryce>
+- d6e3960 chore: (core): enable file writing and add end-to-end test (9 minutes ago) <Bryce>
+- 4cafe03 chore: added new post and updated the sync sript to auto inject (12 minutes ago) <Bryce>
+- 4e0e113 feat: (core): implement task composer and file writing (31 minutes ago) <Bryce>
 - 6ddd187 chore: inject new files (33 minutes ago) <Bryce>
-- 7794cb9 feat: (sorter): implement task sorting logic (33 minutes ago) <Bryce>
-- f9625f2 feat: (parser): parse due and start dates (40 minutes ago) <Bryce>
-- f83ad0f feat: (parser): parse task numbers, priorities, and tags (41 minutes ago) <Bryce>
-- 9826b4d feat: (parser): implement basic parser and safe file I/O (43 minutes ago) <Bryce>
+- 7794cb9 feat: (sorter): implement task sorting logic (34 minutes ago) <Bryce>
+- f9625f2 feat: (parser): parse due and start dates (41 minutes ago) <Bryce>
+- f83ad0f feat: (parser): parse task numbers, priorities, and tags (42 minutes ago) <Bryce>
+- 9826b4d feat: (parser): implement basic parser and safe file I/O (44 minutes ago) <Bryce>
 - b218111 chore: inject file content into roadmap (48 minutes ago) <Bryce>
-- 7f4e9e4 feat: (task): create Task class to represent a to-do item (48 minutes ago) <Bryce>
-- 55909f2 feat: (core): implement testing framework and file lock (51 minutes ago) <Bryce>
-- 0f79367 feat: setup core application structure and configuration (57 minutes ago) <Bryce>
-- 39408aa chore: updated meta prompt (63 minutes ago) <Bryce>
+- 7f4e9e4 feat: (task): create Task class to represent a to-do item (49 minutes ago) <Bryce>
+- 55909f2 feat: (core): implement testing framework and file lock (52 minutes ago) <Bryce>
+- 0f79367 feat: setup core application structure and configuration (58 minutes ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -569,7 +569,7 @@ End-to-end test for the main application workflow.
 """
 import os
 from datetime import date
-from src.main import main as otm_main # Rename to avoid conflict with pytest's main
+from src.core import process_tasks as otm_main # CORRECTED: Import from src.core
 
 def test_full_process_run(tmp_path, mocker):
     """
@@ -600,11 +600,6 @@ def test_full_process_run(tmp_path, mocker):
     final_content_text = todo_filepath.read_text(encoding='utf-8').strip()
     final_content_lines = final_content_text.split('\n')
     
-    # --- Corrected Expected Order ---
-    # 1. Highest priority (p:5)
-    # 2. Next highest priority (p:1)
-    # 3. Next highest priority (p:0), this one has a due date, so it comes first
-    # 4. Next highest priority (p:0), this one has no due date, so it comes last
     expected_content = [
         "a higher priority task p:5 c:2025-08-20",
         "task with priority p:1 c:2025-08-20",

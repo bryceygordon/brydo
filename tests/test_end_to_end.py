@@ -3,7 +3,7 @@ End-to-end test for the main application workflow.
 """
 import os
 from datetime import date
-from src.main import main as otm_main # Rename to avoid conflict with pytest's main
+from src.core import process_tasks as otm_main # CORRECTED: Import from src.core
 
 def test_full_process_run(tmp_path, mocker):
     """
@@ -34,11 +34,6 @@ def test_full_process_run(tmp_path, mocker):
     final_content_text = todo_filepath.read_text(encoding='utf-8').strip()
     final_content_lines = final_content_text.split('\n')
     
-    # --- Corrected Expected Order ---
-    # 1. Highest priority (p:5)
-    # 2. Next highest priority (p:1)
-    # 3. Next highest priority (p:0), this one has a due date, so it comes first
-    # 4. Next highest priority (p:0), this one has no due date, so it comes last
     expected_content = [
         "a higher priority task p:5 c:2025-08-20",
         "task with priority p:1 c:2025-08-20",
