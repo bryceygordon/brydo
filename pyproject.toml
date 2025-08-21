@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-bd = "otm:cli"
+bd = "otm.cli:cli"
 
 [project.optional-dependencies]
 dev = [
@@ -22,7 +22,5 @@ dev = [
     "pytest-mock==3.14.0",
 ]
 
-# --- CORRECTED SECTION ---
-# This tells setuptools where to find the source code.
 [tool.setuptools.packages.find]
 where = ["src"]

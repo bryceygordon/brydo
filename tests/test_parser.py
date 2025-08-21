@@ -1,16 +1,11 @@
 """
-Tests for the Parser class in src.parser.
+Tests for the Parser class in otm/parser.py.
 """
-from src.parser import Parser
+from otm.parser import Parser
 
 def test_parser_handles_basic_tasks():
-    raw_lines = [
-        "this is a normal task",
-        "x this is a completed task",
-        "    this is an indented task"
-    ]
+    raw_lines = ["this is a normal task", "x this is a completed task", "    this is an indented task"]
     parser = Parser()
-    # CORRECTED CALL: Use the public API
     tasks = parser.parse_lines(raw_lines)
     assert len(tasks) == 3
     assert tasks[0].description == "this is a normal task"

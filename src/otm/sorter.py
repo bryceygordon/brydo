@@ -5,7 +5,8 @@ Contains the Sorter class for ordering tasks.
 import logging
 from typing import List
 from datetime import date
-from src.task import Task
+# --- CORRECTED IMPORT ---
+from otm.task import Task
 
 logger = logging.getLogger(__name__)
 

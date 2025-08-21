@@ -5,7 +5,8 @@ Handles the presentation of tasks and other info to the terminal using Rich.
 from typing import List
 from rich.console import Console
 from rich.table import Table
-from src.task import Task
+# --- CORRECTED IMPORT ---
+from otm.task import Task
 
 console = Console()
 
@@ -33,4 +34,3 @@ def display_tasks(tasks: List[Task]):
         )
     
     console.print(table)
-

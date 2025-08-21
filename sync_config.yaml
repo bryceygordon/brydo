@@ -41,6 +41,19 @@ files_to_embed:
 - src/brydo.egg-info/top_level.txt
 - tests/test_constructors.py
 - README.md
+- src/brydo.egg-info/requires.txt
+- src/otm/cli.py
+- src/otm/composer.py
+- src/otm/config.py
+- src/otm/core.py
+- src/otm/display.py
+- src/otm/file_manager.py
+- src/otm/lock.py
+- src/otm/logger.py
+- src/otm/parser.py
+- src/otm/processor.py
+- src/otm/sorter.py
+- src/otm/task.py
 files_to_ignore:
 - .venv
 - .git
