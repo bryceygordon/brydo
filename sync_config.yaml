@@ -75,3 +75,4 @@ files_to_ignore:
 - src/__init__.py
 - tests/__init__.py
 - todo.bak
+- src/otm/__init__.py

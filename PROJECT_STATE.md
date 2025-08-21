@@ -19,15 +19,16 @@
 > **Development Workflow:**
 > 5.  **Source First:** All code changes will be made directly to the source code files (`.py`, `.yaml`, `.md` etc.).
 > 6.  **Patch Style:** The AI assistant will provide code changes as full, corrected functions/classes with instructions to "replace" the corresponding file.
-> 7.  **Quality Check & Commit (The Chore):** After each significant feature or fix, the test suite must be run (`./run_tests.sh`). If all tests pass, the `./commit.py` script must be run to sync the `PROJECT_STATE.md` and commit all changes to Git.
+> 7.  **Quality Check & Commit (The Chore):** After each significant feature or fix, the test suite must be run (`pytest -v`). If all tests pass, the `./commit.py` script must be run to sync the `PROJECT_STATE.md` and commit all changes to Git.
 > 8. **Shell Command Execution:** All file creation and modification steps will be provided as a single, copy-paste-ready shell command block. This block will use heredoc syntax (e.g., `cat << 'EOF' > filename`) to create or overwrite files, ensuring a seamless terminal workflow.
 > 9. **Testing & Testing evolution:** For every new feature, we add a new test. For every bug we fix, we first write a test that fails because of the bug, and then confirm the test passes after the fix is applied.
 >
 > **Code Quality & Conventions:**
-> 10.  **Code Style:** All Python code will adhere to the PEP 8 style guide to ensure consistency and readability.
-> 11.  **Commit Messages:** All Git commits will follow the "Conventional Commits" specification (e.g., `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`). Where AI anticipates a commit it will provide the appropriate specification and message.
-> 12. **AI commit awareness:** AI will read the latest commits and ensure they are happy with what has been done before proceeding.
-> 13.  **Self Policing AI:** AI will  police its own work being sure to test it against this charter. before posting the end result. If it does not pass the charter it is illegal. If the AI feels it needs to deviate it will ask for permission before it does. AI will pay extremely close attention to ensuring existing functionality is not accidentally omitted in patching.
+> 10. **Standard Package Structure:** All Python source code for the application must reside within a single package directory inside the `src` folder (e.g., `src/project_name/`). This includes the main CLI entry point, which should be a module within this package (e.g., `src/project_name/cli.py`). No application source files (`.py`) should exist in the project root. This structure must be correctly configured in `pyproject.toml` for proper packaging and installation.
+> 11.  **Code Style:** All Python code will adhere to the PEP 8 style guide to ensure consistency and readability.
+> 12.  **Commit Messages:** All Git commits will follow the "Conventional Commits" specification (e.g., `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`). Where AI anticipates a commit it will provide the appropriate specification and message.
+> 13. **AI commit awareness:** AI will read the latest commits and ensure they are happy with what has been done before proceeding.
+> 14.  **Self Policing AI:** AI will police its own work being sure to test it against this charter. before posting the end result. If it does not pass the charter it is illegal. If the AI feels it needs to deviate it will ask for permission before it does. AI will pay extremely close attention to ensuring existing functionality is not accidentally omitted in patching.
 >
 >**Changelog & Documentation:**
 >Documentation will be kept current with every patch. If functionality is added it will be added to the `DOCS.md` file. If functionality is removed it will be removed from the documentation. AI assistant will not remove functionality without express permission from me. All changes will be documented in detail in `CHANGE_LOG.md.` Updates to `CHANGE_LOG.md` will not be patch based but rather, every change will be appended to the ongoing list. AI assistant is to present this to me in a "append this to the end of `CHANGE_LOG.md`" style. `CHANGE_LOG.md` is the only file that is to be updated in this manner, all the rest will be in a replace this file type manner.
@@ -93,13 +94,14 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 97f0896 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (0 seconds ago) <Bryce>
-- fece928 fix: (build): correct pyproject.toml package discovery (16 minutes ago) <Bryce>
-- f7a58ce docs: (readme): create README.md with installation instructions (19 minutes ago) <Bryce>
-- b0efa98 feat: (constructors): implement basic attribute inheritance (21 minutes ago) <Bryce>
-- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (23 minutes ago) <Bryce>
-- c1b8190 fix: (docs): unmark constructors as complete in roadmap (24 minutes ago) <Bryce>
-- 2095105 chore: (project): finalize roadmap and clean up charter (46 minutes ago) <Bryce>
+- d9b47e9 chore: (project): update charter with standard package structure rule (0 seconds ago) <Bryce>
+- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (2 minutes ago) <Bryce>
+- fece928 fix: (build): correct pyproject.toml package discovery (18 minutes ago) <Bryce>
+- f7a58ce docs: (readme): create README.md with installation instructions (21 minutes ago) <Bryce>
+- b0efa98 feat: (constructors): implement basic attribute inheritance (23 minutes ago) <Bryce>
+- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (25 minutes ago) <Bryce>
+- c1b8190 fix: (docs): unmark constructors as complete in roadmap (26 minutes ago) <Bryce>
+- 2095105 chore: (project): finalize roadmap and clean up charter (49 minutes ago) <Bryce>
 - 82422ee docs: create user manual and change log (11 hours ago) <Bryce>
 - e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (11 hours ago) <Bryce>
 - f7ed3b9 feat: (cli): add init command and backup functionality (11 hours ago) <Bryce>
@@ -107,12 +109,11 @@ The last 20 commits to the repository.
 - 69509ee feat: (core): implement alias and constructor processors (11 hours ago) <Bryce>
 - e4f2835 fix: (test): apply correct date mock to recurrence tests (11 hours ago) <Bryce>
 - 1f667ec feat: (recurrence): implement advanced recurrence processing (11 hours ago) <Bryce>
-- ba0b083 fix: (test): apply correct date mock to parser unit test (11 hours ago) <Bryce>
+- ba0b083 fix: (test): apply correct date mock to parser unit test (12 hours ago) <Bryce>
 - 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (12 hours ago) <Bryce>
 - ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (12 hours ago) <Bryce>
 - b1b82ac feat: (core): implement task number recycling (12 hours ago) <Bryce>
 - c02cba9 feat: (core): implement task numbering processor (12 hours ago) <Bryce>
-- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (12 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
