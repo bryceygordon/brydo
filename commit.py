@@ -13,57 +13,42 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
-
 # Virtual Environment
 .venv/
-
 # Build and distribution artifacts
 build/
 dist/
 *.egg-info/
-
 # Local configuration files
 .vscode/
 *.env
 *.log
+# Pre-commit cache
+.pre-commit-cache/
 """
-
-# ... (The CONVENTIONAL_COMMIT_TYPES list, run_command, and setup_environment functions remain unchanged) ...
 CONVENTIONAL_COMMIT_TYPES = [
-    "feat",     # A new feature
-    "fix",      # A bug fix
-    "docs",     # Documentation only changes
-    "style",    # Changes that do not affect the meaning of the code (white-space, etc)
-    "refactor", # A code change that neither fixes a bug nor adds a feature
-    "perf",     # A code change that improves performance
-    "test",     # Adding missing tests or correcting existing tests
-    "chore",    # Changes to the build process or auxiliary tools
+    "feat", "fix", "docs", "style", "refactor", "perf", "test", "chore",
 ]
 
-def run_command(command, capture=True, check=False):
+def run_command(command, capture=True, check=False, exit_on_error=True):
     """Runs a command, captures its output, and can check for errors."""
     print(f"--- Running: {' '.join(command)} ---")
     try:
         result = subprocess.run(
-            command,
-            capture_output=capture,
-            text=True,
-            check=check
+            command, capture_output=capture, text=True, check=check
         )
         if capture:
-            if result.stdout:
-                print(result.stdout.strip())
-            if result.stderr:
-                print(result.stderr.strip(), file=sys.stderr)
+            if result.stdout: print(result.stdout.strip())
+            if result.stderr: print(result.stderr.strip(), file=sys.stderr)
         return result
     except FileNotFoundError:
-        print(f"Error: Command '{command[0]}' not found. Is it installed and in your PATH?", file=sys.stderr)
-        sys.exit(1)
+        print(f"Error: Command '{command[0]}' not found.", file=sys.stderr)
+        if exit_on_error: sys.exit(1)
     except subprocess.CalledProcessError as e:
         print(f"Command failed with exit code {e.returncode}. Aborting.", file=sys.stderr)
-        sys.exit(1)
+        if exit_on_error: sys.exit(1)
 
-
+# ... setup_environment remains the same ...
 def setup_environment():
     """Checks for and sets up Git, .gitignore, and Python virtual environment."""
     print("--- Checking project setup ---")
@@ -120,23 +105,7 @@ def setup_environment():
     else:
         print("Virtual environment '.venv' already exists.")
 
-    if not os.path.isdir(".venv"):
-        print("No virtual environment found. Creating one...")
-        try:
-            create(".venv", with_pip=True)
-            print("\nVirtual environment '.venv' created successfully.")
-            print("To activate it, run:")
-            if sys.platform == "win32":
-                print("  .\\.venv\\Scripts\\activate")
-            else:
-                print("  source .venv/bin/activate")
-        except Exception as e:
-            print(f"Error creating virtual environment: {e}", file=sys.stderr)
-    else:
-        print("Virtual environment '.venv' already exists.")
-
-
-# --- NEW: Updated function in commit.py ---
+# ... update_git_log_in_state_file remains the same ...
 def update_git_log_in_state_file():
     """Fetches the latest git log and injects it into the state file.
     If the git log section doesn't exist, it creates it.
@@ -189,42 +158,55 @@ The last 20 commits to the repository.
     with open(STATE_FILE, 'w', encoding='utf-8') as f:
         f.write(new_state_content)
 
-# ... (The main() function remains unchanged) ...
+
 def main():
     """Main function to run the setup, update, and commit workflow."""
     setup_environment()
 
     print("\n--- Starting the update and commit process ---")
+
+    # STEP 1: AUTOMATED TESTING (NEW)
+    print("\n--- Running test suite ---")
+    run_command(["pytest", "-v"], capture=False, check=True)
+    print("--- All tests passed! ---")
+
+    # STEP 2: SYNC STATE FILE
     run_command(["python", "update_state.py"], capture=False)
+
+    # STEP 3: STAGE ALL CHANGES
     run_command(["git", "add", "."])
 
+    # STEP 4: RUN PRE-COMMIT HOOKS (NEW)
+    print("\n--- Running pre-commit hooks ---")
+    # check=False because pre-commit exits with 1 on failure, which we want to handle gracefully
+    pre_commit_result = run_command(["pre-commit", "run"], capture=False, check=False, exit_on_error=False)
+    if pre_commit_result and pre_commit_result.returncode != 0:
+        print("\n--- Pre-commit checks failed. Please fix the issues and run './commit.py' again. Aborting. ---", file=sys.stderr)
+        sys.exit(1)
+    print("--- Pre-commit checks passed! ---")
+
+    # STEP 5: CHECK FOR CHANGES
     status_result = run_command(["git", "status", "--porcelain"])
     if not status_result.stdout.strip():
         print("\nNo changes to commit. Exiting.")
         sys.exit(0)
 
-    print("\nPlease select a commit type:")
-    for i, commit_type in enumerate(CONVENTIONAL_COMMIT_TYPES):
-        description = " ".join(commit_type.split()[1:]).lstrip("# ").strip() if "#" in commit_type else "No description"
-        print(f"  {i+1}: {commit_type.split()[0]} ({description})")
-
+    # STEP 6: GET COMMIT MESSAGE
     try:
-        choice_str = input(f"Enter your choice (1-{len(CONVENTIONAL_COMMIT_TYPES)}): ")
-        choice = int(choice_str) - 1
-        commit_type = CONVENTIONAL_COMMIT_TYPES[choice].split()[0]
+        print("\nPlease select a commit type:")
+        for i, commit_type in enumerate(CONVENTIONAL_COMMIT_TYPES):
+            print(f"  {i+1}: {commit_type}")
+        choice = int(input(f"Enter your choice (1-{len(CONVENTIONAL_COMMIT_TYPES)}): ")) - 1
+        commit_type = CONVENTIONAL_COMMIT_TYPES[choice]
         commit_subject = input(f"Enter commit subject for '{commit_type}': ").strip()
-
         if not commit_subject:
-            print("\nEmpty commit subject. Aborting commit.")
-            sys.exit(1)
+            raise ValueError("Commit subject cannot be empty.")
         full_commit_message = f"{commit_type}: {commit_subject}"
-    except (ValueError, IndexError):
-        print("\nInvalid choice. Aborting commit.")
-        sys.exit(1)
-    except KeyboardInterrupt:
-        print("\n\nOperation cancelled by user. Exiting.")
+    except (ValueError, IndexError, KeyboardInterrupt):
+        print("\nInvalid input or operation cancelled. Aborting commit.", file=sys.stderr)
         sys.exit(1)
 
+    # STEP 7: COMMIT, UPDATE LOG, AMEND
     run_command(["git", "commit", "-m", full_commit_message], check=True)
     update_git_log_in_state_file()
     run_command(["git", "add", STATE_FILE])
