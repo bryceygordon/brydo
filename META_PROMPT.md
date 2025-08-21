@@ -14,12 +14,12 @@
 
 ### (C.2) Development Workflow
 - (C.2.1) **Source First:** All code changes will be made directly to the source code files (`.py`, `.yaml`, `.md` etc.).
-- (C.2.2) **Diff/Patch Workflow:** The AI assistant will provide all code changes in a standard `diff` format, piped into a `patch` command. This ensures changes are minimal, transparent, and easy to apply.
+- (C.2.2) **Diff/Patch Workflow:** The AI assistant will provide all code changes in a standard `diff` format. This ensures changes are minimal, transparent, and easy to apply.
 - (C.2.3) **Automated Quality & Commit (The Chore):** The `./commit.py` script is the single entry point for finalizing work. It automates all quality checks:
     - It first runs the entire `pytest` suite.
     - It then runs the `pre-commit` hooks.
     - If all checks pass, it proceeds with the commit process.
-- (C.2.4) **Shell Command Execution:** All file creation and modification steps will be provided as a single, copy-paste-ready shell command block. This block will use heredoc syntax (e.g., `cat << 'EOF' > filename` or `patch << 'EOF'`) to ensure a seamless terminal workflow.
+- (C.2.4) **Reliable Change Application:** To avoid terminal-specific pasting issues, all code changes (patches or scripts) will be provided as a self-contained code block. The workflow is: 1. The user will save the provided block to a consistent temporary file named `temp_update.run`. 2. The user will execute the file from the terminal using the provided command (e.g., `patch -p1 < temp_update.run` or `bash temp_update.run`). This decouples content from terminal execution, ensuring reliability.
 - (C.2.5) **Test-Driven Development:** For every new feature, we add a new test first. For every bug we fix, we first write a test that fails because of the bug, and then confirm the test passes after the fix is applied.
 
 ### (C.3) Code Quality & Conventions
