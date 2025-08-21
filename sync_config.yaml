@@ -41,6 +41,7 @@ files_to_embed:
 - src/otm/processor.py
 - src/otm/sorter.py
 - src/otm/task.py
+- src/otm/config.py.orig
 files_to_ignore:
 - .venv
 - .git

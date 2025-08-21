@@ -38,7 +38,7 @@ class Config:
             
             tags_content = self._extract_section(content, 'tags', is_yaml=True)
             aliases_content = self._extract_section(content, 'alias', is_yaml=True)
-            constructors_content = self._extract_section(content, 'constructers', is_yaml=True)
+            constructors_content = self._extract_section(content, 'constructors', is_yaml=True)
             defaults_content = self._extract_section(content, 'default values', is_yaml=True)
 
             if tags_content: self.tags_config = yaml.safe_load('\n'.join(tags_content)) or {}

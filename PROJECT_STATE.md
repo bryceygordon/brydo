@@ -77,9 +77,10 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- cf31fea chore: (workflow): implement pre-commit hooks and diff/patch process (1 second ago) <Bryce>
-- c627ebf docs: update roadmap (19 minutes ago) <Bryce>
-- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (66 minutes ago) <Bryce>
+- 901d5f0 test: (constructors): add test for parsing defined constructors (1 second ago) <Bryce>
+- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (5 minutes ago) <Bryce>
+- c627ebf docs: update roadmap (23 minutes ago) <Bryce>
+- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (71 minutes ago) <Bryce>
 - 8c9046a feat: script): add orphan detection to remove non-existent files (11 hours ago) <Bryce>
 - d403ce4 chore: (project): update charter with standard package structure rule (11 hours ago) <Bryce>
 - 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (11 hours ago) <Bryce>
@@ -94,14 +95,89 @@ The last 20 commits to the repository.
 - f7ed3b9 feat: (cli): add init command and backup functionality (22 hours ago) <Bryce>
 - e39d6ca fix: (core): fully implement processor logic and fix test failures (22 hours ago) <Bryce>
 - 69509ee feat: (core): implement alias and constructor processors (22 hours ago) <Bryce>
-- e4f2835 fix: (test): apply correct date mock to recurrence tests (22 hours ago) <Bryce>
-- 1f667ec feat: (recurrence): implement advanced recurrence processing (22 hours ago) <Bryce>
-- ba0b083 fix: (test): apply correct date mock to parser unit test (22 hours ago) <Bryce>
+- e4f2835 fix: (test): apply correct date mock to recurrence tests (23 hours ago) <Bryce>
+- 1f667ec feat: (recurrence): implement advanced recurrence processing (23 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `src/otm/config.py.orig`
+###--- START: src/otm/config.py.orig ---###
+
+# src/config.py
+"""
+Handles the loading and parsing of the todo.txt file, including all configuration sections.
+"""
+import logging
+import os
+import re
+import yaml
+
+logger = logging.getLogger(__name__)
+
+class Config:
+    """
+    Manages the application configuration by parsing the todo.txt file.
+    """
+    def __init__(self, filepath='todo.txt'):
+        self.filepath = filepath
+        self.tasks_raw = []
+        self.ghosts_raw = []
+        self.tags_config = {}
+        self.aliases_config = {}
+        self.constructors_config = {}
+        self.defaults_config = {}
+
+        if not os.path.exists(self.filepath):
+            logger.error(f"Configuration file not found at: {self.filepath}")
+            raise FileNotFoundError(f"todo.txt not found: {self.filepath}")
+        self._load_and_parse_file()
+
+    def _load_and_parse_file(self):
+        logger.info(f"Loading and parsing configuration from: {self.filepath}")
+        try:
+            with open(self.filepath, 'r', encoding='utf-8') as f:
+                content = f.read()
+
+            self.tasks_raw = self._extract_section(content, 'todo')
+            self.ghosts_raw = self._extract_section(content, 'ghosts')
+            
+            tags_content = self._extract_section(content, 'tags', is_yaml=True)
+            aliases_content = self._extract_section(content, 'alias', is_yaml=True)
+            constructors_content = self._extract_section(content, 'constructers', is_yaml=True)
+            defaults_content = self._extract_section(content, 'default values', is_yaml=True)
+
+            if tags_content: self.tags_config = yaml.safe_load('\n'.join(tags_content)) or {}
+            if aliases_content: self.aliases_config = yaml.safe_load('\n'.join(aliases_content)) or {}
+            if constructors_content: self.constructors_config = yaml.safe_load('\n'.join(constructors_content)) or {}
+            if defaults_content: self.defaults_config = yaml.safe_load('\n'.join(defaults_content)) or {}
+            
+            logger.info("Successfully parsed all configuration sections.")
+
+        except yaml.YAMLError as e:
+            logger.error(f"Error parsing YAML content in {self.filepath}: {e}")
+        except Exception as e:
+            logger.error(f"An unexpected error occurred while reading {self.filepath}: {e}", exc_info=True)
+
+    def _extract_section(self, content, section_name, is_yaml=False):
+        pattern = re.compile(
+            rf"###---{re.escape(section_name)}---###\n(.*?)\n###---{re.escape(section_name)} end---###", re.DOTALL
+        )
+        match = pattern.search(content)
+        if not match:
+            # For ghosts, it's okay if the section doesn't exist.
+            if section_name != 'ghosts':
+                logger.warning(f"Section '{section_name}' not found in the file.")
+            return []
+        section_content = match.group(1).strip().split('\n')
+        if is_yaml:
+            return [line for line in section_content if not line.strip().startswith('#')]
+        return section_content
+
+###--- END: src/otm/config.py.orig ---###
+
 
 ### `src/brydo.egg-info/requires.txt`
 ###--- START: src/brydo.egg-info/requires.txt ---###
@@ -284,7 +360,7 @@ class Config:
             
             tags_content = self._extract_section(content, 'tags', is_yaml=True)
             aliases_content = self._extract_section(content, 'alias', is_yaml=True)
-            constructors_content = self._extract_section(content, 'constructers', is_yaml=True)
+            constructors_content = self._extract_section(content, 'constructors', is_yaml=True)
             defaults_content = self._extract_section(content, 'default values', is_yaml=True)
 
             if tags_content: self.tags_config = yaml.safe_load('\n'.join(tags_content)) or {}
