@@ -33,7 +33,8 @@
 
 ## Phase 5: Advanced Features & Refinement - IN PROGRESS
 -   [x] **Recurrence Logic**
--   [ ] **Constructors & Aliases**
+-   [x] **Aliases**
+-   [ ] **Constructors**
 -   [x] **Backup Mechanism**
 -   [x] **Documentation**
 -   [x] **Testing**

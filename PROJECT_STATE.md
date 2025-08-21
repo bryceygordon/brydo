@@ -73,7 +73,8 @@
 
 ## Phase 5: Advanced Features & Refinement - IN PROGRESS
 -   [x] **Recurrence Logic**
--   [ ] **Constructors & Aliases**
+-   [x] **Aliases**
+-   [ ] **Constructors**
 -   [x] **Backup Mechanism**
 -   [x] **Documentation**
 -   [x] **Testing**
@@ -92,8 +93,9 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 4bc021d fix: (docs): unmark constructors as complete in roadmap (0 seconds ago) <Bryce>
-- 2095105 chore: (project): finalize roadmap and clean up charter (22 minutes ago) <Bryce>
+- b38de04 docs: (roadmap): split constructors and aliases for clarity (0 seconds ago) <Bryce>
+- c1b8190 fix: (docs): unmark constructors as complete in roadmap (2 minutes ago) <Bryce>
+- 2095105 chore: (project): finalize roadmap and clean up charter (24 minutes ago) <Bryce>
 - 82422ee docs: create user manual and change log (11 hours ago) <Bryce>
 - e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (11 hours ago) <Bryce>
 - f7ed3b9 feat: (cli): add init command and backup functionality (11 hours ago) <Bryce>
@@ -111,7 +113,6 @@ The last 20 commits to the repository.
 - 124cee2 feat: (cli): implement 'list' command with tag filtering (12 hours ago) <Bryce>
 - 4f06367 test: (test): update import path in e2e test after refactor (12 hours ago) <Bryce>
 - 472230c feat: (cli): implement CLI framework with 'process' command (12 hours ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (12 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
