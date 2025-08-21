@@ -29,7 +29,6 @@ def _read_and_replace_section(filepath: str, new_lines: List[str], section: str)
     except FileNotFoundError:
         original_lines = []
 
-    # --- ROBUST MARKER LOGIC ---
     start_marker = f"###---{section}---###"
     end_marker = f"###---{section} end---###"
     stripped_lines = [line.strip() for line in original_lines]
@@ -39,7 +38,6 @@ def _read_and_replace_section(filepath: str, new_lines: List[str], section: str)
         end_index = stripped_lines.index(end_marker)
     except ValueError:
         logger.warning(f"Section '{section}' not found in {filepath}. Appending content.")
-        # Ensure markers have newlines when creating a new section
         return original_lines + [start_marker + '\n'] + [line + '\n' for line in new_lines] + [end_marker + '\n']
 
     lines_before = original_lines[:start_index + 1]
@@ -56,7 +54,7 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     
     processors = [
         AliasProcessor(config.aliases_config),
-        ConstructorProcessor(),
+        ConstructorProcessor(config.constructors_config),
         RecurrenceProcessor(),
         NumberingProcessor(),
         ProjectProcessor(),

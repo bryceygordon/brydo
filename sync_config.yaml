@@ -44,6 +44,7 @@ files_to_embed:
 - src/otm/config.py.orig
 - tests/test_constructors.py.orig
 - tests/test_constructors.py.rej
+- src/otm/core.py.orig
 files_to_ignore:
 - .venv
 - .git

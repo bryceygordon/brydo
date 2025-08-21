@@ -147,38 +147,194 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- b3b078c docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (0 seconds ago) <Bryce>
-- 8e8566d test: (constructors): add failing test for named constructor calls (13 minutes ago) <Bryce>
-- 684c247 test: (constructors): add test for parsing defined constructors (15 minutes ago) <Bryce>
-- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (20 minutes ago) <Bryce>
-- c627ebf docs: update roadmap (38 minutes ago) <Bryce>
-- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (86 minutes ago) <Bryce>
-- 8c9046a feat: script): add orphan detection to remove non-existent files (11 hours ago) <Bryce>
-- d403ce4 chore: (project): update charter with standard package structure rule (11 hours ago) <Bryce>
-- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (11 hours ago) <Bryce>
+- 904df19 test: (constructors): correct assertion for tag format (0 seconds ago) <Bryce>
+- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (27 minutes ago) <Bryce>
+- 8e8566d test: (constructors): add failing test for named constructor calls (40 minutes ago) <Bryce>
+- 684c247 test: (constructors): add test for parsing defined constructors (42 minutes ago) <Bryce>
+- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (46 minutes ago) <Bryce>
+- c627ebf docs: update roadmap (65 minutes ago) <Bryce>
+- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (2 hours ago) <Bryce>
+- 8c9046a feat: script): add orphan detection to remove non-existent files (12 hours ago) <Bryce>
+- d403ce4 chore: (project): update charter with standard package structure rule (12 hours ago) <Bryce>
+- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (12 hours ago) <Bryce>
 - fece928 fix: (build): correct pyproject.toml package discovery (12 hours ago) <Bryce>
 - f7a58ce docs: (readme): create README.md with installation instructions (12 hours ago) <Bryce>
 - b0efa98 feat: (constructors): implement basic attribute inheritance (12 hours ago) <Bryce>
 - 070e4a5 docs: (roadmap): split constructors and aliases for clarity (12 hours ago) <Bryce>
 - c1b8190 fix: (docs): unmark constructors as complete in roadmap (12 hours ago) <Bryce>
-- 2095105 chore: (project): finalize roadmap and clean up charter (12 hours ago) <Bryce>
+- 2095105 chore: (project): finalize roadmap and clean up charter (13 hours ago) <Bryce>
 - 82422ee docs: create user manual and change log (23 hours ago) <Bryce>
 - e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (23 hours ago) <Bryce>
 - f7ed3b9 feat: (cli): add init command and backup functionality (23 hours ago) <Bryce>
 - e39d6ca fix: (core): fully implement processor logic and fix test failures (23 hours ago) <Bryce>
-- 69509ee feat: (core): implement alias and constructor processors (23 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
 
+### `src/otm/core.py.orig`
+###--- START: src/otm/core.py.orig ---###
+
+# src/core.py
+"""
+Core processing logic for the Brydo Task Manager.
+"""
+import logging
+import sys
+import shutil
+import os
+from typing import List, Optional
+from otm.config import Config
+from otm.lock import acquire_lock, release_lock
+from otm.parser import Parser
+from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor
+from otm.sorter import Sorter
+from otm.composer import Composer
+from otm.file_manager import FileManager
+from otm.task import Task
+
+logger = logging.getLogger(__name__)
+
+def _read_and_replace_section(filepath: str, new_lines: List[str], section: str) -> List[str]:
+    """
+    Reads a file and replaces the content of a specified section.
+    Preserves all content outside the section markers.
+    """
+    try:
+        with open(filepath, 'r', encoding='utf-8') as f:
+            original_lines = f.readlines()
+    except FileNotFoundError:
+        original_lines = []
+
+    # --- ROBUST MARKER LOGIC ---
+    start_marker = f"###---{section}---###"
+    end_marker = f"###---{section} end---###"
+    stripped_lines = [line.strip() for line in original_lines]
+
+    try:
+        start_index = stripped_lines.index(start_marker)
+        end_index = stripped_lines.index(end_marker)
+    except ValueError:
+        logger.warning(f"Section '{section}' not found in {filepath}. Appending content.")
+        # Ensure markers have newlines when creating a new section
+        return original_lines + [start_marker + '\n'] + [line + '\n' for line in new_lines] + [end_marker + '\n']
+
+    lines_before = original_lines[:start_index + 1]
+    lines_after = original_lines[end_index:]
+    
+    new_lines_with_nl = [line if line.endswith('\n') else line + '\n' for line in new_lines]
+
+    return lines_before + new_lines_with_nl + lines_after
+
+def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task]:
+    config = Config(filepath=todo_filepath)
+    parser = Parser()
+    tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw)
+    
+    processors = [
+        AliasProcessor(config.aliases_config),
+        ConstructorProcessor(),
+        RecurrenceProcessor(),
+        NumberingProcessor(),
+        ProjectProcessor(),
+        StatusProcessor()
+    ]
+    
+    all_tasks = tasks
+    for processor in processors:
+        if isinstance(processor, RecurrenceProcessor):
+            newly_spawned = processor.process(all_tasks)
+            all_tasks.extend(newly_spawned)
+        else:
+            processor.process(all_tasks)
+
+    if tag_filter:
+        all_tasks = [task for task in all_tasks if tag_filter in task.tags]
+    
+    sorter = Sorter()
+    return sorter.sort_tasks(all_tasks)
+
+def add_task(todo_filepath: str, description: str):
+    try:
+        with open(todo_filepath, "r+", encoding="utf-8") as f:
+            lines = f.readlines()
+            try:
+                end_marker = "###---todo end---###"
+                stripped_lines = [line.strip() for line in lines]
+                end_index = stripped_lines.index(end_marker)
+                lines.insert(end_index, f"{description}\n")
+            except ValueError:
+                logger.error("Could not find '###---todo end---###' marker. Task not added.")
+                return
+            f.seek(0)
+            f.writelines(lines)
+            logger.info(f"Added task: '{description}'")
+    except FileNotFoundError:
+        logger.error(f"File not found: {todo_filepath}")
+
+def complete_task(todo_filepath: str, task_number: int):
+    tasks = get_tasks(todo_filepath=todo_filepath)
+    task_to_complete = next((task for task in tasks if task.number == task_number), None)
+    
+    if not task_to_complete:
+        logger.warning(f"Task {task_number} not found.")
+        return
+
+    task_to_complete.is_completed = True
+    
+    sorter = Sorter()
+    sorted_tasks = sorter.sort_tasks(tasks)
+    
+    composer = Composer()
+    regular_tasks = [task for task in sorted_tasks if not task.is_ghost and not task.is_constructor]
+    composed_lines = composer.compose_lines(regular_tasks)
+
+    final_content_lines = _read_and_replace_section(todo_filepath, composed_lines, 'todo')
+    
+    FileManager.atomic_write_raw(todo_filepath, final_content_lines)
+    logger.info(f"Task {task_number} marked as complete.")
+
+def process_tasks(todo_filepath, backup=False):
+    if not acquire_lock(): sys.exit(1)
+    try:
+        if backup:
+            backup_path = f"{todo_filepath}.bak"
+            shutil.copy2(todo_filepath, backup_path)
+            logger.info(f"Created backup at {backup_path}")
+
+        processed_tasks = get_tasks(todo_filepath)
+        composer = Composer()
+
+        regular_tasks = [task for task in processed_tasks if not task.is_ghost and not task.is_constructor]
+        composed_todo_lines = composer.compose_lines(regular_tasks)
+        
+        final_content = _read_and_replace_section(todo_filepath, composed_todo_lines, 'todo')
+        FileManager.atomic_write_raw(todo_filepath, final_content)
+
+    except Exception as e:
+        logger.error(f"An unexpected critical error occurred: {e}", exc_info=True)
+        release_lock()
+        sys.exit(1)
+    finally:
+        release_lock()
+
+###--- END: src/otm/core.py.orig ---###
+
+
 ### `tests/test_constructors.py.orig`
 ###--- START: tests/test_constructors.py.orig ---###
 
 from otm.parser import Parser
 from otm.processor import ConstructorProcessor
+from otm.config import Config
+from otm.core import get_tasks
+
 def test_constructor_applies_attributes_to_children():
+    """
+    Tests that an inline constructor task applies its tags and recurrence
+    to its direct children.
+    """
     raw_lines = [
         "$ Weekly review r:freq=weekly @review",
         "    1. Prep document",
@@ -186,13 +342,58 @@ def test_constructor_applies_attributes_to_children():
     ]
     parser = Parser()
     tasks = parser.parse_lines(raw_lines)
-    processor = ConstructorProcessor()
+    # Processor now requires a config dict
+    processor = ConstructorProcessor({}) 
     processor.process(tasks)
     child1, child2 = tasks[1], tasks[2]
     assert "review" in child1.tags
     assert child1.recurrence and child1.recurrence.get("freq") == "weekly"
     assert "review" in child2.tags
     assert child2.recurrence and child2.recurrence.get("freq") == "weekly"
+
+def test_defined_constructor_is_parsed(tmp_path):
+    """
+    Tests that constructor definitions are correctly parsed from the config file.
+    """
+    todo_content = """
+###---constructors---###
+daily:
+  str: "this is a property constructer"
+  freq: daily
+  tags: "@cool-functionality"
+###---constructors end---###
+"""
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text(todo_content)
+    config = Config(filepath=str(todo_file))
+    assert 'daily' in config.constructors_config
+    assert config.constructors_config['daily']['str'] == "this is a property constructer"
+    assert config.constructors_config['daily']['freq'] == 'daily'
+    assert config.constructors_config['daily']['tags'] == '@cool-functionality'
+
+def test_named_constructor_applies_attributes(tmp_path):
+    """
+    Tests that a named constructor call ($ daily) correctly applies the
+    defined attributes to its children.
+    """
+    todo_content = """
+###---todo---###
+$ daily
+    - Standup meeting
+###---todo end---###
+###---constructors---###
+daily:
+  str: "Daily"
+  freq: "daily"
+  tags: "@meeting"
+###---constructors end---###
+"""
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text(todo_content)
+    tasks = get_tasks(todo_filepath=str(todo_file))
+    standup_task = next(t for t in tasks if "Standup meeting" in t.description)
+    assert "@meeting" in standup_task.tags
+    assert standup_task.recurrence and standup_task.recurrence.get("freq") == "daily"
 
 ###--- END: tests/test_constructors.py.orig ---###
 
@@ -567,7 +768,6 @@ def _read_and_replace_section(filepath: str, new_lines: List[str], section: str)
     except FileNotFoundError:
         original_lines = []
 
-    # --- ROBUST MARKER LOGIC ---
     start_marker = f"###---{section}---###"
     end_marker = f"###---{section} end---###"
     stripped_lines = [line.strip() for line in original_lines]
@@ -577,7 +777,6 @@ def _read_and_replace_section(filepath: str, new_lines: List[str], section: str)
         end_index = stripped_lines.index(end_marker)
     except ValueError:
         logger.warning(f"Section '{section}' not found in {filepath}. Appending content.")
-        # Ensure markers have newlines when creating a new section
         return original_lines + [start_marker + '\n'] + [line + '\n' for line in new_lines] + [end_marker + '\n']
 
     lines_before = original_lines[:start_index + 1]
@@ -594,7 +793,7 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     
     processors = [
         AliasProcessor(config.aliases_config),
-        ConstructorProcessor(),
+        ConstructorProcessor(config.constructors_config),
         RecurrenceProcessor(),
         NumberingProcessor(),
         ProjectProcessor(),
@@ -949,13 +1148,36 @@ class AliasProcessor:
                 try: task.recurrence = dict(i.split("=") for i in exp.split(";"))
                 except ValueError: logger.warning(f"Invalid alias expansion: '{exp}'")
 class ConstructorProcessor:
+    def __init__(self, constructors_config: Dict):
+        self.constructors_config = constructors_config or {}
+
     def process(self, tasks: List[Task]):
-        for const in [t for t in tasks if t.is_constructor]:
-            for child in const.children:
-                for tag in const.tags:
-                    if tag not in child.tags: child.tags.append(tag)
-                if const.recurrence and not child.recurrence:
-                    child.recurrence = const.recurrence.copy()
+        logger.info("Applying constructors...")
+        for const_task in [t for t in tasks if t.is_constructor]:
+            # Handle inline constructors, where rules are on the same line
+            if const_task.tags or const_task.recurrence:
+                logger.debug(f"Processing inline constructor: '{const_task.description}'")
+                for child in const_task.children:
+                    for tag in const_task.tags:
+                        if tag not in child.tags:
+                            child.tags.append(tag)
+                    if const_task.recurrence and not child.recurrence:
+                        child.recurrence = const_task.recurrence.copy()
+            
+            # Handle named constructors, where the description is a key
+            constructor_name = const_task.description
+            if constructor_name in self.constructors_config:
+                logger.debug(f"Processing named constructor: '{constructor_name}'")
+                definition = self.constructors_config[constructor_name]
+                tags_to_apply = [t.strip('@') for t in definition.get('tags', '').split()]
+                recurrence_to_apply = {'freq': definition.get('freq')} if definition.get('freq') else None
+
+                for child in const_task.children:
+                    for tag in tags_to_apply:
+                        if tag and tag not in child.tags:
+                            child.tags.append(tag)
+                    if recurrence_to_apply and not child.recurrence:
+                        child.recurrence = recurrence_to_apply.copy()
 class RecurrenceProcessor:
     def process(self, tasks: List[Task]) -> List[Task]:
         new_tasks, today = [], date.today()
@@ -987,16 +1209,13 @@ class NumberingProcessor:
         for task in tasks:
             if not task.number and not task.is_ghost and not task.is_constructor:
                 while num in used: num += 1
-                # --- CORRECTED LINES ---
                 task.number = num
                 used.add(num)
 class ProjectProcessor:
     def process(self, tasks: List[Task]):
         for task in tasks:
-            # A project is blocked if it has any uncompleted children
             if task.children and any(not c.is_completed for c in task.children):
                 if "@@blocked" not in task.virtual_tags: task.virtual_tags.append("@@blocked")
-            # A task is blocking if it's an uncompleted child of a parent (that isn't a constructor)
             if task.parent and not task.is_completed and not task.parent.is_constructor:
                 if "@@blocking" not in task.virtual_tags: task.virtual_tags.append("@@blocking")
 class StatusProcessor:
@@ -1008,7 +1227,6 @@ class StatusProcessor:
                 elif task.due_date == today: task.virtual_tags.append("@@due")
                 else: task.virtual_tags.append("@@upcoming")
             if task.start_date and task.start_date > today: task.virtual_tags.append("@@notyet")
-            # Remove prefix from description and add virtual tag
             if task.description.startswith('w '):
                 task.virtual_tags.append("@@waiting")
                 task.description = task.description[2:]
@@ -1164,7 +1382,14 @@ Once installed, you can use the `bd` command from any directory. It will automat
 
 from otm.parser import Parser
 from otm.processor import ConstructorProcessor
+from otm.config import Config
+from otm.core import get_tasks
+
 def test_constructor_applies_attributes_to_children():
+    """
+    Tests that an inline constructor task applies its tags and recurrence
+    to its direct children.
+    """
     raw_lines = [
         "$ Weekly review r:freq=weekly @review",
         "    1. Prep document",
@@ -1172,13 +1397,58 @@ def test_constructor_applies_attributes_to_children():
     ]
     parser = Parser()
     tasks = parser.parse_lines(raw_lines)
-    processor = ConstructorProcessor()
+    # Processor now requires a config dict
+    processor = ConstructorProcessor({}) 
     processor.process(tasks)
     child1, child2 = tasks[1], tasks[2]
     assert "review" in child1.tags
     assert child1.recurrence and child1.recurrence.get("freq") == "weekly"
     assert "review" in child2.tags
     assert child2.recurrence and child2.recurrence.get("freq") == "weekly"
+
+def test_defined_constructor_is_parsed(tmp_path):
+    """
+    Tests that constructor definitions are correctly parsed from the config file.
+    """
+    todo_content = """
+###---constructors---###
+daily:
+  str: "this is a property constructer"
+  freq: daily
+  tags: "@cool-functionality"
+###---constructors end---###
+"""
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text(todo_content)
+    config = Config(filepath=str(todo_file))
+    assert 'daily' in config.constructors_config
+    assert config.constructors_config['daily']['str'] == "this is a property constructer"
+    assert config.constructors_config['daily']['freq'] == 'daily'
+    assert config.constructors_config['daily']['tags'] == '@cool-functionality'
+
+def test_named_constructor_applies_attributes(tmp_path):
+    """
+    Tests that a named constructor call ($ daily) correctly applies the
+    defined attributes to its children.
+    """
+    todo_content = """
+###---todo---###
+$ daily
+    - Standup meeting
+###---todo end---###
+###---constructors---###
+daily:
+  str: "Daily"
+  freq: "daily"
+  tags: "@meeting"
+###---constructors end---###
+"""
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text(todo_content)
+    tasks = get_tasks(todo_filepath=str(todo_file))
+    standup_task = next(t for t in tasks if "Standup meeting" in t.description)
+    assert "meeting" in standup_task.tags
+    assert standup_task.recurrence and standup_task.recurrence.get("freq") == "daily"
 
 ###--- END: tests/test_constructors.py ---###
 

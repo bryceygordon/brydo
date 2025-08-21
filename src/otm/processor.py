@@ -17,13 +17,36 @@ class AliasProcessor:
                 try: task.recurrence = dict(i.split("=") for i in exp.split(";"))
                 except ValueError: logger.warning(f"Invalid alias expansion: '{exp}'")
 class ConstructorProcessor:
+    def __init__(self, constructors_config: Dict):
+        self.constructors_config = constructors_config or {}
+
     def process(self, tasks: List[Task]):
-        for const in [t for t in tasks if t.is_constructor]:
-            for child in const.children:
-                for tag in const.tags:
-                    if tag not in child.tags: child.tags.append(tag)
-                if const.recurrence and not child.recurrence:
-                    child.recurrence = const.recurrence.copy()
+        logger.info("Applying constructors...")
+        for const_task in [t for t in tasks if t.is_constructor]:
+            # Handle inline constructors, where rules are on the same line
+            if const_task.tags or const_task.recurrence:
+                logger.debug(f"Processing inline constructor: '{const_task.description}'")
+                for child in const_task.children:
+                    for tag in const_task.tags:
+                        if tag not in child.tags:
+                            child.tags.append(tag)
+                    if const_task.recurrence and not child.recurrence:
+                        child.recurrence = const_task.recurrence.copy()
+            
+            # Handle named constructors, where the description is a key
+            constructor_name = const_task.description
+            if constructor_name in self.constructors_config:
+                logger.debug(f"Processing named constructor: '{constructor_name}'")
+                definition = self.constructors_config[constructor_name]
+                tags_to_apply = [t.strip('@') for t in definition.get('tags', '').split()]
+                recurrence_to_apply = {'freq': definition.get('freq')} if definition.get('freq') else None
+
+                for child in const_task.children:
+                    for tag in tags_to_apply:
+                        if tag and tag not in child.tags:
+                            child.tags.append(tag)
+                    if recurrence_to_apply and not child.recurrence:
+                        child.recurrence = recurrence_to_apply.copy()
 class RecurrenceProcessor:
     def process(self, tasks: List[Task]) -> List[Task]:
         new_tasks, today = [], date.today()
@@ -55,16 +78,13 @@ class NumberingProcessor:
         for task in tasks:
             if not task.number and not task.is_ghost and not task.is_constructor:
                 while num in used: num += 1
-                # --- CORRECTED LINES ---
                 task.number = num
                 used.add(num)
 class ProjectProcessor:
     def process(self, tasks: List[Task]):
         for task in tasks:
-            # A project is blocked if it has any uncompleted children
             if task.children and any(not c.is_completed for c in task.children):
                 if "@@blocked" not in task.virtual_tags: task.virtual_tags.append("@@blocked")
-            # A task is blocking if it's an uncompleted child of a parent (that isn't a constructor)
             if task.parent and not task.is_completed and not task.parent.is_constructor:
                 if "@@blocking" not in task.virtual_tags: task.virtual_tags.append("@@blocking")
 class StatusProcessor:
@@ -76,7 +96,6 @@ class StatusProcessor:
                 elif task.due_date == today: task.virtual_tags.append("@@due")
                 else: task.virtual_tags.append("@@upcoming")
             if task.start_date and task.start_date > today: task.virtual_tags.append("@@notyet")
-            # Remove prefix from description and add virtual tag
             if task.description.startswith('w '):
                 task.virtual_tags.append("@@waiting")
                 task.description = task.description[2:]
