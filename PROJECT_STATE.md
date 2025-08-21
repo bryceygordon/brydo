@@ -23,7 +23,7 @@
     - It first runs the entire `pytest` suite.
     - It then runs the `pre-commit` hooks.
     - If all checks pass, it proceeds with the commit process.
-- (C.2.4) **Reliable Change Application:** To avoid terminal-specific pasting issues, all code changes (patches or scripts) will be provided as a self-contained code block. The workflow is: 1. The user will save the provided block to a consistent temporary file named `temp_update.run`. 2. The user will execute the file from the terminal using the provided command (e.g., `patch -p1 < temp_update.run` or `bash temp_update.run`). This decouples content from terminal execution, ensuring reliability.
+- (C.2.4) **Reliable Change Application:** To ensure reliability, all changes will be delivered in a single, self-executing shell block. This block will first use a `cat` command to write the necessary patch or script content into a temporary file (`temp_update.run`). Then, subsequent commands in the same block will execute or apply that file. Every block will begin with `set -e` to guarantee that the process is atomic and fails safely.
 - (C.2.5) **Test-Driven Development:** For every new feature, we add a new test first. For every bug we fix, we first write a test that fails because of the bug, and then confirm the test passes after the fix is applied.
 
 ### (C.3) Code Quality & Conventions
@@ -147,14 +147,15 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 9f375be chore: (workflow): adopt a consistent temporary filename for updates (1 second ago) <Bryce>
-- 6ba4d8f feat: (constructors): complete full implementation and add documentation (9 minutes ago) <Bryce>
-- 841a854 test: (constructors): correct assertion for tag format (18 minutes ago) <Bryce>
-- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (45 minutes ago) <Bryce>
-- 8e8566d test: (constructors): add failing test for named constructor calls (58 minutes ago) <Bryce>
-- 684c247 test: (constructors): add test for parsing defined constructors (60 minutes ago) <Bryce>
-- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (65 minutes ago) <Bryce>
-- c627ebf docs: update roadmap (83 minutes ago) <Bryce>
+- 0c91807 chore: (workflow): refine change application to be a single, self-executing block (1 second ago) <Bryce>
+- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (3 minutes ago) <Bryce>
+- 6ba4d8f feat: (constructors): complete full implementation and add documentation (12 minutes ago) <Bryce>
+- 841a854 test: (constructors): correct assertion for tag format (21 minutes ago) <Bryce>
+- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (48 minutes ago) <Bryce>
+- 8e8566d test: (constructors): add failing test for named constructor calls (61 minutes ago) <Bryce>
+- 684c247 test: (constructors): add test for parsing defined constructors (63 minutes ago) <Bryce>
+- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (68 minutes ago) <Bryce>
+- c627ebf docs: update roadmap (86 minutes ago) <Bryce>
 - f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (2 hours ago) <Bryce>
 - 8c9046a feat: script): add orphan detection to remove non-existent files (12 hours ago) <Bryce>
 - d403ce4 chore: (project): update charter with standard package structure rule (12 hours ago) <Bryce>
@@ -162,11 +163,10 @@ The last 20 commits to the repository.
 - fece928 fix: (build): correct pyproject.toml package discovery (12 hours ago) <Bryce>
 - f7a58ce docs: (readme): create README.md with installation instructions (12 hours ago) <Bryce>
 - b0efa98 feat: (constructors): implement basic attribute inheritance (12 hours ago) <Bryce>
-- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (12 hours ago) <Bryce>
-- c1b8190 fix: (docs): unmark constructors as complete in roadmap (12 hours ago) <Bryce>
+- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (13 hours ago) <Bryce>
+- c1b8190 fix: (docs): unmark constructors as complete in roadmap (13 hours ago) <Bryce>
 - 2095105 chore: (project): finalize roadmap and clean up charter (13 hours ago) <Bryce>
 - 82422ee docs: create user manual and change log (23 hours ago) <Bryce>
-- e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (23 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -197,7 +197,7 @@ The last 20 commits to the repository.
     - It first runs the entire `pytest` suite.
     - It then runs the `pre-commit` hooks.
     - If all checks pass, it proceeds with the commit process.
-- (C.2.4) **Reliable Change Application:** To avoid terminal-specific pasting issues, all code changes (patches or scripts) will be provided as a self-contained code block. The workflow is: 1. The user will save the provided block to a temporary file (e.g., `temp.patch` or `temp.sh`). 2. The user will execute the file from the terminal (e.g., `patch -p1 < temp.patch` or `bash temp.sh`). This decouples content from terminal execution, ensuring reliability.
+- (C.2.4) **Reliable Change Application:** To avoid terminal-specific pasting issues, all code changes (patches or scripts) will be provided as a self-contained code block. The workflow is: 1. The user will save the provided block to a consistent temporary file named `temp_update.run`. 2. The user will execute the file from the terminal using the provided command (e.g., `patch -p1 < temp_update.run` or `bash temp_update.run`). This decouples content from terminal execution, ensuring reliability.
 - (C.2.5) **Test-Driven Development:** For every new feature, we add a new test first. For every bug we fix, we first write a test that fails because of the bug, and then confirm the test passes after the fix is applied.
 
 ### (C.3) Code Quality & Conventions
@@ -211,23 +211,6 @@ The last 20 commits to the repository.
 - (C.4.2) All notable changes will be documented in `CHANGE_LOG.md`. The AI will provide the text to be appended for this file.
 
 ###--- END: META_PROMPT.md.orig ---###
-
-### `temp_update.run`
-###--- START: temp_update.run ---###
-
---- a/META_PROMPT.md
-+++ b/META_PROMPT.md
-@@ -23,7 +23,7 @@
-     - It first runs the entire `pytest` suite.
-     - It then runs the `pre-commit` hooks.
-     - If all checks pass, it proceeds with the commit process.
--- (C.2.4) **Reliable Change Application:** To avoid terminal-specific pasting issues, all code changes (patches or scripts) will be provided as a self-contained code block. The workflow is: 1. The user will save the provided block to a temporary file (e.g., `temp.patch` or `temp.sh`). 2. The user will execute the file from the terminal (e.g., `patch -p1 < temp.patch` or `bash temp.sh`). This decouples content from terminal execution, ensuring reliability.
-+- (C.2.4) **Reliable Change Application:** To avoid terminal-specific pasting issues, all code changes (patches or scripts) will be provided as a self-contained code block. The workflow is: 1. The user will save the provided block to a consistent temporary file named `temp_update.run`. 2. The user will execute the file from the terminal using the provided command (e.g., `patch -p1 < temp_update.run` or `bash temp_update.run`). This decouples content from terminal execution, ensuring reliability.
- - (C.2.5) **Test-Driven Development:** For every new feature, we add a new test first. For every bug we fix, we first write a test that fails because of the bug, and then confirm the test passes after the fix is applied.
- 
- ### (C.3) Code Quality & Conventions
-
-###--- END: temp_update.run ---###
 
 
 ### `src/otm/core.py.orig`

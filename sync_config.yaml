@@ -46,7 +46,6 @@ files_to_embed:
 - tests/test_constructors.py.rej
 - src/otm/core.py.orig
 - META_PROMPT.md.orig
-- temp_update.run
 files_to_ignore:
 - .venv
 - .git
