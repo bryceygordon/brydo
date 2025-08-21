@@ -93,11 +93,12 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 159ed9e docs: (readme): create README.md with installation instructions (0 seconds ago) <Bryce>
-- b0efa98 feat: (constructors): implement basic attribute inheritance (2 minutes ago) <Bryce>
-- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (3 minutes ago) <Bryce>
-- c1b8190 fix: (docs): unmark constructors as complete in roadmap (5 minutes ago) <Bryce>
-- 2095105 chore: (project): finalize roadmap and clean up charter (27 minutes ago) <Bryce>
+- 14388b1 fix: (build): correct pyproject.toml package discovery (0 seconds ago) <Bryce>
+- f7a58ce docs: (readme): create README.md with installation instructions (4 minutes ago) <Bryce>
+- b0efa98 feat: (constructors): implement basic attribute inheritance (5 minutes ago) <Bryce>
+- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (7 minutes ago) <Bryce>
+- c1b8190 fix: (docs): unmark constructors as complete in roadmap (9 minutes ago) <Bryce>
+- 2095105 chore: (project): finalize roadmap and clean up charter (31 minutes ago) <Bryce>
 - 82422ee docs: create user manual and change log (11 hours ago) <Bryce>
 - e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (11 hours ago) <Bryce>
 - f7ed3b9 feat: (cli): add init command and backup functionality (11 hours ago) <Bryce>
@@ -108,11 +109,10 @@ The last 20 commits to the repository.
 - ba0b083 fix: (test): apply correct date mock to parser unit test (11 hours ago) <Bryce>
 - 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (11 hours ago) <Bryce>
 - ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (11 hours ago) <Bryce>
-- b1b82ac feat: (core): implement task number recycling (11 hours ago) <Bryce>
+- b1b82ac feat: (core): implement task number recycling (12 hours ago) <Bryce>
 - c02cba9 feat: (core): implement task numbering processor (12 hours ago) <Bryce>
 - 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (12 hours ago) <Bryce>
 - 4bdd09c fix: (test): correct mock and assertions in CLI tests (12 hours ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (12 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -1834,9 +1834,29 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "otm"
-version = "0.1.0"
-packages = [{find = {where = "src"}}]
+name = "brydo"
+version = "0.2.0"
+description = "A feature-rich, text-file-based task manager."
+dependencies = [
+    "PyYAML==6.0.1",
+    "click==8.1.7",
+    "rich==13.7.1",
+    "python-dateutil"
+]
+
+[project.scripts]
+bd = "otm:cli"
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.4.0",
+    "pytest-mock==3.14.0",
+]
+
+# --- CORRECTED SECTION ---
+# This tells setuptools where to find the source code.
+[tool.setuptools.packages.find]
+where = ["src"]
 
 ###--- END: pyproject.toml ---###
 ---

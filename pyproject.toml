@@ -3,6 +3,26 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "otm"
-version = "0.1.0"
-packages = [{find = {where = "src"}}]
+name = "brydo"
+version = "0.2.0"
+description = "A feature-rich, text-file-based task manager."
+dependencies = [
+    "PyYAML==6.0.1",
+    "click==8.1.7",
+    "rich==13.7.1",
+    "python-dateutil"
+]
+
+[project.scripts]
+bd = "otm:cli"
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.4.0",
+    "pytest-mock==3.14.0",
+]
+
+# --- CORRECTED SECTION ---
+# This tells setuptools where to find the source code.
+[tool.setuptools.packages.find]
+where = ["src"]
