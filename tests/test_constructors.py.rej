@@ -1,0 +1,41 @@
+--- tests/test_constructors.py
++++ tests/test_constructors.py
+@@ -1,6 +1,7 @@
+ from otm.parser import Parser
+ from otm.processor import ConstructorProcessor
+ from otm.config import Config
++from otm.core import get_tasks
+ def test_constructor_applies_attributes_to_children():
+     """
+     Tests that a constructor task applies its tags and recurrence
+@@ -37,3 +38,30 @@
+     assert config.constructors_config['daily']['freq'] == 'daily'
+     assert config.constructors_config['daily']['tags'] == '@cool-functionality'
+ 
++def test_named_constructor_applies_attributes(tmp_path):
++    """
++    Tests that a named constructor call ($ daily) correctly applies the
++    defined attributes to its children.
++    """
++    todo_content = """
++###---todo---###
++$ daily
++    - Standup meeting
++###---todo end---###
++
++###---constructors---###
++daily:
++  str: "Daily"
++  freq: "daily"
++  tags: "@meeting"
++###---constructors end---###
++"""
++    todo_file = tmp_path / "todo.txt"
++    todo_file.write_text(todo_content)
++
++    tasks = get_tasks(todo_filepath=str(todo_file))
++
++    standup_task = next(t for t in tasks if "Standup meeting" in t.description)
++
++    assert "@meeting" in standup_task.tags
++    assert standup_task.recurrence and standup_task.recurrence.get("freq") == "daily"
