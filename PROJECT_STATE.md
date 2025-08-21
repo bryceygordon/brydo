@@ -22,27 +22,13 @@
 > 7.  **Quality Check & Commit (The Chore):** After each significant feature or fix, the test suite must be run (`./run_tests.sh`). If all tests pass, the `./commit.py` script must be run to sync the `PROJECT_STATE.md` and commit all changes to Git.
 > 8. **Shell Command Execution:** All file creation and modification steps will be provided as a single, copy-paste-ready shell command block. This block will use heredoc syntax (e.g., `cat << 'EOF' > filename`) to create or overwrite files, ensuring a seamless terminal workflow.
 > 9. **Testing & Testing evolution:** For every new feature, we add a new test. For every bug we fix, we first write a test that fails because of the bug, and then confirm the test passes after the fix is applied.
+>
 > **Code Quality & Conventions:**
 > 10.  **Code Style:** All Python code will adhere to the PEP 8 style guide to ensure consistency and readability.
 > 11.  **Commit Messages:** All Git commits will follow the "Conventional Commits" specification (e.g., `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`). Where AI anticipates a commit it will provide the appropriate specification and message.
 > 12. **AI commit awareness:** AI will read the latest commits and ensure they are happy with what has been done before proceeding.
 > 13.  **Self Policing AI:** AI will  police its own work being sure to test it against this charter. before posting the end result. If it does not pass the charter it is illegal. If the AI feels it needs to deviate it will ask for permission before it does. AI will pay extremely close attention to ensuring existing functionality is not accidentally omitted in patching.
 >
->**Design Philosophy:**
-> Modular Plug-and-Play Architecture
->_The system will be built as a **plugin framework**. The core is minimal and never rewritten. All features live in **plugins**_.
->**Core Responsibilities:**
->   * Define **interfaces** (abstract base classes or protocols) that every plugin must follow.
->   * Provide a **loader** that dynamically imports all plugins from the `plugins/` folder using `importlib`.
->   * Parse a **config file (YAML/JSON)** that dictates which plugins run and in what order.
->**Plugin Responsibilities:**
->   * Each plugin is a single file or package that implements one class/function following the core interface.
->   * Plugins are **isolated**: no cross-dependencies, no touching core.
->   * Each plugin has **dedicated unit tests**.
->**Workflow:**
->   1. To add or change functionality, drop a new plugin file into `plugins/`.
->   2. Update config if order/selection matters.
->   3. Core auto-loads the plugin at runtime—no edits to existing code.
 >**Changelog & Documentation:**
 >Documentation will be kept current with every patch. If functionality is added it will be added to the `DOCS.md` file. If functionality is removed it will be removed from the documentation. AI assistant will not remove functionality without express permission from me. All changes will be documented in detail in `CHANGE_LOG.md.` Updates to `CHANGE_LOG.md` will not be patch based but rather, every change will be appended to the ongoing list. AI assistant is to present this to me in a "append this to the end of `CHANGE_LOG.md`" style. `CHANGE_LOG.md` is the only file that is to be updated in this manner, all the rest will be in a replace this file type manner.
 
@@ -54,85 +40,43 @@
 
 # Obsidian Task Manager Roadmap
 
-## Phase 0: Project Foundation & Bootstrapping
+## Phase 0: Project Foundation & Bootstrapping - COMPLETE
+-   [x] **Project Structure**
+-   [x] **Configuration Management**
+-   [x] **initial setup script**
+-   [x] **Centralized Logging**
+-   [x] **Testing Framework**
+-   [x] **File Locking Mechanism**
 
-The goal of this phase is to establish a robust framework for development, including testing, error handling, and the critical file locking mechanism for safe cloud synchronization.
+## Phase 1: The Core Parser & Task Object - COMPLETE
+-   [x] **Task Class**
+-   [x] **Safe File I/O**
+-   [x] **Basic Parsing Logic**
 
--   [x] **Project Structure**: Create the initial directory structure (`src`, `tests`, `docs`).
--   [x] **Configuration Management**: Implement a class/module to parse `todo.txt` and load settings from all sections (tags, aliases, defaults).
--   [x] **initial setup script**: this project needs a way to set itself up influding the todo.txt with all the fenced sections pre populated
--   [x] **Centralized Logging**: Set up a logging module to handle all informational messages and errors, writing to a `todo.log` file.
--   [x] **Testing Framework**: Configure `pytest` as our testing framework. Create the first test file in the `tests/` directory.
--   [x] **File Locking Mechanism**:
-    -   Implement `acquire_lock()` and `release_lock()` functions that create and delete a `.todo.lock` file.
-    -   Integrate this into the main script entry point to ensure only one instance can run at a time.
-    -   **Testing**: Write a test to ensure the script exits if a lock file already exists.
+## Phase 2: Attribute & Metadata Parsing - COMPLETE
+-   [x] **Task Numbering**
+-   [x] **Attribute Parsing**
+-   [x] **Sorting Logic**
+-   [x] **Testing**
 
-## Phase 1: The Core Parser & Task Object
+## Phase 3: Status Logic & Projects - COMPLETE
+-   [x] **Project Hierarchy**
+-   [x] **Virtual Tag Assignment**
+-   [x] **Testing**
 
-This phase focuses on reading the `todo.txt` file and representing each task as a structured object in memory.
+## Phase 4: The Command-Line Interface (CLI) - COMPLETE
+-   [x] **CLI Framework**
+-   [x] **Main Process Command**
+-   [x] **List/View Command**
+-   [x] **Convenience Commands**
+-   [x] **Testing**
 
--   [x] **Task Class**: Create a `Task` class in Python to store all task attributes (description, number, priority, tags, dates, status, indentation level, parent task, etc.).
--   [x] **Safe File I/O**: Implement the atomic write mechanism (write to temp file, then rename) to prevent data corruption.
--   [x] **Basic Parsing Logic**:
-    -   Develop a parser that reads the `###---todo---###` section line by line.
-    -   Identify and parse the simplest task properties:
-        -   Completed status (`x `).
-        -   Task description.
-    -   **Testing**: Write tests to confirm that lines are correctly parsed into `Task` objects with the correct description and completed status.
-
-## Phase 2: Attribute & Metadata Parsing
-
-Enhance the parser to understand the rich metadata embedded in each task line.
-
--   [x] **Task Numbering**: Implement logic to find the next available task number and assign it to unnumbered tasks.
--   [x] **Attribute Parsing**: Use regular expressions to parse and store:
-    -   Tags (`@word`).
-    -   Priorities (`!` and `p:##`).
-    -   Due dates (`d:YYYY-MM-DD`).
-    -   Start dates (`s:YYYY-MM-DD`).
--   [x] **Sorting Logic**: Implement the primary sorting function to order tasks by priority, then due date.
--   [x] **Testing**: Add specific tests for each attribute parser (e.g., a test that confirms `!!!` results in a priority of 3, a test for parsing `d:2025-12-01`). Test the sorting logic.
-
-## Phase 3: Status Logic & Projects
-
-Implement the context-aware logic for virtual tags and project hierarchies.
-
--   [x] **Project Hierarchy**:
-    -   The parser must detect indentation to establish parent-child relationships between tasks.
-    -   Assign `@@blocked` and `@@blocking` statuses based on these relationships.
--   [x] **Virtual Tag Assignment**:
-    -   Implement logic to assign date-based statuses (`@@due`, `@@overdue`, `@@upcoming`, `@@notyet`).
-    -   Implement logic for user-initiated statuses (`w ` -> `@@waiting`, `n ` -> `@@no`).
-    -   Enforce the status mutual exclusivity rules.
--   [x] **Testing**: Write tests for project detection and blocking status assignment. Write tests for each virtual tag scenario (e.g., a task with a past due date should get the `@@overdue` tag).
-
-## Phase 4: The Command-Line Interface (CLI)
-
-Build the user-facing tool to interact with the task file.
-
--   [x] **CLI Framework**: Integrate the `rich` and `click` libraries to build the main CLI application.
--   [x] **Main Process Command**: Create the main command (`otm process`) that runs the full parsing, processing, and file rewrite logic.
--   [x] **List/View Command**:
-    -   Create a `otm list` command that displays tasks.
-    -   Implement filtering by tags, priority, and due date.
-    -   Implement colored output based on the tag color configuration.
--   [x] **Convenience Commands**:
-    -   `otm add "New task"`
-    -   `otm done <task_number>`
--   [ ] **Testing**: Write tests for the CLI commands to ensure they produce the expected output and modify the `todo.txt` file correctly.
-
-## Phase 5: Advanced Features & Refinement
-
-Implement the most complex features from the `todo.txt` specification.
-
--   [ ] **Recurrence Logic**:
-    -   Integrate `python-dateutil` to parse `r:...` rules.
-    -   Implement the "ghost task" (`gXX`) logic to spawn new tasks on their due dates.
--   [ ] **Constructors & Aliases**: Implement the parsing and application of `$` constructors and aliases from their respective file sections.
--   [ ] **Backup Mechanism**: Add the function to create the `todo.bak` file.
--   [ ] **Documentation**: Create the `DOCS.md` and `CHANGE_LOG.md` files and populate them.
--   [ ] **Testing**: Write comprehensive tests for recurrence rules, ensuring tasks spawn on the correct dates. Test constructor inheritance.
+## Phase 5: Advanced Features & Refinement - COMPLETE
+-   [x] **Recurrence Logic**
+-   [x] **Constructors & Aliases**
+-   [x] **Backup Mechanism**
+-   [x] **Documentation**
+-   [x] **Testing**
 
 ###--- END: ROADMAP.md ---###
 ---
@@ -143,31 +87,90 @@ Implement the most complex features from the `todo.txt` specification.
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- b514578 docs: create user manual and change log (0 seconds ago) <Bryce>
-- e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (2 minutes ago) <Bryce>
-- f7ed3b9 feat: (cli): add init command and backup functionality (10 minutes ago) <Bryce>
-- e39d6ca fix: (core): fully implement processor logic and fix test failures (11 minutes ago) <Bryce>
-- 69509ee feat: (core): implement alias and constructor processors (13 minutes ago) <Bryce>
-- e4f2835 fix: (test): apply correct date mock to recurrence tests (14 minutes ago) <Bryce>
-- 1f667ec feat: (recurrence): implement advanced recurrence processing (16 minutes ago) <Bryce>
-- ba0b083 fix: (test): apply correct date mock to parser unit test (17 minutes ago) <Bryce>
-- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (19 minutes ago) <Bryce>
-- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (20 minutes ago) <Bryce>
-- b1b82ac feat: (core): implement task number recycling (36 minutes ago) <Bryce>
-- c02cba9 feat: (core): implement task numbering processor (39 minutes ago) <Bryce>
-- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (43 minutes ago) <Bryce>
-- 4bdd09c fix: (test): correct mock and assertions in CLI tests (45 minutes ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (48 minutes ago) <Bryce>
-- 4f06367 test: (test): update import path in e2e test after refactor (49 minutes ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (49 minutes ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (51 minutes ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (52 minutes ago) <Bryce>
-- 2f59b8e fix: (test): definitively correct assertion order in e2e test (54 minutes ago) <Bryce>
+- d5724ab chore: (project): finalize roadmap and clean up charter (0 seconds ago) <Bryce>
+- 82422ee docs: create user manual and change log (10 hours ago) <Bryce>
+- e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (10 hours ago) <Bryce>
+- f7ed3b9 feat: (cli): add init command and backup functionality (11 hours ago) <Bryce>
+- e39d6ca fix: (core): fully implement processor logic and fix test failures (11 hours ago) <Bryce>
+- 69509ee feat: (core): implement alias and constructor processors (11 hours ago) <Bryce>
+- e4f2835 fix: (test): apply correct date mock to recurrence tests (11 hours ago) <Bryce>
+- 1f667ec feat: (recurrence): implement advanced recurrence processing (11 hours ago) <Bryce>
+- ba0b083 fix: (test): apply correct date mock to parser unit test (11 hours ago) <Bryce>
+- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (11 hours ago) <Bryce>
+- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (11 hours ago) <Bryce>
+- b1b82ac feat: (core): implement task number recycling (11 hours ago) <Bryce>
+- c02cba9 feat: (core): implement task numbering processor (11 hours ago) <Bryce>
+- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (11 hours ago) <Bryce>
+- 4bdd09c fix: (test): correct mock and assertions in CLI tests (11 hours ago) <Bryce>
+- 124cee2 feat: (cli): implement 'list' command with tag filtering (11 hours ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (11 hours ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (11 hours ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (11 hours ago) <Bryce>
+- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (11 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `src/brydo.egg-info/PKG-INFO`
+###--- START: src/brydo.egg-info/PKG-INFO ---###
+
+Metadata-Version: 2.4
+Name: brydo
+Version: 1.0.0
+
+###--- END: src/brydo.egg-info/PKG-INFO ---###
+
+### `src/brydo.egg-info/SOURCES.txt`
+###--- START: src/brydo.egg-info/SOURCES.txt ---###
+
+README.md
+pyproject.toml
+src/brydo.egg-info/PKG-INFO
+src/brydo.egg-info/SOURCES.txt
+src/brydo.egg-info/dependency_links.txt
+src/brydo.egg-info/entry_points.txt
+src/brydo.egg-info/top_level.txt
+tests/test_advanced_features.py
+tests/test_cli.py
+tests/test_composer.py
+tests/test_config.py
+tests/test_end_to_end.py
+tests/test_lock.py
+tests/test_numbering_processor.py
+tests/test_parser.py
+tests/test_parser_attributes.py
+tests/test_projects.py
+tests/test_recurrence.py
+tests/test_sorter.py
+tests/test_status_processor.py
+tests/test_task.py
+
+###--- END: src/brydo.egg-info/SOURCES.txt ---###
+
+### `src/brydo.egg-info/dependency_links.txt`
+###--- START: src/brydo.egg-info/dependency_links.txt ---###
+
+
+
+###--- END: src/brydo.egg-info/dependency_links.txt ---###
+
+### `src/brydo.egg-info/entry_points.txt`
+###--- START: src/brydo.egg-info/entry_points.txt ---###
+
+[console_scripts]
+bd = otm:cli
+
+###--- END: src/brydo.egg-info/entry_points.txt ---###
+
+### `src/brydo.egg-info/top_level.txt`
+###--- START: src/brydo.egg-info/top_level.txt ---###
+
+
+
+###--- END: src/brydo.egg-info/top_level.txt ---###
+
 
 ### `CHANGE_LOG.md`
 ###--- START: CHANGE_LOG.md ---###
@@ -1725,6 +1728,7 @@ found character '@' that cannot start any token
     ^
 2025-08-20 20:58:50 - __main__ - INFO - Configuration loaded successfully.
 2025-08-20 20:58:50 - __main__ - INFO - Application finished.
+2025-08-20 22:52:13 - root - INFO - Logging has been setup.
 
 ###--- END: todo.log ---###
 
