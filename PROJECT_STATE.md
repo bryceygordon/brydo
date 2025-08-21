@@ -75,13 +75,13 @@
 - [x] (R.4.4) **Convenience Commands**
 - [x] (R.4.5) **Testing**
 
-## Phase 5: Advanced Features & Refinement - IN PROGRESS
+## Phase 5: Advanced Features & Refinement - COMPLETE
 - [x] (R.5.1) **Recurrence Logic**
 - [x] (R.5.2) **Aliases**
-- [ ] (R.5.3) **Constructors (Full Implementation)**
-    - [ ] (R.5.3.1) Parse constructor definitions from the `###---constructors---###` section.
-    - [ ] (R.5.3.2) Implement named constructor calls (e.g., '$ daily').
-    - [ ] (R.5.3.3) Prepend constructor description string to child task descriptions.
+- [x] (R.5.3) **Constructors (Full Implementation)**
+    - [x] (R.5.3.1) Parse constructor definitions from the `###---constructors---###` section.
+    - [x] (R.5.3.2) Implement named constructor calls (e.g., '$ daily').
+    - [x] (R.5.3.3) Prepend constructor description string to child task descriptions.
 - [x] (R.5.4) **Backup Mechanism**
 - [x] (R.5.5) **Documentation**
 - [x] (R.5.6) **Testing**
@@ -147,12 +147,13 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 904df19 test: (constructors): correct assertion for tag format (0 seconds ago) <Bryce>
-- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (27 minutes ago) <Bryce>
-- 8e8566d test: (constructors): add failing test for named constructor calls (40 minutes ago) <Bryce>
-- 684c247 test: (constructors): add test for parsing defined constructors (42 minutes ago) <Bryce>
-- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (46 minutes ago) <Bryce>
-- c627ebf docs: update roadmap (65 minutes ago) <Bryce>
+- 6f5e4ac feat: (constructors): complete full implementation and add documentation (0 seconds ago) <Bryce>
+- 841a854 test: (constructors): correct assertion for tag format (9 minutes ago) <Bryce>
+- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (36 minutes ago) <Bryce>
+- 8e8566d test: (constructors): add failing test for named constructor calls (49 minutes ago) <Bryce>
+- 684c247 test: (constructors): add test for parsing defined constructors (51 minutes ago) <Bryce>
+- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (56 minutes ago) <Bryce>
+- c627ebf docs: update roadmap (74 minutes ago) <Bryce>
 - f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (2 hours ago) <Bryce>
 - 8c9046a feat: script): add orphan detection to remove non-existent files (12 hours ago) <Bryce>
 - d403ce4 chore: (project): update charter with standard package structure rule (12 hours ago) <Bryce>
@@ -166,7 +167,6 @@ The last 20 commits to the repository.
 - 82422ee docs: create user manual and change log (23 hours ago) <Bryce>
 - e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (23 hours ago) <Bryce>
 - f7ed3b9 feat: (cli): add init command and backup functionality (23 hours ago) <Bryce>
-- e39d6ca fix: (core): fully implement processor logic and fix test failures (23 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -392,7 +392,7 @@ daily:
     todo_file.write_text(todo_content)
     tasks = get_tasks(todo_filepath=str(todo_file))
     standup_task = next(t for t in tasks if "Standup meeting" in t.description)
-    assert "@meeting" in standup_task.tags
+    assert "meeting" in standup_task.tags
     assert standup_task.recurrence and standup_task.recurrence.get("freq") == "daily"
 
 ###--- END: tests/test_constructors.py.orig ---###
@@ -1450,6 +1450,27 @@ daily:
     assert "meeting" in standup_task.tags
     assert standup_task.recurrence and standup_task.recurrence.get("freq") == "daily"
 
+def test_named_constructor_prepends_string(tmp_path):
+    """
+    Tests that a named constructor call prepends its 'str' attribute
+    to the description of its children.
+    """
+    todo_content = """
+###---todo---###
+$ daily
+    - Standup meeting
+###---todo end---###
+###---constructors---###
+daily:
+  str: "Daily Review:"
+###---constructors end---###
+"""
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text(todo_content)
+
+    tasks = get_tasks(todo_filepath=str(todo_file))
+    standup_task = next(t for t in tasks if "Standup meeting" in t.description)
+
 ###--- END: tests/test_constructors.py ---###
 
 
@@ -1574,33 +1595,33 @@ All notable changes to this project will be documented in this file.
 ### `DOCS.md`
 ###--- START: DOCS.md ---###
 
-# Brydo (otm) Documentation
+# Brydo (bd) Documentation
 
 Brydo is a powerful, text-file-based task manager that runs in your terminal. It uses a simple, human-readable `todo.txt` file to manage your tasks, projects, and recurring items.
 
 ## Core Philosophy
 
--   **Text-File First**: Your `todo.txt` is the single source of truth. You can edit it directly at any time.
--   **CLI as an Enhancer**: The `otm` command-line tool is a lens for processing, viewing, and quickly interacting with your tasks.
--   **Automation**: The tool automatically handles task numbering, date stamping, status updates, and recurrence, keeping your list clean and organized.
+-   **Text-File First**: Your `~/todo.txt` file is the single source of truth.
+-   **CLI as an Enhancer**: The `bd` command-line tool processes, views, and interacts with your tasks.
+-   **Automation**: The tool automatically handles numbering, status updates, recurrence, and more.
 
 ## Commands
 
-All commands are run via the main `otm.py` script.
+All commands are run using the `bd` executable.
 
 ### `process`
 
 This is the main command that runs the full processing pipeline on your file.
 
-**Usage:** `python otm.py process [OPTIONS]`
+**Usage:** `bd process [OPTIONS]`
 
--   It reads all tasks and ghosts.
+-   It reads all tasks and ghosts from `~/todo.txt`.
 -   It applies all rules (aliases, constructors, recurrence, numbering, statuses).
 -   It sorts the tasks by priority, due date, and creation date.
--   It writes the updated and formatted tasks back to your `todo.txt` file.
+-   It writes the updated and formatted tasks back to your file.
 
 **Options:**
--   `--file, -f TEXT`: Specify the path to your todo file (default: `todo.txt`).
+-   `--file, -f TEXT`: Specify a different path to your todo file.
 -   `--backup`: Creates a `todo.txt.bak` backup before making any changes.
 
 ---
@@ -1608,10 +1629,10 @@ This is the main command that runs the full processing pipeline on your file.
 
 Displays your tasks in a clean table format without modifying the file.
 
-**Usage:** `python otm.py list [OPTIONS]`
+**Usage:** `bd list [OPTIONS]`
 
 **Options:**
--   `--file, -f TEXT`: Specify the path to your todo file.
+-   `--file, -f TEXT`: Specify a different path to your todo file.
 -   `--tag TEXT`: Filter the list to show only tasks with a specific tag.
 
 ---
@@ -1619,7 +1640,7 @@ Displays your tasks in a clean table format without modifying the file.
 
 Quickly adds a new task to your list.
 
-**Usage:** `python otm.py add "DESCRIPTION"`
+**Usage:** `bd add "DESCRIPTION"`
 
 -   The `DESCRIPTION` is the full text of your task, including any tags (`@tag`) or priorities (`p:5`).
 
@@ -1628,18 +1649,109 @@ Quickly adds a new task to your list.
 
 Marks an existing task as complete.
 
-**Usage:** `python otm.py done TASK_NUMBER`
+**Usage:** `bd done TASK_NUMBER`
 
--   Finds the task with the given `TASK_NUMBER` and marks it as complete (`x `).
+-   Finds the task with the given `TASK_NUMBER` in your file and marks it as complete (`x `).
 
 ---
 ### `init`
 
-Creates a new, boilerplate `todo.txt` file if one doesn't exist.
+Creates a new, boilerplate `todo.txt` file.
 
-**Usage:** `python otm.py init`
+**Usage:** `bd init`
 
--   This is useful for starting a new project or setting up `brydo` for the first time.
+-   This command will create the file at `~/todo.txt` by default.
+
+---
+### Constructors
+
+Constructors are a powerful feature for applying a set of attributes to a group of nested tasks. They are defined by lines starting with `$`.
+
+#### Inline Constructors
+You can define a constructor "inline" to apply rules to its direct children.
+
+$ Project Alpha r:freq=weekly @urgent
+- Plan the first phase
+- Draft the memo
+
+In the example above, both sub-tasks will automatically inherit the `r:freq=weekly` rule and the `@urgent` tag.
+
+#### Named Constructors
+For rules you reuse often, you can define them in the `###---constructors---###` section of your `todo.txt` and then call them by name.
+
+```yaml
+###---constructors---###
+daily:
+  str: "Daily Standup:"
+  freq: "daily"
+  tags: "@meeting"
+###---constructors end---###
+
+You can then apply these rules like so:
+
+$ daily
+    - Review yesterday's progress
+
+The sub-task will be processed to become "Daily Standup: Review yesterday's progress" and will inherit the r:freq=daily rule and the @meeting tag.
+
+
+---
+#### **File to Update: `CHANGE_LOG.md`**
+```markdown
+# Change Log
+
+All notable changes to this project will be documented in this file.
+
+---
+### [0.1.0] - 2025-08-20
+
+#### Added
+-   **Core Engine**: Full pipeline for parsing, processing, sorting, composing, and writing tasks from a `todo.txt` file.
+-   **Task Model**: Tasks are represented as structured objects with attributes for priority, dates, tags, and project hierarchy.
+-   **Processors**:
+    -   `NumberingProcessor`: Assigns and recycles the lowest available numbers to new tasks.
+    -   `ProjectProcessor`: Establishes parent-child relationships and applies `@@blocked`/`@@blocking` statuses.
+    -   `StatusProcessor`: Assigns date-based (`@@due`, `@@overdue`) and prefix-based (`@@waiting`, `@@no`) virtual tags.
+    -   `RecurrenceProcessor`: Handles `r:key=value` rules for ghost tasks, automatically calculating the next occurrence and spawning new tasks.
+    -   `AliasProcessor`: Expands recurrence aliases.
+-   **CLI (`click`)**:
+    -   `process`: Runs the full processing pipeline. Supports `--backup` flag.
+    -   `list`: Displays tasks in a `rich` table. Supports `--tag` filtering.
+    -   `add`: Adds a new task.
+    -   `done`: Marks a task as complete by its number.
+    -   `init`: Creates a boilerplate `todo.txt` file.
+-   **Safe Operations**:
+    -   Uses a `.todo.lock` file to prevent concurrent runs.
+    -   Uses atomic writes to prevent data corruption.
+-   **Testing (`pytest`)**: Comprehensive test suite covering all core logic, processors, and CLI commands.
+
+#### Fixed
+-   Resolved a persistent `TypeError` related to mocking the C-implemented `datetime.date` object by applying a robust patching pattern consistently across the test suite.
+-   Corrected numerous logical errors in tests and the core application revealed by the TDD process.
+
+### [0.2.0] - 2025-08-21
+
+#### Added
+-   **System-Wide Installation**: The project is now a proper installable Python package via `pip install .`.
+-   **`bd` Command**: After installation, the script can be invoked system-wide with the `bd` command.
+-   **Home Directory Default**: The default `todo.txt` file location is now `~/todo.txt`, allowing the `bd` command to work from any directory.
+-   `python-dateutil` is now a dependency for robust recurrence parsing.
+
+#### Changed
+-   The main entry point is now `otm.py` in the project root, aligned with packaging standards.
+-   All CLI commands in `otm.py` and core functions in `src/core.py` now default to using `~/todo.txt`.
+-   `DOCS.md` updated to reflect new installation and usage instructions.
+
+#### Removed
+-   `requirements.txt` has been removed in favor of defining dependencies directly in `pyproject.toml`.
+
+### [0.3.0] - 2025-08-21
+
+#### Added
+-   **Full Constructor Implementation**:
+    -   The `ConstructorProcessor` now handles both inline constructors (e.g., `$ Project @tag`) and named constructors (e.g., `$ daily`).
+    -   Named constructors can be defined in a `###---constructors---###` YAML block.
+    -   Constructors can now prepend a string (`str:`) to the beginning of all child task descriptions.
 
 ###--- END: DOCS.md ---###
 

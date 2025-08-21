@@ -65,5 +65,5 @@ daily:
     todo_file.write_text(todo_content)
     tasks = get_tasks(todo_filepath=str(todo_file))
     standup_task = next(t for t in tasks if "Standup meeting" in t.description)
-    assert "@meeting" in standup_task.tags
+    assert "meeting" in standup_task.tags
     assert standup_task.recurrence and standup_task.recurrence.get("freq") == "daily"

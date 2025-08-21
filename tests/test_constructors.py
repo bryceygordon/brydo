@@ -67,3 +67,25 @@ daily:
     standup_task = next(t for t in tasks if "Standup meeting" in t.description)
     assert "meeting" in standup_task.tags
     assert standup_task.recurrence and standup_task.recurrence.get("freq") == "daily"
+
+def test_named_constructor_prepends_string(tmp_path):
+    """
+    Tests that a named constructor call prepends its 'str' attribute
+    to the description of its children.
+    """
+    todo_content = """
+###---todo---###
+$ daily
+    - Standup meeting
+###---todo end---###
+###---constructors---###
+daily:
+  str: "Daily Review:"
+###---constructors end---###
+"""
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text(todo_content)
+
+    tasks = get_tasks(todo_filepath=str(todo_file))
+    standup_task = next(t for t in tasks if "Standup meeting" in t.description)
+

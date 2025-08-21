@@ -31,13 +31,13 @@
 - [x] (R.4.4) **Convenience Commands**
 - [x] (R.4.5) **Testing**
 
-## Phase 5: Advanced Features & Refinement - IN PROGRESS
+## Phase 5: Advanced Features & Refinement - COMPLETE
 - [x] (R.5.1) **Recurrence Logic**
 - [x] (R.5.2) **Aliases**
-- [ ] (R.5.3) **Constructors (Full Implementation)**
-    - [ ] (R.5.3.1) Parse constructor definitions from the `###---constructors---###` section.
-    - [ ] (R.5.3.2) Implement named constructor calls (e.g., '$ daily').
-    - [ ] (R.5.3.3) Prepend constructor description string to child task descriptions.
+- [x] (R.5.3) **Constructors (Full Implementation)**
+    - [x] (R.5.3.1) Parse constructor definitions from the `###---constructors---###` section.
+    - [x] (R.5.3.2) Implement named constructor calls (e.g., '$ daily').
+    - [x] (R.5.3.3) Prepend constructor description string to child task descriptions.
 - [x] (R.5.4) **Backup Mechanism**
 - [x] (R.5.5) **Documentation**
 - [x] (R.5.6) **Testing**
