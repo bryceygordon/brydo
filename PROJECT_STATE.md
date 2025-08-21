@@ -93,9 +93,10 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- b38de04 docs: (roadmap): split constructors and aliases for clarity (0 seconds ago) <Bryce>
-- c1b8190 fix: (docs): unmark constructors as complete in roadmap (2 minutes ago) <Bryce>
-- 2095105 chore: (project): finalize roadmap and clean up charter (24 minutes ago) <Bryce>
+- bbc20b7 feat: (constructors): implement basic attribute inheritance (0 seconds ago) <Bryce>
+- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (2 minutes ago) <Bryce>
+- c1b8190 fix: (docs): unmark constructors as complete in roadmap (3 minutes ago) <Bryce>
+- 2095105 chore: (project): finalize roadmap and clean up charter (26 minutes ago) <Bryce>
 - 82422ee docs: create user manual and change log (11 hours ago) <Bryce>
 - e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (11 hours ago) <Bryce>
 - f7ed3b9 feat: (cli): add init command and backup functionality (11 hours ago) <Bryce>
@@ -112,12 +113,55 @@ The last 20 commits to the repository.
 - 4bdd09c fix: (test): correct mock and assertions in CLI tests (12 hours ago) <Bryce>
 - 124cee2 feat: (cli): implement 'list' command with tag filtering (12 hours ago) <Bryce>
 - 4f06367 test: (test): update import path in e2e test after refactor (12 hours ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (12 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `tests/test_constructors.py`
+###--- START: tests/test_constructors.py ---###
+
+"""
+Tests for the ConstructorProcessor.
+"""
+from src.parser import Parser
+from src.processor import ConstructorProcessor
+
+def test_constructor_applies_attributes_to_children():
+    """
+    Tests that a constructor task applies its tags and recurrence
+    to its direct children.
+    """
+    raw_lines = [
+        "$ Weekly review r:freq=weekly @review",
+        "    1. Prep document",
+        "    2. Email team for agenda items"
+    ]
+    
+    parser = Parser()
+    tasks = parser.parse_lines(raw_lines)
+    
+    # The tasks list will contain the constructor and its two children
+    assert len(tasks) == 3
+    
+    processor = ConstructorProcessor()
+    processor.process(tasks)
+    
+    # After processing, check the children for inherited attributes
+    child1 = tasks[1]
+    child2 = tasks[2]
+    
+    assert "review" in child1.tags
+    assert child1.recurrence is not None
+    assert child1.recurrence.get("freq") == "weekly"
+    
+    assert "review" in child2.tags
+    assert child2.recurrence is not None
+    assert child2.recurrence.get("freq") == "weekly"
+
+###--- END: tests/test_constructors.py ---###
+
 
 ### `src/brydo.egg-info/PKG-INFO`
 ###--- START: src/brydo.egg-info/PKG-INFO ---###
@@ -762,25 +806,38 @@ class AliasProcessor:
             return
         logger.info("Applying aliases...")
         for task in tasks:
+            # An alias might be on a ghost or a constructor
             if task.recurrence and isinstance(task.recurrence, dict) and task.recurrence.get("rule") in self.alias_map:
                 rule_key = task.recurrence.get("rule")
                 expansion = self.alias_map[rule_key]
-                logger.info(f"Expanding alias '{rule_key}' to '{expansion}'")
+                logger.info(f"Expanding alias '{rule_key}' to '{expansion}' for task '{task.description}'")
                 try:
+                    # Replace the simple rule with the expanded key-value pairs
                     task.recurrence = dict(item.split("=") for item in expansion.split(";"))
                 except ValueError:
                     logger.warning(f"Invalid alias expansion format: '{expansion}'")
 
 class ConstructorProcessor:
     """
-    Finds and applies constructors to nested tasks.
+    Finds constructor tasks and applies their attributes to their children.
     """
     def process(self, tasks: List[Task]):
         logger.info("Applying constructors...")
-        constructors = {}
-        # This processor's logic is complex and will be fully implemented in a future step.
-        # For now, it does nothing to avoid interfering with other tests.
-        pass
+        constructors = [task for task in tasks if task.is_constructor]
+        
+        for constructor in constructors:
+            logger.info(f"Processing constructor: '{constructor.description}'")
+            for child in constructor.children:
+                logger.debug(f"Applying attributes to child: '{child.description}'")
+                # Inherit tags (avoiding duplicates)
+                for tag in constructor.tags:
+                    if tag not in child.tags:
+                        child.tags.append(tag)
+                
+                # Inherit recurrence, but only if the child doesn't have its own
+                if constructor.recurrence and not child.recurrence:
+                    child.recurrence = constructor.recurrence.copy()
+
 
 class RecurrenceProcessor:
     """
@@ -841,7 +898,7 @@ class NumberingProcessor:
         used_numbers = {task.number for task in tasks if task.number is not None}
         next_number = 1
         for task in tasks:
-            if task.number is None and not task.is_ghost: # Ghosts don't get regular numbers
+            if task.number is None and not task.is_ghost and not task.is_constructor: # Don't number ghosts or constructors
                 while next_number in used_numbers:
                     next_number += 1
                 task.number = next_number
@@ -853,7 +910,7 @@ class ProjectProcessor:
         for task in tasks:
             if task.children and any(not child.is_completed for child in task.children):
                 if "@@blocked" not in task.virtual_tags: task.virtual_tags.append("@@blocked")
-            if task.parent and not task.is_completed:
+            if task.parent and not task.is_completed and not task.parent.is_constructor:
                 if "@@blocking" not in task.virtual_tags: task.virtual_tags.append("@@blocking")
 
 class StatusProcessor:
@@ -1400,6 +1457,11 @@ class Parser:
         indentation_level = leading_spaces // 4
         line = line.strip()
 
+        is_constructor = False
+        if line.startswith('$ '):
+            is_constructor = True
+            line = line[2:].strip()
+
         is_completed = False
         if line.startswith('x '):
             is_completed = True
@@ -1463,7 +1525,8 @@ class Parser:
             due_date=due_date, start_date=start_date,
             is_ghost=is_ghost, recurrence=recurrence,
             next_recurrence_date=next_recurrence_date,
-            tags=tags, priority=priority
+            tags=tags, priority=priority,
+            is_constructor=is_constructor
         )
 
 ###--- END: src/parser.py ---###
@@ -1561,7 +1624,6 @@ from typing import Optional, List, Dict
 
 @dataclass
 class Task:
-    # ... (most attributes are the same)
     raw_line: str
     description: str
     number: Optional[int] = None
@@ -1573,22 +1635,23 @@ class Task:
     tags: List[str] = field(default_factory=list)
     virtual_tags: List[str] = field(default_factory=list)
     
-    # --- RECURRENCE REFACTOR ---
-    is_ghost: bool = False # Is this a recurring template?
-    recurrence: Optional[Dict[str, str]] = None # Parsed key-value pairs
-    next_recurrence_date: Optional[date] = None # The 'rd:' value
+    is_ghost: bool = False
+    recurrence: Optional[Dict[str, str]] = None
+    next_recurrence_date: Optional[date] = None
 
-    # Project/Subtask Information
     indentation_level: int = 0
     parent: Optional['Task'] = None
     children: List['Task'] = field(default_factory=list)
 
+    # --- NEW: Flag to identify a constructor task ---
+    is_constructor: bool = False
+
     def __repr__(self):
-        # ... (this function remains the same)
         num = f"#{self.number}" if self.number else ""
         status = "[x]" if self.is_completed else "[ ]"
         prefix = "GHOST " if self.is_ghost else ""
-        return f"<Task {prefix}{status}{num} '{self.description[:30]}...'>"
+        constructor_prefix = "CONSTRUCTOR " if self.is_constructor else ""
+        return f"<Task {constructor_prefix}{prefix}{status}{num} '{self.description[:30]}...'>"
 
 ###--- END: src/task.py ---###
 

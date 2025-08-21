@@ -58,6 +58,11 @@ class Parser:
         indentation_level = leading_spaces // 4
         line = line.strip()
 
+        is_constructor = False
+        if line.startswith('$ '):
+            is_constructor = True
+            line = line[2:].strip()
+
         is_completed = False
         if line.startswith('x '):
             is_completed = True
@@ -121,5 +126,6 @@ class Parser:
             due_date=due_date, start_date=start_date,
             is_ghost=is_ghost, recurrence=recurrence,
             next_recurrence_date=next_recurrence_date,
-            tags=tags, priority=priority
+            tags=tags, priority=priority,
+            is_constructor=is_constructor
         )

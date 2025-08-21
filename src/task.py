@@ -8,7 +8,6 @@ from typing import Optional, List, Dict
 
 @dataclass
 class Task:
-    # ... (most attributes are the same)
     raw_line: str
     description: str
     number: Optional[int] = None
@@ -20,19 +19,20 @@ class Task:
     tags: List[str] = field(default_factory=list)
     virtual_tags: List[str] = field(default_factory=list)
     
-    # --- RECURRENCE REFACTOR ---
-    is_ghost: bool = False # Is this a recurring template?
-    recurrence: Optional[Dict[str, str]] = None # Parsed key-value pairs
-    next_recurrence_date: Optional[date] = None # The 'rd:' value
+    is_ghost: bool = False
+    recurrence: Optional[Dict[str, str]] = None
+    next_recurrence_date: Optional[date] = None
 
-    # Project/Subtask Information
     indentation_level: int = 0
     parent: Optional['Task'] = None
     children: List['Task'] = field(default_factory=list)
 
+    # --- NEW: Flag to identify a constructor task ---
+    is_constructor: bool = False
+
     def __repr__(self):
-        # ... (this function remains the same)
         num = f"#{self.number}" if self.number else ""
         status = "[x]" if self.is_completed else "[ ]"
         prefix = "GHOST " if self.is_ghost else ""
-        return f"<Task {prefix}{status}{num} '{self.description[:30]}...'>"
+        constructor_prefix = "CONSTRUCTOR " if self.is_constructor else ""
+        return f"<Task {constructor_prefix}{prefix}{status}{num} '{self.description[:30]}...'>"

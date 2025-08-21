@@ -24,25 +24,38 @@ class AliasProcessor:
             return
         logger.info("Applying aliases...")
         for task in tasks:
+            # An alias might be on a ghost or a constructor
             if task.recurrence and isinstance(task.recurrence, dict) and task.recurrence.get("rule") in self.alias_map:
                 rule_key = task.recurrence.get("rule")
                 expansion = self.alias_map[rule_key]
-                logger.info(f"Expanding alias '{rule_key}' to '{expansion}'")
+                logger.info(f"Expanding alias '{rule_key}' to '{expansion}' for task '{task.description}'")
                 try:
+                    # Replace the simple rule with the expanded key-value pairs
                     task.recurrence = dict(item.split("=") for item in expansion.split(";"))
                 except ValueError:
                     logger.warning(f"Invalid alias expansion format: '{expansion}'")
 
 class ConstructorProcessor:
     """
-    Finds and applies constructors to nested tasks.
+    Finds constructor tasks and applies their attributes to their children.
     """
     def process(self, tasks: List[Task]):
         logger.info("Applying constructors...")
-        constructors = {}
-        # This processor's logic is complex and will be fully implemented in a future step.
-        # For now, it does nothing to avoid interfering with other tests.
-        pass
+        constructors = [task for task in tasks if task.is_constructor]
+        
+        for constructor in constructors:
+            logger.info(f"Processing constructor: '{constructor.description}'")
+            for child in constructor.children:
+                logger.debug(f"Applying attributes to child: '{child.description}'")
+                # Inherit tags (avoiding duplicates)
+                for tag in constructor.tags:
+                    if tag not in child.tags:
+                        child.tags.append(tag)
+                
+                # Inherit recurrence, but only if the child doesn't have its own
+                if constructor.recurrence and not child.recurrence:
+                    child.recurrence = constructor.recurrence.copy()
+
 
 class RecurrenceProcessor:
     """
@@ -103,7 +116,7 @@ class NumberingProcessor:
         used_numbers = {task.number for task in tasks if task.number is not None}
         next_number = 1
         for task in tasks:
-            if task.number is None and not task.is_ghost: # Ghosts don't get regular numbers
+            if task.number is None and not task.is_ghost and not task.is_constructor: # Don't number ghosts or constructors
                 while next_number in used_numbers:
                     next_number += 1
                 task.number = next_number
@@ -115,7 +128,7 @@ class ProjectProcessor:
         for task in tasks:
             if task.children and any(not child.is_completed for child in task.children):
                 if "@@blocked" not in task.virtual_tags: task.virtual_tags.append("@@blocked")
-            if task.parent and not task.is_completed:
+            if task.parent and not task.is_completed and not task.parent.is_constructor:
                 if "@@blocking" not in task.virtual_tags: task.virtual_tags.append("@@blocking")
 
 class StatusProcessor:

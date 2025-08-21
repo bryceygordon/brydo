@@ -39,6 +39,7 @@ files_to_embed:
 - src/brydo.egg-info/dependency_links.txt
 - src/brydo.egg-info/entry_points.txt
 - src/brydo.egg-info/top_level.txt
+- tests/test_constructors.py
 files_to_ignore:
 - .venv
 - .git
