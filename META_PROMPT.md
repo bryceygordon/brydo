@@ -14,7 +14,7 @@
 
 ### (C.2) Development Workflow
 - (C.2.1) **Source First:** All code changes will be made directly to the source code files (`.py`, `.yaml`, `.md` etc.).
-- (C.2.2) **Diff/Patch Workflow:** The AI assistant will provide all code changes in a standard `diff` format. This ensures changes are minimal, transparent, and easy to apply.
+- (C.2.2) **Diff/Patch Workflow:** The AI assistant will provide all code changes in a standard `diff` format, piped into a `patch` command. This ensures changes are minimal, transparent, and easy to apply.
 - (C.2.3) **Automated Quality & Commit (The Chore):** The `./commit.py` script is the single entry point for finalizing work. It automates all quality checks:
     - It first runs the entire `pytest` suite.
     - It then runs the `pre-commit` hooks.

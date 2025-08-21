@@ -18,7 +18,7 @@
 
 ### (C.2) Development Workflow
 - (C.2.1) **Source First:** All code changes will be made directly to the source code files (`.py`, `.yaml`, `.md` etc.).
-- (C.2.2) **Diff/Patch Workflow:** The AI assistant will provide all code changes in a standard `diff` format. This ensures changes are minimal, transparent, and easy to apply.
+- (C.2.2) **Diff/Patch Workflow:** The AI assistant will provide all code changes in a standard `diff` format, piped into a `patch` command. This ensures changes are minimal, transparent, and easy to apply.
 - (C.2.3) **Automated Quality & Commit (The Chore):** The `./commit.py` script is the single entry point for finalizing work. It automates all quality checks:
     - It first runs the entire `pytest` suite.
     - It then runs the `pre-commit` hooks.
@@ -147,26 +147,26 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 0c91807 chore: (workflow): refine change application to be a single, self-executing block (1 second ago) <Bryce>
-- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (3 minutes ago) <Bryce>
-- 6ba4d8f feat: (constructors): complete full implementation and add documentation (12 minutes ago) <Bryce>
-- 841a854 test: (constructors): correct assertion for tag format (21 minutes ago) <Bryce>
-- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (48 minutes ago) <Bryce>
-- 8e8566d test: (constructors): add failing test for named constructor calls (61 minutes ago) <Bryce>
-- 684c247 test: (constructors): add test for parsing defined constructors (63 minutes ago) <Bryce>
-- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (68 minutes ago) <Bryce>
-- c627ebf docs: update roadmap (86 minutes ago) <Bryce>
-- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (2 hours ago) <Bryce>
+- 1eeb935 chore: (workflow): refine change application to be a single, self-executing block (1 second ago) <Bryce>
+- 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (15 minutes ago) <Bryce>
+- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (19 minutes ago) <Bryce>
+- 6ba4d8f feat: (constructors): complete full implementation and add documentation (28 minutes ago) <Bryce>
+- 841a854 test: (constructors): correct assertion for tag format (37 minutes ago) <Bryce>
+- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (63 minutes ago) <Bryce>
+- 8e8566d test: (constructors): add failing test for named constructor calls (77 minutes ago) <Bryce>
+- 684c247 test: (constructors): add test for parsing defined constructors (79 minutes ago) <Bryce>
+- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (83 minutes ago) <Bryce>
+- c627ebf docs: update roadmap (2 hours ago) <Bryce>
+- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (3 hours ago) <Bryce>
 - 8c9046a feat: script): add orphan detection to remove non-existent files (12 hours ago) <Bryce>
 - d403ce4 chore: (project): update charter with standard package structure rule (12 hours ago) <Bryce>
 - 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (12 hours ago) <Bryce>
-- fece928 fix: (build): correct pyproject.toml package discovery (12 hours ago) <Bryce>
-- f7a58ce docs: (readme): create README.md with installation instructions (12 hours ago) <Bryce>
-- b0efa98 feat: (constructors): implement basic attribute inheritance (12 hours ago) <Bryce>
+- fece928 fix: (build): correct pyproject.toml package discovery (13 hours ago) <Bryce>
+- f7a58ce docs: (readme): create README.md with installation instructions (13 hours ago) <Bryce>
+- b0efa98 feat: (constructors): implement basic attribute inheritance (13 hours ago) <Bryce>
 - 070e4a5 docs: (roadmap): split constructors and aliases for clarity (13 hours ago) <Bryce>
 - c1b8190 fix: (docs): unmark constructors as complete in roadmap (13 hours ago) <Bryce>
 - 2095105 chore: (project): finalize roadmap and clean up charter (13 hours ago) <Bryce>
-- 82422ee docs: create user manual and change log (23 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
