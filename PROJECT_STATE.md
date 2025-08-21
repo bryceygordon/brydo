@@ -39,78 +39,92 @@
 ### `ROADMAP.md`
 ###--- START: ROADMAP.md ---###
 
-# Obsidian Task Manager Roadmap
+# Brydo Project Roadmap
 
 ## Phase 0: Project Foundation & Bootstrapping - COMPLETE
--   [x] **Project Structure**
--   [x] **Configuration Management**
--   [x] **initial setup script**
--   [x] **Centralized Logging**
--   [x] **Testing Framework**
--   [x] **File Locking Mechanism**
+- [x] (R.0.1) **Project Structure**
+- [x] (R.0.2) **Configuration Management**
+- [x] (R.0.3) **initial setup script**
+- [x] (R.0.4) **Centralized Logging**
+- [x] (R.0.5) **Testing Framework**
+- [x] (R.0.6) **File Locking Mechanism**
 
 ## Phase 1: The Core Parser & Task Object - COMPLETE
--   [x] **Task Class**
--   [x] **Safe File I/O**
--   [x] **Basic Parsing Logic**
+- [x] (R.1.1) **Task Class**
+- [x] (R.1.2) **Safe File I/O**
+- [x] (R.1.3) **Basic Parsing Logic**
 
 ## Phase 2: Attribute & Metadata Parsing - COMPLETE
--   [x] **Task Numbering**
--   [x] **Attribute Parsing**
--   [x] **Sorting Logic**
--   [x] **Testing**
+- [x] (R.2.1) **Task Numbering**
+- [x] (R.2.2) **Attribute Parsing**
+- [x] (R.2.3) **Sorting Logic**
+- [x] (R.2.4) **Testing**
 
 ## Phase 3: Status Logic & Projects - COMPLETE
--   [x] **Project Hierarchy**
--   [x] **Virtual Tag Assignment**
--   [x] **Testing**
+- [x] (R.3.1) **Project Hierarchy**
+- [x] (R.3.2) **Virtual Tag Assignment**
+- [x] (R.3.3) **Testing**
 
 ## Phase 4: The Command-Line Interface (CLI) - COMPLETE
--   [x] **CLI Framework**
--   [x] **Main Process Command**
--   [x] **List/View Command**
--   [x] **Convenience Commands**
--   [x] **Testing**
+- [x] (R.4.1) **CLI Framework**
+- [x] (R.4.2) **Main Process Command**
+- [x] (R.4.3) **List/View Command**
+- [x] (R.4.4) **Convenience Commands**
+- [x] (R.4.5) **Testing**
 
 ## Phase 5: Advanced Features & Refinement - IN PROGRESS
--   [x] **Recurrence Logic**
--   [x] **Aliases**
--   [ ] **Constructors (Full Implementation)**
-    -   [ ] Parse constructor definitions from the `###---constructers---###` section.
-    -   [ ] Implement named constructor calls (e.g., '$ daily').
-    -   [ ] Prepend constructor description to child task descriptions.
--   [x] **Backup Mechanism**
--   [x] **Documentation**
--   [x] **Testing**
+- [x] (R.5.1) **Recurrence Logic**
+- [x] (R.5.2) **Aliases**
+- [ ] (R.5.3) **Constructors (Full Implementation)**
+    - [ ] (R.5.3.1) Parse constructor definitions from the `###---constructers---###` section.
+    - [ ] (R.5.3.2) Implement named constructor calls (e.g., '$ daily').
+    - [ ] (R.5.3.3) Prepend constructor description string to child task descriptions.
+- [x] (R.5.4) **Backup Mechanism**
+- [x] (R.5.5) **Documentation**
+- [x] (R.5.6) **Testing**
 
 ## Phase 6: Distribution & Installation - COMPLETE
--   [x] **Packaging**
--   [x] **System-wide Command**
--   [x] **Home Directory Default**
+- [x] (R.6.1) **Packaging**
+- [x] (R.6.2) **System-wide Command**
+- [x] (R.6.3) **Home Directory Default**
 
-## Phase 7: Advanced Usability Features
--   [ ] **Postponing Tasks & Default Values**
-    -   [ ] Implement a `PostponeProcessor` to handle `p` prefix and `p:<duration>` attributes.
-    -   [ ] Parse durations for days, weeks, months, and years (d,w,m,y).
-    -   [ ] Utilize the `###---default values---###` section for postpone duration, new task priority, and new task tags.
--   [ ] **Recursive Project Recurrence**
-    -   [ ] Modify `RecurrenceProcessor` to recursively spawn child tasks for projects.
-    -   [ ] Ensure all spawned subtasks are reset to an uncompleted state.
--   [ ] **Advanced Display Coloring**
-    -   [ ] Colorize individual tag text in the `list` output based on `###---tags---###` config.
-    * [ ] Colorize the entire task description string based on a virtual tag hierarchy (`@@no` > `@@blocked` > `@@notyet` > etc.).
-    * [ ] Colorize the due date string (`d:YYYY-MM-DD`) based on its status (overdue, due, upcoming).
--   [ ] **Tag Inheritance for Filtering**
-    -   [ ] Implement `list --tag` logic to include child tags from the `tag-inheritence` config.
-    -   [ ] Ensure this behavior is for filtering only and does not auto-assign tags.
--   [ ] **Automatic Archiving**
-    -   [ ] Integrate into the `bd process` command.
-    -   [ ] Move completed (`x ...`) tasks to a default `~/done.txt` file.
-    -   [ ] Add a `@done(YYYY-MM-DD)` tag to tasks upon archiving.
+## Phase 7: Advanced Usability & Automation
+- [ ] (R.7.1) **Refine Tag Parser Logic**
+    - [ ] (R.7.1.1) Update parser to correctly strip tags from mid-string without removing the preceding space (e.g., 'this is @a test' becomes 'this is a test @a').
+- [ ] (R.7.2) **Postponing Tasks & Default Values**
+    - [ ] (R.7.2.1) Implement a `PostponeProcessor` to handle `p` prefix and `p:<duration>` attributes.
+    - [ ] (R.7.2.2) Parse durations for days, weeks, months, and years (d,w,m,y).
+    - [ ] (R.7.2.3) When postponing a task with no due date, set the new due date relative to the current date.
+    - [ ] (R.7.2.4) Read and apply `postpone` duration, `priority`, and `tags` from the `###---default values---###` section.
+- [ ] (R.7.3) **Automatic Ghost Task Creation**
+    - [ ] (R.7.3.1) Implement a `GhostCreationProcessor` to run during `bd process`.
+    - [ ] (R.7.3.2) The processor will find regular tasks with `r:` rules, remove them from the `todo` section, and create a corresponding ghost task in the `ghosts` section.
+    - [ ] (R.7.3.3) If the recurrence is due today or in the past, it will immediately spawn the first task instance.
+- [ ] (R.7.4) **Project Logic Enhancements**
+    - [ ] (R.7.4.1) When a parent project is completed, automatically complete all of its uncompleted child tasks.
+    - [ ] (R.7.4.2) Add a persistent `@@project` virtual tag to any task that has or has ever had children.
+- [ ] (R.7.5) **Recursive Project Recurrence**
+    - [ ] (R.7.5.1) Modify `RecurrenceProcessor` to recursively spawn child tasks for projects.
+    - [ ] (R.7.5.2) Ensure all spawned subtasks are reset to an uncompleted state while retaining their other original attributes.
+- [ ] (R.7.6) **Advanced Display & Tagging**
+    - [ ] (R.7.6.1) Implement tag inheritance for filtering in the `bd list` command.
+    - [ ] (R.7.6.2) Add a toggle (`expose_virtual_tags: True`) in `default values` to write virtual tags into `todo.txt` during processing.
+    - [ ] (R.7.6.3) Colorize individual tag text in `list` output based on `###---tags---###` config.
+    - [ ] (R.7.6.4) Colorize the entire task description string based on virtual tag hierarchy (`@@no` > `@@blocked` > etc.).
+    - [ ] (R.7.6.5) Colorize the due date string (`d:YYYY-MM-DD`) based on its status.
+- [ ] (R.7.7) **Automatic Archiving**
+    - [ ] (R.7.7.1) Integrate into the `bd process` command.
+    - [ ] (R.7.7.2) Move completed (`x ...`) tasks to a default `~/done.txt` file.
+    - [ ] (R.7.7.3) Add a `@done(YYYY-MM-DD)` tag to tasks upon archiving.
+    - [ ] (R.7.7.4) Ensure children of completed projects are also archived in the same run.
 
 ## Phase 8: Future Refinements
--   [ ] **Relative Due Dates for Recurring Subtasks**
-    -   [ ] Design and implement logic to handle due dates on recurring subtasks relative to the parent's new spawn date.
+- [ ] (R.8.1) **Relative Due Dates for Recurring Subtasks**
+    - [ ] (R.8.1.1) Design and implement logic to handle due dates on recurring subtasks relative to the parent's new spawn date.
+
+## Phase 9: Advanced Querying
+- [ ] (R.9.1) **Boolean Filtering Logic**
+    - [ ] (R.9.1.1) Implement an advanced filtering engine for the `list` command supporting boolean logic (`and`, `or`, `not`), property checks (`has:`), and grouping with brackets.
 
 ###--- END: ROADMAP.md ---###
 ---
@@ -121,26 +135,26 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 41303b3 docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (1 second ago) <Bryce>
-- 8c9046a feat: script): add orphan detection to remove non-existent files (10 hours ago) <Bryce>
-- d403ce4 chore: (project): update charter with standard package structure rule (10 hours ago) <Bryce>
-- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (10 hours ago) <Bryce>
-- fece928 fix: (build): correct pyproject.toml package discovery (10 hours ago) <Bryce>
-- f7a58ce docs: (readme): create README.md with installation instructions (10 hours ago) <Bryce>
-- b0efa98 feat: (constructors): implement basic attribute inheritance (10 hours ago) <Bryce>
-- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (10 hours ago) <Bryce>
-- c1b8190 fix: (docs): unmark constructors as complete in roadmap (10 hours ago) <Bryce>
+- 04406da docs: update roadmap (0 seconds ago) <Bryce>
+- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (48 minutes ago) <Bryce>
+- 8c9046a feat: script): add orphan detection to remove non-existent files (11 hours ago) <Bryce>
+- d403ce4 chore: (project): update charter with standard package structure rule (11 hours ago) <Bryce>
+- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (11 hours ago) <Bryce>
+- fece928 fix: (build): correct pyproject.toml package discovery (11 hours ago) <Bryce>
+- f7a58ce docs: (readme): create README.md with installation instructions (11 hours ago) <Bryce>
+- b0efa98 feat: (constructors): implement basic attribute inheritance (11 hours ago) <Bryce>
+- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (11 hours ago) <Bryce>
+- c1b8190 fix: (docs): unmark constructors as complete in roadmap (11 hours ago) <Bryce>
 - 2095105 chore: (project): finalize roadmap and clean up charter (11 hours ago) <Bryce>
-- 82422ee docs: create user manual and change log (21 hours ago) <Bryce>
-- e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (21 hours ago) <Bryce>
-- f7ed3b9 feat: (cli): add init command and backup functionality (21 hours ago) <Bryce>
-- e39d6ca fix: (core): fully implement processor logic and fix test failures (21 hours ago) <Bryce>
-- 69509ee feat: (core): implement alias and constructor processors (21 hours ago) <Bryce>
-- e4f2835 fix: (test): apply correct date mock to recurrence tests (21 hours ago) <Bryce>
-- 1f667ec feat: (recurrence): implement advanced recurrence processing (21 hours ago) <Bryce>
-- ba0b083 fix: (test): apply correct date mock to parser unit test (21 hours ago) <Bryce>
-- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (21 hours ago) <Bryce>
-- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (21 hours ago) <Bryce>
+- 82422ee docs: create user manual and change log (22 hours ago) <Bryce>
+- e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (22 hours ago) <Bryce>
+- f7ed3b9 feat: (cli): add init command and backup functionality (22 hours ago) <Bryce>
+- e39d6ca fix: (core): fully implement processor logic and fix test failures (22 hours ago) <Bryce>
+- 69509ee feat: (core): implement alias and constructor processors (22 hours ago) <Bryce>
+- e4f2835 fix: (test): apply correct date mock to recurrence tests (22 hours ago) <Bryce>
+- 1f667ec feat: (recurrence): implement advanced recurrence processing (22 hours ago) <Bryce>
+- ba0b083 fix: (test): apply correct date mock to parser unit test (22 hours ago) <Bryce>
+- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (22 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
