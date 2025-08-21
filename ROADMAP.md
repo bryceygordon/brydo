@@ -31,9 +31,14 @@
 -   [x] **Convenience Commands**
 -   [x] **Testing**
 
-## Phase 5: Advanced Features & Refinement - COMPLETE
+## Phase 5: Advanced Features & Refinement - IN PROGRESS
 -   [x] **Recurrence Logic**
--   [x] **Constructors & Aliases**
+-   [ ] **Constructors & Aliases**
 -   [x] **Backup Mechanism**
 -   [x] **Documentation**
 -   [x] **Testing**
+
+## Phase 6: Distribution & Installation - COMPLETE
+-   [x] **Packaging**
+-   [x] **System-wide Command**
+-   [x] **Home Directory Default**

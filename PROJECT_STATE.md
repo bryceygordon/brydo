@@ -71,12 +71,17 @@
 -   [x] **Convenience Commands**
 -   [x] **Testing**
 
-## Phase 5: Advanced Features & Refinement - COMPLETE
+## Phase 5: Advanced Features & Refinement - IN PROGRESS
 -   [x] **Recurrence Logic**
--   [x] **Constructors & Aliases**
+-   [ ] **Constructors & Aliases**
 -   [x] **Backup Mechanism**
 -   [x] **Documentation**
 -   [x] **Testing**
+
+## Phase 6: Distribution & Installation - COMPLETE
+-   [x] **Packaging**
+-   [x] **System-wide Command**
+-   [x] **Home Directory Default**
 
 ###--- END: ROADMAP.md ---###
 ---
@@ -87,9 +92,10 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- d5724ab chore: (project): finalize roadmap and clean up charter (0 seconds ago) <Bryce>
-- 82422ee docs: create user manual and change log (10 hours ago) <Bryce>
-- e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (10 hours ago) <Bryce>
+- 4bc021d fix: (docs): unmark constructors as complete in roadmap (0 seconds ago) <Bryce>
+- 2095105 chore: (project): finalize roadmap and clean up charter (22 minutes ago) <Bryce>
+- 82422ee docs: create user manual and change log (11 hours ago) <Bryce>
+- e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (11 hours ago) <Bryce>
 - f7ed3b9 feat: (cli): add init command and backup functionality (11 hours ago) <Bryce>
 - e39d6ca fix: (core): fully implement processor logic and fix test failures (11 hours ago) <Bryce>
 - 69509ee feat: (core): implement alias and constructor processors (11 hours ago) <Bryce>
@@ -100,13 +106,12 @@ The last 20 commits to the repository.
 - ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (11 hours ago) <Bryce>
 - b1b82ac feat: (core): implement task number recycling (11 hours ago) <Bryce>
 - c02cba9 feat: (core): implement task numbering processor (11 hours ago) <Bryce>
-- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (11 hours ago) <Bryce>
-- 4bdd09c fix: (test): correct mock and assertions in CLI tests (11 hours ago) <Bryce>
-- 124cee2 feat: (cli): implement 'list' command with tag filtering (11 hours ago) <Bryce>
-- 4f06367 test: (test): update import path in e2e test after refactor (11 hours ago) <Bryce>
-- 472230c feat: (cli): implement CLI framework with 'process' command (11 hours ago) <Bryce>
-- 507b3da feat: (processor): implement virtual tag and status processing (11 hours ago) <Bryce>
-- 80ad55a feat: (projects): implement project hierarchy and blocking statuses (11 hours ago) <Bryce>
+- 774e7b1 feat: (cli): implement 'add' and 'done' convenience commands (12 hours ago) <Bryce>
+- 4bdd09c fix: (test): correct mock and assertions in CLI tests (12 hours ago) <Bryce>
+- 124cee2 feat: (cli): implement 'list' command with tag filtering (12 hours ago) <Bryce>
+- 4f06367 test: (test): update import path in e2e test after refactor (12 hours ago) <Bryce>
+- 472230c feat: (cli): implement CLI framework with 'process' command (12 hours ago) <Bryce>
+- 507b3da feat: (processor): implement virtual tag and status processing (12 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
