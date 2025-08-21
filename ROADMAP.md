@@ -34,7 +34,10 @@
 ## Phase 5: Advanced Features & Refinement - IN PROGRESS
 -   [x] **Recurrence Logic**
 -   [x] **Aliases**
--   [ ] **Constructors**
+-   [ ] **Constructors (Full Implementation)**
+    -   [ ] Parse constructor definitions from the `###---constructers---###` section.
+    -   [ ] Implement named constructor calls (e.g., '$ daily').
+    -   [ ] Prepend constructor description to child task descriptions.
 -   [x] **Backup Mechanism**
 -   [x] **Documentation**
 -   [x] **Testing**
@@ -43,3 +46,27 @@
 -   [x] **Packaging**
 -   [x] **System-wide Command**
 -   [x] **Home Directory Default**
+
+## Phase 7: Advanced Usability Features
+-   [ ] **Postponing Tasks & Default Values**
+    -   [ ] Implement a `PostponeProcessor` to handle `p` prefix and `p:<duration>` attributes.
+    -   [ ] Parse durations for days, weeks, months, and years (d,w,m,y).
+    -   [ ] Utilize the `###---default values---###` section for postpone duration, new task priority, and new task tags.
+-   [ ] **Recursive Project Recurrence**
+    -   [ ] Modify `RecurrenceProcessor` to recursively spawn child tasks for projects.
+    -   [ ] Ensure all spawned subtasks are reset to an uncompleted state.
+-   [ ] **Advanced Display Coloring**
+    -   [ ] Colorize individual tag text in the `list` output based on `###---tags---###` config.
+    * [ ] Colorize the entire task description string based on a virtual tag hierarchy (`@@no` > `@@blocked` > `@@notyet` > etc.).
+    * [ ] Colorize the due date string (`d:YYYY-MM-DD`) based on its status (overdue, due, upcoming).
+-   [ ] **Tag Inheritance for Filtering**
+    -   [ ] Implement `list --tag` logic to include child tags from the `tag-inheritence` config.
+    -   [ ] Ensure this behavior is for filtering only and does not auto-assign tags.
+-   [ ] **Automatic Archiving**
+    -   [ ] Integrate into the `bd process` command.
+    -   [ ] Move completed (`x ...`) tasks to a default `~/done.txt` file.
+    -   [ ] Add a `@done(YYYY-MM-DD)` tag to tasks upon archiving.
+
+## Phase 8: Future Refinements
+-   [ ] **Relative Due Dates for Recurring Subtasks**
+    -   [ ] Design and implement logic to handle due dates on recurring subtasks relative to the parent's new spawn date.

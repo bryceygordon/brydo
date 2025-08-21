@@ -75,7 +75,10 @@
 ## Phase 5: Advanced Features & Refinement - IN PROGRESS
 -   [x] **Recurrence Logic**
 -   [x] **Aliases**
--   [ ] **Constructors**
+-   [ ] **Constructors (Full Implementation)**
+    -   [ ] Parse constructor definitions from the `###---constructers---###` section.
+    -   [ ] Implement named constructor calls (e.g., '$ daily').
+    -   [ ] Prepend constructor description to child task descriptions.
 -   [x] **Backup Mechanism**
 -   [x] **Documentation**
 -   [x] **Testing**
@@ -84,6 +87,30 @@
 -   [x] **Packaging**
 -   [x] **System-wide Command**
 -   [x] **Home Directory Default**
+
+## Phase 7: Advanced Usability Features
+-   [ ] **Postponing Tasks & Default Values**
+    -   [ ] Implement a `PostponeProcessor` to handle `p` prefix and `p:<duration>` attributes.
+    -   [ ] Parse durations for days, weeks, months, and years (d,w,m,y).
+    -   [ ] Utilize the `###---default values---###` section for postpone duration, new task priority, and new task tags.
+-   [ ] **Recursive Project Recurrence**
+    -   [ ] Modify `RecurrenceProcessor` to recursively spawn child tasks for projects.
+    -   [ ] Ensure all spawned subtasks are reset to an uncompleted state.
+-   [ ] **Advanced Display Coloring**
+    -   [ ] Colorize individual tag text in the `list` output based on `###---tags---###` config.
+    * [ ] Colorize the entire task description string based on a virtual tag hierarchy (`@@no` > `@@blocked` > `@@notyet` > etc.).
+    * [ ] Colorize the due date string (`d:YYYY-MM-DD`) based on its status (overdue, due, upcoming).
+-   [ ] **Tag Inheritance for Filtering**
+    -   [ ] Implement `list --tag` logic to include child tags from the `tag-inheritence` config.
+    -   [ ] Ensure this behavior is for filtering only and does not auto-assign tags.
+-   [ ] **Automatic Archiving**
+    -   [ ] Integrate into the `bd process` command.
+    -   [ ] Move completed (`x ...`) tasks to a default `~/done.txt` file.
+    -   [ ] Add a `@done(YYYY-MM-DD)` tag to tasks upon archiving.
+
+## Phase 8: Future Refinements
+-   [ ] **Relative Due Dates for Recurring Subtasks**
+    -   [ ] Design and implement logic to handle due dates on recurring subtasks relative to the parent's new spawn date.
 
 ###--- END: ROADMAP.md ---###
 ---
@@ -94,26 +121,26 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- b7d6ae1 feat: script): add orphan detection to remove non-existent files (0 seconds ago) <Bryce>
-- d403ce4 chore: (project): update charter with standard package structure rule (7 minutes ago) <Bryce>
-- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (9 minutes ago) <Bryce>
-- fece928 fix: (build): correct pyproject.toml package discovery (25 minutes ago) <Bryce>
-- f7a58ce docs: (readme): create README.md with installation instructions (28 minutes ago) <Bryce>
-- b0efa98 feat: (constructors): implement basic attribute inheritance (30 minutes ago) <Bryce>
-- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (31 minutes ago) <Bryce>
-- c1b8190 fix: (docs): unmark constructors as complete in roadmap (33 minutes ago) <Bryce>
-- 2095105 chore: (project): finalize roadmap and clean up charter (55 minutes ago) <Bryce>
-- 82422ee docs: create user manual and change log (11 hours ago) <Bryce>
-- e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (11 hours ago) <Bryce>
-- f7ed3b9 feat: (cli): add init command and backup functionality (11 hours ago) <Bryce>
-- e39d6ca fix: (core): fully implement processor logic and fix test failures (12 hours ago) <Bryce>
-- 69509ee feat: (core): implement alias and constructor processors (12 hours ago) <Bryce>
-- e4f2835 fix: (test): apply correct date mock to recurrence tests (12 hours ago) <Bryce>
-- 1f667ec feat: (recurrence): implement advanced recurrence processing (12 hours ago) <Bryce>
-- ba0b083 fix: (test): apply correct date mock to parser unit test (12 hours ago) <Bryce>
-- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (12 hours ago) <Bryce>
-- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (12 hours ago) <Bryce>
-- b1b82ac feat: (core): implement task number recycling (12 hours ago) <Bryce>
+- 41303b3 docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (1 second ago) <Bryce>
+- 8c9046a feat: script): add orphan detection to remove non-existent files (10 hours ago) <Bryce>
+- d403ce4 chore: (project): update charter with standard package structure rule (10 hours ago) <Bryce>
+- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (10 hours ago) <Bryce>
+- fece928 fix: (build): correct pyproject.toml package discovery (10 hours ago) <Bryce>
+- f7a58ce docs: (readme): create README.md with installation instructions (10 hours ago) <Bryce>
+- b0efa98 feat: (constructors): implement basic attribute inheritance (10 hours ago) <Bryce>
+- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (10 hours ago) <Bryce>
+- c1b8190 fix: (docs): unmark constructors as complete in roadmap (10 hours ago) <Bryce>
+- 2095105 chore: (project): finalize roadmap and clean up charter (11 hours ago) <Bryce>
+- 82422ee docs: create user manual and change log (21 hours ago) <Bryce>
+- e5fd56c test: (test): apply definitive date mock pattern to all CLI tests (21 hours ago) <Bryce>
+- f7ed3b9 feat: (cli): add init command and backup functionality (21 hours ago) <Bryce>
+- e39d6ca fix: (core): fully implement processor logic and fix test failures (21 hours ago) <Bryce>
+- 69509ee feat: (core): implement alias and constructor processors (21 hours ago) <Bryce>
+- e4f2835 fix: (test): apply correct date mock to recurrence tests (21 hours ago) <Bryce>
+- 1f667ec feat: (recurrence): implement advanced recurrence processing (21 hours ago) <Bryce>
+- ba0b083 fix: (test): apply correct date mock to parser unit test (21 hours ago) <Bryce>
+- 78cafd6 fix: fix(core): resolve import errors from recurrence refactor (21 hours ago) <Bryce>
+- ad5cc8b feat: basis for advanced recurrence and fleshed out ghost tasks along with fixing cascading failures from refactor (21 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -1011,6 +1038,19 @@ src/brydo.egg-info/dependency_links.txt
 src/brydo.egg-info/entry_points.txt
 src/brydo.egg-info/requires.txt
 src/brydo.egg-info/top_level.txt
+src/otm/__init__.py
+src/otm/cli.py
+src/otm/composer.py
+src/otm/config.py
+src/otm/core.py
+src/otm/display.py
+src/otm/file_manager.py
+src/otm/lock.py
+src/otm/logger.py
+src/otm/parser.py
+src/otm/processor.py
+src/otm/sorter.py
+src/otm/task.py
 tests/test_advanced_features.py
 tests/test_cli.py
 tests/test_composer.py
@@ -1040,14 +1080,14 @@ tests/test_task.py
 ###--- START: src/brydo.egg-info/entry_points.txt ---###
 
 [console_scripts]
-bd = otm:cli
+bd = otm.cli:cli
 
 ###--- END: src/brydo.egg-info/entry_points.txt ---###
 
 ### `src/brydo.egg-info/top_level.txt`
 ###--- START: src/brydo.egg-info/top_level.txt ---###
 
-
+otm
 
 ###--- END: src/brydo.egg-info/top_level.txt ---###
 
@@ -1583,6 +1623,173 @@ found character '@' that cannot start any token
 2025-08-20 20:58:50 - __main__ - INFO - Configuration loaded successfully.
 2025-08-20 20:58:50 - __main__ - INFO - Application finished.
 2025-08-20 22:52:13 - root - INFO - Logging has been setup.
+2025-08-21 10:42:59 - root - INFO - Logging has been setup.
+2025-08-21 10:43:14 - root - INFO - Logging has been setup.
+2025-08-21 10:43:14 - otm.core - ERROR - Could not find '###---todo end---###' marker. Task not added.
+2025-08-21 10:43:27 - root - INFO - Logging has been setup.
+2025-08-21 10:43:28 - otm.core - ERROR - Could not find '###---todo end---###' marker. Task not added.
+2025-08-21 10:44:04 - root - INFO - Logging has been setup.
+2025-08-21 10:44:04 - otm.core - ERROR - File not found: /home/bryceg/todo.txt
+2025-08-21 10:44:40 - root - INFO - Logging has been setup.
+2025-08-21 10:44:58 - root - INFO - Logging has been setup.
+2025-08-21 10:44:58 - otm.core - ERROR - Could not find '###---todo end---###' marker. Task not added.
+2025-08-21 10:45:26 - root - INFO - Logging has been setup.
+2025-08-21 10:45:32 - root - INFO - Logging has been setup.
+2025-08-21 10:45:32 - otm.core - INFO - Added task: 'this is a task'
+2025-08-21 10:46:39 - root - INFO - Logging has been setup.
+2025-08-21 10:46:39 - otm.lock - INFO - Lock acquired. PID: 5907
+2025-08-21 10:46:39 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:46:39 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:46:39 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:46:39 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:46:39 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:46:39 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:46:39 - otm.parser - INFO - Parsed 2 regular and 1 ghost tasks.
+2025-08-21 10:46:39 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:46:39 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:46:39 - otm.composer - INFO - Composed 2 lines.
+2025-08-21 10:46:39 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:46:39 - otm.lock - INFO - Lock released.
+2025-08-21 10:47:49 - root - INFO - Logging has been setup.
+2025-08-21 10:47:49 - otm.lock - INFO - Lock acquired. PID: 5984
+2025-08-21 10:47:49 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:47:49 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:47:49 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:47:49 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:47:49 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:47:49 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:47:49 - otm.parser - INFO - Parsed 3 regular and 1 ghost tasks.
+2025-08-21 10:47:49 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:47:49 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:47:49 - otm.composer - INFO - Composed 3 lines.
+2025-08-21 10:47:49 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:47:49 - otm.lock - INFO - Lock released.
+2025-08-21 10:48:35 - root - INFO - Logging has been setup.
+2025-08-21 10:48:35 - otm.lock - INFO - Lock acquired. PID: 6024
+2025-08-21 10:48:35 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:48:35 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:48:35 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:48:35 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:48:35 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:48:35 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:48:35 - otm.parser - INFO - Parsed 4 regular and 1 ghost tasks.
+2025-08-21 10:48:35 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:48:35 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:48:35 - otm.composer - INFO - Composed 4 lines.
+2025-08-21 10:48:35 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:48:35 - otm.lock - INFO - Lock released.
+2025-08-21 10:51:13 - root - INFO - Logging has been setup.
+2025-08-21 10:51:13 - otm.lock - INFO - Lock acquired. PID: 6266
+2025-08-21 10:51:13 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:51:13 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:51:13 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:51:13 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:51:13 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:51:13 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:51:13 - otm.parser - INFO - Parsed 5 regular and 1 ghost tasks.
+2025-08-21 10:51:13 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:51:13 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:51:13 - otm.composer - INFO - Composed 5 lines.
+2025-08-21 10:51:13 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:51:13 - otm.lock - INFO - Lock released.
+2025-08-21 10:52:25 - root - INFO - Logging has been setup.
+2025-08-21 10:52:25 - otm.lock - INFO - Lock acquired. PID: 6327
+2025-08-21 10:52:25 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:52:25 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:52:25 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:52:25 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:52:25 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:52:25 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:52:25 - otm.parser - INFO - Parsed 6 regular and 1 ghost tasks.
+2025-08-21 10:52:25 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:52:25 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:52:25 - otm.composer - INFO - Composed 6 lines.
+2025-08-21 10:52:25 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:52:25 - otm.lock - INFO - Lock released.
+2025-08-21 10:52:46 - root - INFO - Logging has been setup.
+2025-08-21 10:52:46 - otm.lock - INFO - Lock acquired. PID: 6343
+2025-08-21 10:52:46 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:52:46 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:52:46 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:52:46 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:52:46 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:52:46 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:52:46 - otm.parser - INFO - Parsed 6 regular and 1 ghost tasks.
+2025-08-21 10:52:46 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:52:46 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:52:46 - otm.composer - INFO - Composed 6 lines.
+2025-08-21 10:52:46 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:52:46 - otm.lock - INFO - Lock released.
+2025-08-21 10:54:23 - root - INFO - Logging has been setup.
+2025-08-21 10:54:23 - otm.lock - INFO - Lock acquired. PID: 6412
+2025-08-21 10:54:23 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:54:23 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:54:23 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:54:23 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:54:23 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:54:23 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:54:23 - otm.parser - INFO - Parsed 6 regular and 1 ghost tasks.
+2025-08-21 10:54:23 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:54:23 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:54:23 - otm.composer - INFO - Composed 6 lines.
+2025-08-21 10:54:23 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:54:23 - otm.lock - INFO - Lock released.
+2025-08-21 10:54:58 - root - INFO - Logging has been setup.
+2025-08-21 10:54:58 - otm.lock - INFO - Lock acquired. PID: 6451
+2025-08-21 10:54:58 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:54:58 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:54:58 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:54:58 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:54:58 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:54:58 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:54:58 - otm.parser - INFO - Parsed 9 regular and 1 ghost tasks.
+2025-08-21 10:54:58 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:54:58 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:54:58 - otm.composer - INFO - Composed 9 lines.
+2025-08-21 10:54:58 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:54:58 - otm.lock - INFO - Lock released.
+2025-08-21 10:56:11 - root - INFO - Logging has been setup.
+2025-08-21 10:56:11 - otm.lock - INFO - Lock acquired. PID: 6501
+2025-08-21 10:56:11 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:56:11 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:56:11 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:56:11 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:56:11 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:56:11 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:56:11 - otm.parser - INFO - Parsed 9 regular and 1 ghost tasks.
+2025-08-21 10:56:11 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:56:11 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:56:11 - otm.composer - INFO - Composed 9 lines.
+2025-08-21 10:56:11 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:56:11 - otm.lock - INFO - Lock released.
+2025-08-21 10:56:39 - root - INFO - Logging has been setup.
+2025-08-21 10:56:39 - otm.lock - INFO - Lock acquired. PID: 6528
+2025-08-21 10:56:39 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:56:39 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:56:39 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:56:39 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:56:39 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:56:39 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:56:39 - otm.parser - INFO - Parsed 9 regular and 1 ghost tasks.
+2025-08-21 10:56:39 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:56:39 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:56:39 - otm.composer - INFO - Composed 9 lines.
+2025-08-21 10:56:39 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:56:39 - otm.lock - INFO - Lock released.
+2025-08-21 10:57:05 - root - INFO - Logging has been setup.
+2025-08-21 10:57:05 - otm.lock - INFO - Lock acquired. PID: 6545
+2025-08-21 10:57:05 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-21 10:57:05 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-21 10:57:05 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-21 10:57:05 - otm.config - WARNING - Section 'constructers' not found in the file.
+2025-08-21 10:57:05 - otm.config - WARNING - Section 'default values' not found in the file.
+2025-08-21 10:57:05 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-21 10:57:05 - otm.parser - INFO - Parsed 9 regular and 1 ghost tasks.
+2025-08-21 10:57:05 - otm.sorter - INFO - Sorting tasks...
+2025-08-21 10:57:05 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-21 10:57:05 - otm.composer - INFO - Composed 9 lines.
+2025-08-21 10:57:05 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-21 10:57:05 - otm.lock - INFO - Lock released.
 
 ###--- END: todo.log ---###
 
