@@ -6,35 +6,35 @@
 
 ## Meta-Note: The Project Charter
 >
-> **!!!WARNING - AI ASSISTANT WILL ALWAYS READ THIS FULL CHARTER AND HOLD IT IN ITS MIND WITH THE HEAVIEST OF WEIGHT!!!**
+> **!!!WARNING - AI ASSISISTANT WILL ALWAYS READ THIS FULL CHARTER AND HOLD IT IN ITS MIND WITH THE HEAVIEST OF WEIGHT!!!**
 >
 > This document is the single source of truth for the project. Its purpose is to maintain a complete and up-to-date reflection of the project's state.
 
-### (C.1) Core Principles
-- (C.1.1) **Completeness of Code & Roadmap:** This file must always contain the complete, unabridged code and roadmap. No detail is to be omitted or summarized.
-- (C.1.2) **Documentation:** All functions, classes, and methods must have clear, informative docstrings.
-- (C.1.3) **Robustness:** The application must incorporate comprehensive error handling and a centralized logging system.
-- (C.1.4) **Living Document:** The vision and setup instructions must be kept current.
+### (C.1) Foundational Principles
+- (C.1.1) **Completeness of State:** This `PROJECT_STATE.md` file must always contain the complete, unabridged, and current version of all designated source code, documentation, and planning files.
+- (C.1.2) **Comprehensive Documentation:** All functions, classes, and methods must have clear, PEP 257-compliant docstrings. User-facing documentation (`README.md`, `DOCS.md`) must be updated concurrently with any change in functionality.
+- (C.1.3) **Code Robustness:** The application must incorporate comprehensive error handling and safe file operations.
+- (C.1.4) **Living Documents:** The project's vision, roadmap, and setup instructions must be kept meticulously current.
 
 ### (C.2) Development Workflow
-- (C.2.1) **Source First:** All code changes will be made directly to the source code files (`.py`, `.yaml`, `.md` etc.).
-- (C.2.2) **Diff/Patch Workflow:** The AI assistant will provide all code changes in a standard `diff` format, piped into a `patch` command. This ensures changes are minimal, transparent, and easy to apply.
-- (C.2.3) **Automated Quality & Commit (The Chore):** The `./commit.py` script is the single entry point for finalizing work. It automates all quality checks:
-    - It first runs the entire `pytest` suite.
-    - It then runs the `pre-commit` hooks.
-    - If all checks pass, it proceeds with the commit process.
-- (C.2.4) **Reliable Change Application:** To ensure reliability, all changes will be delivered in a single, self-executing shell block. This block will first use a `cat` command to write the necessary patch or script content into a temporary file (`temp_update.run`). Then, subsequent commands in the same block will execute or apply that file. Every block will begin with `set -e` to guarantee that the process is atomic and fails safely.
-- (C.2.5) **Test-Driven Development:** For every new feature, we add a new test first. For every bug we fix, we first write a test that fails because of the bug, and then confirm the test passes after the fix is applied.
+- (C.2.1) **Source File Canon:** All changes will be made directly to the individual source code files on disk (`.py`, `.md`, etc.).
+- (C.2.2) **AI Change Delivery (The Foolproof Method):** To guarantee stability against all terminal environments, all file modifications will be delivered via a manual, file-based process. The workflow is:
+    1. The AI will provide the complete, final content for any file that needs to be changed (or a `diff` patch).
+    2. The user will manually save this content to a temporary file (e.g., `temp_update.run`).
+    3. The user will then run a simple, single-line command provided by the AI to apply or execute the file (e.g., `patch -p1 < temp_update.run` or `bash temp_update.run`).
+- (C.2.3) **Automated Chore Script:** The `./commit.py` script is the single, official entry point for finalizing a unit of work. This script is responsible for the entire quality and commit pipeline (testing, syncing, committing).
+- (C.2.4) **Reliable Change Application (The `&&` Chain):** To achieve a safe, atomic, and pasteable single-line command, changes will be delivered as a chain of commands linked by the `&&` operator. This ensures that the sequence will halt on any failure without exiting the parent shell.
+- (C.2.5) **Test-Driven Development (TDD):** The development of any new feature must begin by writing a test that fails because the feature is absent. For any bug fix, a test that reproduces the bug and fails must be written first.
 
-### (C.3) Code Quality & Conventions
-- (C.3.1) **Standard Package Structure:** All Python source code for the application must reside within a single package directory inside the `src` folder (e.g., `src/project_name/`). This includes the main CLI entry point. No application source files (`.py`) should exist in the project root.
-- (C.3.2) **Code Style:** All Python code will adhere to the PEP 8 style guide.
+### (C.3) Quality and Conventions
+- (C.3.1) **Standard Package Structure:** All Python source code must reside within a single package directory inside the `src` folder.
+- (C.3.2) **Code Style & Formatting:** All Python code will adhere to the PEP 8 style guide.
 - (C.3.3) **Commit Messages:** All Git commits will follow the "Conventional Commits" specification.
-- (C.3.4) **AI Self-Policing:** The AI will police its own work against this charter. It will not deviate without asking for permission and will pay extreme attention to preventing regressions.
+- (C.3.4) **AI Self-Policing & Verification:** The AI assistant is responsible for upholding this charter. The AI must explicitly state the expected outcome of any provided test run.
 
-### (C.4) Changelog & Documentation
-- (C.4.1) Documentation in `DOCS.md` will be kept current with every feature change.
-- (C.4.2) All notable changes will be documented in `CHANGE_LOG.md`. The AI will provide the text to be appended for this file.
+### (C.4) Project Artifacts
+- (C.4.1) **User-Facing Documentation:** `DOCS.md` and `README.md` must be kept current with every user-facing feature change.
+- (C.4.2) **Changelog:** All notable changes must be documented in `CHANGE_LOG.md`.
 
 ###--- END: META_PROMPT.md ---###
 ---
@@ -1136,32 +1136,53 @@ class Parser:
         return tasks
     def _parse_line(self, raw_line: str, is_ghost: bool = False) -> Task:
         line, indent = raw_line.lstrip(' '), len(raw_line) - len(raw_line.lstrip(' '))
+        line = line.strip() # Strip all leading/trailing whitespace
+        
+        line = re.sub(r'^[-\*\+]\s+', '', line)
+
         line, is_constructor = (line[2:].strip(), True) if line.startswith('$ ') else (line, False)
         line, is_completed = (line[2:].strip(), True) if line.startswith('x ') else (line, False)
-        num_match = re.match(r'^(\d+)\s', line.strip())
+        
+        num_match = re.match(r'^(\d+)\s', line)
         number = int(num_match.group(1)) if num_match else None
         if num_match: line = line[num_match.end():].strip()
+        
         def extract_date(p, t):
             m = re.search(p, t)
             if not m: return None, t
             try: return datetime.strptime(m.group(1), '%Y-%m-%d').date(), t.replace(m.group(0), '')
             except ValueError: return None, t
+        
         c, line = extract_date(r'\sc:(\d{4}-\d{2}-\d{2})', line)
         d, line = extract_date(r'\sd:(\d{4}-\d{2}-\d{2})', line)
         s, line = extract_date(r'\ss:(\d{4}-\d{2}-\d{2})', line)
         rd, line = extract_date(r'\srd:(\d{4}-\d{2}-\d{2})', line)
         if not c and not is_ghost: c = date.today()
+        
         r_match = re.search(r'\sr:(\S+)', line)
         recurrence = None
         if r_match:
             try: recurrence = dict(i.split("=") for i in r_match.group(1).split(";"))
             except ValueError: recurrence = {"rule": r_match.group(1)}
             line = line.replace(r_match.group(0), '')
-        tags = re.findall(r'@(\S+)', line); line = re.sub(r'\s*@\S+', '', line).strip()
+            
+        # --- CORRECTED LOGIC ---
+        # Find all tags and then remove them, preserving internal whitespace.
+        tags = re.findall(r'@(\S+)', line)
+        line = re.sub(r'@\S+', '', line)
+        line = re.sub(r'\s{2,}', ' ', line).strip() # Clean up potential double spaces
+        
         p_match = re.search(r'\sp:(\d+)', line)
-        priority = int(p_match.group(1)) if p_match else len(re.search(r'(\s!+)$', line).group(1).replace(" ", "")) if re.search(r'(\s!+)$', line) else 0
-        if p_match: line = line.replace(p_match.group(0), '')
-        elif re.search(r'(\s!+)$', line): line = line[:re.search(r'(\s!+)$', line).start()]
+        priority = 0
+        if p_match:
+            priority = int(p_match.group(1))
+            line = line.replace(p_match.group(0), '')
+        else:
+            bang_match = re.search(r'(\s!+)$', line)
+            if bang_match:
+                priority = len(bang_match.group(1).replace(" ", ""))
+                line = line[:bang_match.start()]
+                
         return Task(raw_line=raw_line, description=line.strip(), is_completed=is_completed, indentation_level=indent // 4, number=number, creation_date=c, due_date=d, start_date=s, is_ghost=is_ghost, recurrence=recurrence, next_recurrence_date=rd, tags=tags, priority=priority, is_constructor=is_constructor)
 
 ###--- END: src/otm/parser.py ---###
@@ -1210,12 +1231,18 @@ class ConstructorProcessor:
                 logger.debug(f"Processing named constructor: '{constructor_name}'")
                 definition = self.constructors_config[constructor_name]
                 tags_to_apply = [t.strip('@') for t in definition.get('tags', '').split()]
+                str_to_prepend = definition.get('str')
                 recurrence_to_apply = {'freq': definition.get('freq')} if definition.get('freq') else None
 
                 for child in const_task.children:
+                    # Prepend description string
+                    if str_to_prepend:
+                        child.description = f"{str_to_prepend} {child.description}"
+                    # Apply tags
                     for tag in tags_to_apply:
                         if tag and tag not in child.tags:
                             child.tags.append(tag)
+                    # Apply recurrence
                     if recurrence_to_apply and not child.recurrence:
                         child.recurrence = recurrence_to_apply.copy()
 class RecurrenceProcessor:
@@ -1437,7 +1464,6 @@ def test_constructor_applies_attributes_to_children():
     ]
     parser = Parser()
     tasks = parser.parse_lines(raw_lines)
-    # Processor now requires a config dict
     processor = ConstructorProcessor({}) 
     processor.process(tasks)
     child1, child2 = tasks[1], tasks[2]
@@ -1510,6 +1536,8 @@ daily:
 
     tasks = get_tasks(todo_filepath=str(todo_file))
     standup_task = next(t for t in tasks if "Standup meeting" in t.description)
+
+    assert standup_task.description == "Daily Review: Standup meeting"
 
 ###--- END: tests/test_constructors.py ---###
 
@@ -2099,6 +2127,17 @@ def test_parser_handles_basic_tasks():
     assert tasks[0].description == "this is a normal task"
     assert tasks[1].is_completed is True
     assert tasks[2].indentation_level == 1
+
+def test_parser_strips_tags_from_middle_of_string_correctly():
+    """
+    Tests that tags are stripped from the middle of a description
+    without consuming the space before them.
+    """
+    raw_lines = ["this is @a test of the tag parser"]
+    parser = Parser()
+    tasks = parser.parse_lines(raw_lines)
+    assert tasks[0].description == "this is a test of the tag parser"
+    assert "a" in tasks[0].tags
 
 ###--- END: tests/test_parser.py ---###
 
