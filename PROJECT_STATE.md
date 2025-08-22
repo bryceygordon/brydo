@@ -94,13 +94,13 @@
 - [x] (R.6.5.2) **Adopt Diff/Patch Workflow**
 
 ## Phase 7: Advanced Usability & Automation
-- [ ] (R.7.1) **Refine Tag Parser Logic**
-    - [ ] (R.7.1.1) Update parser to correctly strip tags from mid-string without removing the preceding space (e.g., 'this is @a test' becomes 'this is a test @a').
-- [ ] (R.7.2) **Postponing Tasks & Default Values**
-    - [ ] (R.7.2.1) Implement a `PostponeProcessor` to handle `p` prefix and `p:<duration>` attributes.
-    - [ ] (R.7.2.2) Parse durations for days, weeks, months, and years (d,w,m,y).
-    - [ ] (R.7.2.3) When postponing a task with no due date, set the new due date relative to the current date.
-    - [ ] (R.7.2.4) Read and apply `postpone` duration, `priority`, and `tags` from the `###---default values---###` section.
+- [x] (R.7.1) **Refine Tag Parser Logic**
+    - [x] (R.7.1.1) Update parser to correctly strip tags from mid-string without removing the preceding space (e.g., 'this is @a test' becomes 'this is a test @a').
+- [x] (R.7.2) **Postponing Tasks & Default Values**
+    - [x] (R.7.2.1) Implement a `PostponeProcessor` to handle `p` prefix and `p:<duration>` attributes.
+    - [x] (R.7.2.2) Parse durations for days, weeks, months, and years (d,w,m,y).
+    - [x] (R.7.2.3) When postponing a task with no due date, set the new due date relative to the current date.
+    - [x] (R.7.2.4) Read and apply `postpone` duration, `priority`, and `tags` from the `###---default values---###` section.
 - [ ] (R.7.3) **Automatic Ghost Task Creation**
     - [ ] (R.7.3.1) Implement a `GhostCreationProcessor` to run during `bd process`.
     - [ ] (R.7.3.2) The processor will find regular tasks with `r:` rules, remove them from the `todo` section, and create a corresponding ghost task in the `ghosts` section.
@@ -145,9 +145,10 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- f248f0a feat: (postpone): implement full postpone and default value logic (0 seconds ago) <Bryce>
-- 8df08d7 feat: (parser): correctly convert mid-string tags to text (30 minutes ago) <Bryce>
-- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (45 minutes ago) <Bryce>
+- 4c04794 docs: updated roadmap and changelog (1 second ago) <Bryce>
+- d460c5f feat: (postpone): implement full postpone and default value logic (82 seconds ago) <Bryce>
+- 8df08d7 feat: (parser): correctly convert mid-string tags to text (31 minutes ago) <Bryce>
+- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (46 minutes ago) <Bryce>
 - 7b375ac chore: (workflow): refine change application to be a single, self-executing block (16 hours ago) <Bryce>
 - 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (16 hours ago) <Bryce>
 - 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (16 hours ago) <Bryce>
@@ -162,9 +163,8 @@ The last 20 commits to the repository.
 - 8c9046a feat: script): add orphan detection to remove non-existent files (28 hours ago) <Bryce>
 - d403ce4 chore: (project): update charter with standard package structure rule (28 hours ago) <Bryce>
 - 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (28 hours ago) <Bryce>
-- fece928 fix: (build): correct pyproject.toml package discovery (28 hours ago) <Bryce>
+- fece928 fix: (build): correct pyproject.toml package discovery (29 hours ago) <Bryce>
 - f7a58ce docs: (readme): create README.md with installation instructions (29 hours ago) <Bryce>
-- b0efa98 feat: (constructors): implement basic attribute inheritance (29 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -1731,6 +1731,13 @@ All notable changes to this project will be documented in this file.
 #### Fixed
 -   Resolved a persistent `TypeError` related to mocking the C-implemented `datetime.date` object by applying a robust patching pattern consistently across the test suite.
 -   Corrected numerous logical errors in tests and the core application revealed by the TDD process.
+### [0.4.0] - 2025-08-22
+
+#### Added
+-   **Postpone Feature**:
+    -   Tasks can now be postponed using a `p ` prefix for a default duration or `p:<duration>` for a specific duration (e.g., `p:3d`, `p:2w`).
+    -   The `###---default values---###` section is now active and can be used to set a default `postpone` duration.
+    -   The `Parser` is updated to recognize postpone rules, and a new `PostponeProcessor` handles the date logic.
 
 ###--- END: CHANGE_LOG.md ---###
 

@@ -52,13 +52,13 @@
 - [x] (R.6.5.2) **Adopt Diff/Patch Workflow**
 
 ## Phase 7: Advanced Usability & Automation
-- [ ] (R.7.1) **Refine Tag Parser Logic**
-    - [ ] (R.7.1.1) Update parser to correctly strip tags from mid-string without removing the preceding space (e.g., 'this is @a test' becomes 'this is a test @a').
-- [ ] (R.7.2) **Postponing Tasks & Default Values**
-    - [ ] (R.7.2.1) Implement a `PostponeProcessor` to handle `p` prefix and `p:<duration>` attributes.
-    - [ ] (R.7.2.2) Parse durations for days, weeks, months, and years (d,w,m,y).
-    - [ ] (R.7.2.3) When postponing a task with no due date, set the new due date relative to the current date.
-    - [ ] (R.7.2.4) Read and apply `postpone` duration, `priority`, and `tags` from the `###---default values---###` section.
+- [x] (R.7.1) **Refine Tag Parser Logic**
+    - [x] (R.7.1.1) Update parser to correctly strip tags from mid-string without removing the preceding space (e.g., 'this is @a test' becomes 'this is a test @a').
+- [x] (R.7.2) **Postponing Tasks & Default Values**
+    - [x] (R.7.2.1) Implement a `PostponeProcessor` to handle `p` prefix and `p:<duration>` attributes.
+    - [x] (R.7.2.2) Parse durations for days, weeks, months, and years (d,w,m,y).
+    - [x] (R.7.2.3) When postponing a task with no due date, set the new due date relative to the current date.
+    - [x] (R.7.2.4) Read and apply `postpone` duration, `priority`, and `tags` from the `###---default values---###` section.
 - [ ] (R.7.3) **Automatic Ghost Task Creation**
     - [ ] (R.7.3.1) Implement a `GhostCreationProcessor` to run during `bd process`.
     - [ ] (R.7.3.2) The processor will find regular tasks with `r:` rules, remove them from the `todo` section, and create a corresponding ghost task in the `ghosts` section.

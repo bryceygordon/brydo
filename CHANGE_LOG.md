@@ -28,3 +28,10 @@ All notable changes to this project will be documented in this file.
 #### Fixed
 -   Resolved a persistent `TypeError` related to mocking the C-implemented `datetime.date` object by applying a robust patching pattern consistently across the test suite.
 -   Corrected numerous logical errors in tests and the core application revealed by the TDD process.
+### [0.4.0] - 2025-08-22
+
+#### Added
+-   **Postpone Feature**:
+    -   Tasks can now be postponed using a `p ` prefix for a default duration or `p:<duration>` for a specific duration (e.g., `p:3d`, `p:2w`).
+    -   The `###---default values---###` section is now active and can be used to set a default `postpone` duration.
+    -   The `Parser` is updated to recognize postpone rules, and a new `PostponeProcessor` handles the date logic.
