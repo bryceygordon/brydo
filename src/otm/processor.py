@@ -23,17 +23,13 @@ class ConstructorProcessor:
     def process(self, tasks: List[Task]):
         logger.info("Applying constructors...")
         for const_task in [t for t in tasks if t.is_constructor]:
-            # Handle inline constructors, where rules are on the same line
             if const_task.tags or const_task.recurrence:
                 logger.debug(f"Processing inline constructor: '{const_task.description}'")
                 for child in const_task.children:
                     for tag in const_task.tags:
-                        if tag not in child.tags:
-                            child.tags.append(tag)
-                    if const_task.recurrence and not child.recurrence:
-                        child.recurrence = const_task.recurrence.copy()
+                        if tag not in child.tags: child.tags.append(tag)
+                    if const_task.recurrence and not child.recurrence: child.recurrence = const_task.recurrence.copy()
             
-            # Handle named constructors, where the description is a key
             constructor_name = const_task.description
             if constructor_name in self.constructors_config:
                 logger.debug(f"Processing named constructor: '{constructor_name}'")
@@ -43,16 +39,10 @@ class ConstructorProcessor:
                 recurrence_to_apply = {'freq': definition.get('freq')} if definition.get('freq') else None
 
                 for child in const_task.children:
-                    # Prepend description string
-                    if str_to_prepend:
-                        child.description = f"{str_to_prepend} {child.description}"
-                    # Apply tags
+                    if str_to_prepend: child.description = f"{str_to_prepend} {child.description}"
                     for tag in tags_to_apply:
-                        if tag and tag not in child.tags:
-                            child.tags.append(tag)
-                    # Apply recurrence
-                    if recurrence_to_apply and not child.recurrence:
-                        child.recurrence = recurrence_to_apply.copy()
+                        if tag and tag not in child.tags: child.tags.append(tag)
+                    if recurrence_to_apply and not child.recurrence: child.recurrence = recurrence_to_apply.copy()
 class RecurrenceProcessor:
     def process(self, tasks: List[Task]) -> List[Task]:
         new_tasks, today = [], date.today()
@@ -108,3 +98,51 @@ class StatusProcessor:
             if task.description.startswith('n '):
                 task.virtual_tags.append("@@no")
                 task.description = task.description[2:]
+
+class PostponeProcessor:
+    def __init__(self, defaults_config: Dict):
+        self.defaults = defaults_config or {}
+
+    def _parse_duration(self, duration_str: str) -> timedelta:
+        if not duration_str or not isinstance(duration_str, str):
+            return timedelta(days=0)
+        
+        match = re.match(r'(\d+)([dDwWmM])', duration_str)
+        if not match:
+            return timedelta(days=0)
+
+        num = int(match.group(1))
+        unit = match.group(2).lower()
+
+        if unit == 'd':
+            return timedelta(days=num)
+        elif unit == 'w':
+            return timedelta(weeks=num)
+        elif unit == 'm':
+            return timedelta(days=num * 30) # Approximation
+        return timedelta(days=0)
+
+    def process(self, tasks: List[Task]):
+        logger.info("Postponing tasks...")
+        default_duration_str = self.defaults.get('postpone', '0d')
+        default_duration = self._parse_duration(default_duration_str)
+
+        for task in tasks:
+            if not task.postpone_rule:
+                continue
+
+            duration = timedelta(days=0)
+            if task.postpone_rule == 'default':
+                duration = default_duration
+            else:
+                duration = self._parse_duration(task.postpone_rule)
+
+            if duration.days > 0:
+                base_date = task.due_date or date.today()
+                task.due_date = base_date + duration
+                logger.debug(f"Postponed '{task.description}' to {task.due_date}")
+
+            # Clear the rule and prefix after applying it
+            task.postpone_rule = None
+            if task.description.lower().startswith('p '):
+                 task.description = task.description[2:].strip()

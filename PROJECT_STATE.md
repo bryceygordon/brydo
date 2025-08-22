@@ -145,31 +145,66 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 58ca913 feat: (parser): correctly convert mid-string tags to text (0 seconds ago) <Bryce>
-- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (15 minutes ago) <Bryce>
-- 7b375ac chore: (workflow): refine change application to be a single, self-executing block (15 hours ago) <Bryce>
+- f248f0a feat: (postpone): implement full postpone and default value logic (0 seconds ago) <Bryce>
+- 8df08d7 feat: (parser): correctly convert mid-string tags to text (30 minutes ago) <Bryce>
+- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (45 minutes ago) <Bryce>
+- 7b375ac chore: (workflow): refine change application to be a single, self-executing block (16 hours ago) <Bryce>
 - 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (16 hours ago) <Bryce>
 - 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (16 hours ago) <Bryce>
 - 6ba4d8f feat: (constructors): complete full implementation and add documentation (16 hours ago) <Bryce>
 - 841a854 test: (constructors): correct assertion for tag format (16 hours ago) <Bryce>
-- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (16 hours ago) <Bryce>
+- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (17 hours ago) <Bryce>
 - 8e8566d test: (constructors): add failing test for named constructor calls (17 hours ago) <Bryce>
 - 684c247 test: (constructors): add test for parsing defined constructors (17 hours ago) <Bryce>
 - d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (17 hours ago) <Bryce>
-- c627ebf docs: update roadmap (17 hours ago) <Bryce>
+- c627ebf docs: update roadmap (18 hours ago) <Bryce>
 - f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (18 hours ago) <Bryce>
 - 8c9046a feat: script): add orphan detection to remove non-existent files (28 hours ago) <Bryce>
 - d403ce4 chore: (project): update charter with standard package structure rule (28 hours ago) <Bryce>
 - 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (28 hours ago) <Bryce>
 - fece928 fix: (build): correct pyproject.toml package discovery (28 hours ago) <Bryce>
-- f7a58ce docs: (readme): create README.md with installation instructions (28 hours ago) <Bryce>
-- b0efa98 feat: (constructors): implement basic attribute inheritance (28 hours ago) <Bryce>
-- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (28 hours ago) <Bryce>
+- f7a58ce docs: (readme): create README.md with installation instructions (29 hours ago) <Bryce>
+- b0efa98 feat: (constructors): implement basic attribute inheritance (29 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `tests/test_postpone_processor.py`
+###--- START: tests/test_postpone_processor.py ---###
+
+"""
+Tests for the PostponeProcessor.
+"""
+from datetime import date
+from otm.core import get_tasks
+
+def test_postpone_task_with_default_duration(tmp_path):
+    """
+    Tests that a 'p ' prefix on a task postpones its due date by the
+    default duration specified in the config.
+    """
+    todo_content = """
+###---todo---###
+p A task to postpone d:2025-09-01
+###---todo end---###
+###---default values---###
+postpone: 7d
+###---default values end---###
+"""
+    todo_file = tmp_path / "todo.txt"
+    todo_file.write_text(todo_content)
+
+    tasks = get_tasks(todo_filepath=str(todo_file))
+
+    postponed_task = next(t for t in tasks if "A task to postpone" in t.description)
+
+    assert postponed_task.due_date == date(2025, 9, 8)
+    assert postponed_task.description == "A task to postpone"
+
+###--- END: tests/test_postpone_processor.py ---###
+
 
 ### `META_PROMPT.md.orig`
 ###--- START: META_PROMPT.md.orig ---###
@@ -787,7 +822,7 @@ from typing import List, Optional
 from otm.config import Config
 from otm.lock import acquire_lock, release_lock
 from otm.parser import Parser
-from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor
+from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor, PostponeProcessor
 from otm.sorter import Sorter
 from otm.composer import Composer
 from otm.file_manager import FileManager
@@ -796,10 +831,6 @@ from otm.task import Task
 logger = logging.getLogger(__name__)
 
 def _read_and_replace_section(filepath: str, new_lines: List[str], section: str) -> List[str]:
-    """
-    Reads a file and replaces the content of a specified section.
-    Preserves all content outside the section markers.
-    """
     try:
         with open(filepath, 'r', encoding='utf-8') as f:
             original_lines = f.readlines()
@@ -833,6 +864,7 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
         AliasProcessor(config.aliases_config),
         ConstructorProcessor(config.constructors_config),
         RecurrenceProcessor(),
+        PostponeProcessor(config.defaults_config),
         NumberingProcessor(),
         ProjectProcessor(),
         StatusProcessor()
@@ -1141,6 +1173,10 @@ class Parser:
         line, is_constructor = (line[2:].strip(), True) if line.startswith('$ ') else (line, False)
         line, is_completed = (line[2:].strip(), True) if line.startswith('x ') else (line, False)
         
+        postpone_rule = None
+        if line.startswith('p '):
+            postpone_rule, line = 'default', line[2:].strip()
+        
         num_match = re.match(r'^(\d+)\s', line)
         number = int(num_match.group(1)) if num_match else None
         if num_match: line = line[num_match.end():].strip()
@@ -1163,11 +1199,8 @@ class Parser:
             try: recurrence = dict(i.split("=") for i in r_match.group(1).split(";"))
             except ValueError: recurrence = {"rule": r_match.group(1)}
             line = line.replace(r_match.group(0), '')
-
-        # --- DEFINITIVELY CORRECTED LOGIC ---
-        # Find all tags (the word without the @)
+            
         tags = re.findall(r'@(\S+)', line)
-        # Now, in the description line, just remove the @ symbol, leaving the word.
         line = re.sub(r'@(\S+)', r'\1', line)
         
         p_match = re.search(r'\sp:(\d+)', line)
@@ -1180,8 +1213,13 @@ class Parser:
             if bang_match:
                 priority = len(bang_match.group(1).replace(" ", ""))
                 line = line[:bang_match.start()]
+
+        postpone_match = re.search(r'\sp:(\S+)', line)
+        if postpone_match:
+            postpone_rule = postpone_match.group(1)
+            line = line.replace(postpone_match.group(0), '')
                 
-        return Task(raw_line=raw_line, description=line.strip(), is_completed=is_completed, indentation_level=indent // 4, number=number, creation_date=c, due_date=d, start_date=s, is_ghost=is_ghost, recurrence=recurrence, next_recurrence_date=rd, tags=tags, priority=priority, is_constructor=is_constructor)
+        return Task(raw_line=raw_line, description=line.strip(), is_completed=is_completed, indentation_level=indent // 4, number=number, creation_date=c, due_date=d, start_date=s, is_ghost=is_ghost, recurrence=recurrence, next_recurrence_date=rd, tags=tags, priority=priority, is_constructor=is_constructor, postpone_rule=postpone_rule)
 
 ###--- END: src/otm/parser.py ---###
 
@@ -1213,17 +1251,13 @@ class ConstructorProcessor:
     def process(self, tasks: List[Task]):
         logger.info("Applying constructors...")
         for const_task in [t for t in tasks if t.is_constructor]:
-            # Handle inline constructors, where rules are on the same line
             if const_task.tags or const_task.recurrence:
                 logger.debug(f"Processing inline constructor: '{const_task.description}'")
                 for child in const_task.children:
                     for tag in const_task.tags:
-                        if tag not in child.tags:
-                            child.tags.append(tag)
-                    if const_task.recurrence and not child.recurrence:
-                        child.recurrence = const_task.recurrence.copy()
+                        if tag not in child.tags: child.tags.append(tag)
+                    if const_task.recurrence and not child.recurrence: child.recurrence = const_task.recurrence.copy()
             
-            # Handle named constructors, where the description is a key
             constructor_name = const_task.description
             if constructor_name in self.constructors_config:
                 logger.debug(f"Processing named constructor: '{constructor_name}'")
@@ -1233,16 +1267,10 @@ class ConstructorProcessor:
                 recurrence_to_apply = {'freq': definition.get('freq')} if definition.get('freq') else None
 
                 for child in const_task.children:
-                    # Prepend description string
-                    if str_to_prepend:
-                        child.description = f"{str_to_prepend} {child.description}"
-                    # Apply tags
+                    if str_to_prepend: child.description = f"{str_to_prepend} {child.description}"
                     for tag in tags_to_apply:
-                        if tag and tag not in child.tags:
-                            child.tags.append(tag)
-                    # Apply recurrence
-                    if recurrence_to_apply and not child.recurrence:
-                        child.recurrence = recurrence_to_apply.copy()
+                        if tag and tag not in child.tags: child.tags.append(tag)
+                    if recurrence_to_apply and not child.recurrence: child.recurrence = recurrence_to_apply.copy()
 class RecurrenceProcessor:
     def process(self, tasks: List[Task]) -> List[Task]:
         new_tasks, today = [], date.today()
@@ -1298,6 +1326,54 @@ class StatusProcessor:
             if task.description.startswith('n '):
                 task.virtual_tags.append("@@no")
                 task.description = task.description[2:]
+
+class PostponeProcessor:
+    def __init__(self, defaults_config: Dict):
+        self.defaults = defaults_config or {}
+
+    def _parse_duration(self, duration_str: str) -> timedelta:
+        if not duration_str or not isinstance(duration_str, str):
+            return timedelta(days=0)
+        
+        match = re.match(r'(\d+)([dDwWmM])', duration_str)
+        if not match:
+            return timedelta(days=0)
+
+        num = int(match.group(1))
+        unit = match.group(2).lower()
+
+        if unit == 'd':
+            return timedelta(days=num)
+        elif unit == 'w':
+            return timedelta(weeks=num)
+        elif unit == 'm':
+            return timedelta(days=num * 30) # Approximation
+        return timedelta(days=0)
+
+    def process(self, tasks: List[Task]):
+        logger.info("Postponing tasks...")
+        default_duration_str = self.defaults.get('postpone', '0d')
+        default_duration = self._parse_duration(default_duration_str)
+
+        for task in tasks:
+            if not task.postpone_rule:
+                continue
+
+            duration = timedelta(days=0)
+            if task.postpone_rule == 'default':
+                duration = default_duration
+            else:
+                duration = self._parse_duration(task.postpone_rule)
+
+            if duration.days > 0:
+                base_date = task.due_date or date.today()
+                task.due_date = base_date + duration
+                logger.debug(f"Postponed '{task.description}' to {task.due_date}")
+
+            # Clear the rule and prefix after applying it
+            task.postpone_rule = None
+            if task.description.lower().startswith('p '):
+                 task.description = task.description[2:].strip()
 
 ###--- END: src/otm/processor.py ---###
 
@@ -1371,8 +1447,8 @@ class Task:
     parent: Optional['Task'] = None
     children: List['Task'] = field(default_factory=list)
 
-    # --- NEW: Flag to identify a constructor task ---
     is_constructor: bool = False
+    postpone_rule: Optional[str] = None
 
     def __repr__(self):
         num = f"#{self.number}" if self.number else ""

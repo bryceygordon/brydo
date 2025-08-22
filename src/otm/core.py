@@ -10,7 +10,7 @@ from typing import List, Optional
 from otm.config import Config
 from otm.lock import acquire_lock, release_lock
 from otm.parser import Parser
-from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor
+from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor, PostponeProcessor
 from otm.sorter import Sorter
 from otm.composer import Composer
 from otm.file_manager import FileManager
@@ -19,10 +19,6 @@ from otm.task import Task
 logger = logging.getLogger(__name__)
 
 def _read_and_replace_section(filepath: str, new_lines: List[str], section: str) -> List[str]:
-    """
-    Reads a file and replaces the content of a specified section.
-    Preserves all content outside the section markers.
-    """
     try:
         with open(filepath, 'r', encoding='utf-8') as f:
             original_lines = f.readlines()
@@ -56,6 +52,7 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
         AliasProcessor(config.aliases_config),
         ConstructorProcessor(config.constructors_config),
         RecurrenceProcessor(),
+        PostponeProcessor(config.defaults_config),
         NumberingProcessor(),
         ProjectProcessor(),
         StatusProcessor()

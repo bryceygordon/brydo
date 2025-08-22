@@ -27,8 +27,8 @@ class Task:
     parent: Optional['Task'] = None
     children: List['Task'] = field(default_factory=list)
 
-    # --- NEW: Flag to identify a constructor task ---
     is_constructor: bool = False
+    postpone_rule: Optional[str] = None
 
     def __repr__(self):
         num = f"#{self.number}" if self.number else ""

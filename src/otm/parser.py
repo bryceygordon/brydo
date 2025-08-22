@@ -32,6 +32,10 @@ class Parser:
         line, is_constructor = (line[2:].strip(), True) if line.startswith('$ ') else (line, False)
         line, is_completed = (line[2:].strip(), True) if line.startswith('x ') else (line, False)
         
+        postpone_rule = None
+        if line.startswith('p '):
+            postpone_rule, line = 'default', line[2:].strip()
+        
         num_match = re.match(r'^(\d+)\s', line)
         number = int(num_match.group(1)) if num_match else None
         if num_match: line = line[num_match.end():].strip()
@@ -54,11 +58,8 @@ class Parser:
             try: recurrence = dict(i.split("=") for i in r_match.group(1).split(";"))
             except ValueError: recurrence = {"rule": r_match.group(1)}
             line = line.replace(r_match.group(0), '')
-
-        # --- DEFINITIVELY CORRECTED LOGIC ---
-        # Find all tags (the word without the @)
+            
         tags = re.findall(r'@(\S+)', line)
-        # Now, in the description line, just remove the @ symbol, leaving the word.
         line = re.sub(r'@(\S+)', r'\1', line)
         
         p_match = re.search(r'\sp:(\d+)', line)
@@ -71,5 +72,10 @@ class Parser:
             if bang_match:
                 priority = len(bang_match.group(1).replace(" ", ""))
                 line = line[:bang_match.start()]
+
+        postpone_match = re.search(r'\sp:(\S+)', line)
+        if postpone_match:
+            postpone_rule = postpone_match.group(1)
+            line = line.replace(postpone_match.group(0), '')
                 
-        return Task(raw_line=raw_line, description=line.strip(), is_completed=is_completed, indentation_level=indent // 4, number=number, creation_date=c, due_date=d, start_date=s, is_ghost=is_ghost, recurrence=recurrence, next_recurrence_date=rd, tags=tags, priority=priority, is_constructor=is_constructor)
+        return Task(raw_line=raw_line, description=line.strip(), is_completed=is_completed, indentation_level=indent // 4, number=number, creation_date=c, due_date=d, start_date=s, is_ghost=is_ghost, recurrence=recurrence, next_recurrence_date=rd, tags=tags, priority=priority, is_constructor=is_constructor, postpone_rule=postpone_rule)
