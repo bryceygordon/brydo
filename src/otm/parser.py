@@ -25,30 +25,51 @@ class Parser:
         return tasks
     def _parse_line(self, raw_line: str, is_ghost: bool = False) -> Task:
         line, indent = raw_line.lstrip(' '), len(raw_line) - len(raw_line.lstrip(' '))
+        line = line.strip()
+        
+        line = re.sub(r'^[-\*\+]\s+', '', line)
+
         line, is_constructor = (line[2:].strip(), True) if line.startswith('$ ') else (line, False)
         line, is_completed = (line[2:].strip(), True) if line.startswith('x ') else (line, False)
-        num_match = re.match(r'^(\d+)\s', line.strip())
+        
+        num_match = re.match(r'^(\d+)\s', line)
         number = int(num_match.group(1)) if num_match else None
         if num_match: line = line[num_match.end():].strip()
+        
         def extract_date(p, t):
             m = re.search(p, t)
             if not m: return None, t
             try: return datetime.strptime(m.group(1), '%Y-%m-%d').date(), t.replace(m.group(0), '')
             except ValueError: return None, t
+        
         c, line = extract_date(r'\sc:(\d{4}-\d{2}-\d{2})', line)
         d, line = extract_date(r'\sd:(\d{4}-\d{2}-\d{2})', line)
         s, line = extract_date(r'\ss:(\d{4}-\d{2}-\d{2})', line)
         rd, line = extract_date(r'\srd:(\d{4}-\d{2}-\d{2})', line)
         if not c and not is_ghost: c = date.today()
+        
         r_match = re.search(r'\sr:(\S+)', line)
         recurrence = None
         if r_match:
             try: recurrence = dict(i.split("=") for i in r_match.group(1).split(";"))
             except ValueError: recurrence = {"rule": r_match.group(1)}
             line = line.replace(r_match.group(0), '')
-        tags = re.findall(r'@(\S+)', line); line = re.sub(r'\s*@\S+', '', line).strip()
+
+        # --- DEFINITIVELY CORRECTED LOGIC ---
+        # Find all tags (the word without the @)
+        tags = re.findall(r'@(\S+)', line)
+        # Now, in the description line, just remove the @ symbol, leaving the word.
+        line = re.sub(r'@(\S+)', r'\1', line)
+        
         p_match = re.search(r'\sp:(\d+)', line)
-        priority = int(p_match.group(1)) if p_match else len(re.search(r'(\s!+)$', line).group(1).replace(" ", "")) if re.search(r'(\s!+)$', line) else 0
-        if p_match: line = line.replace(p_match.group(0), '')
-        elif re.search(r'(\s!+)$', line): line = line[:re.search(r'(\s!+)$', line).start()]
+        priority = 0
+        if p_match:
+            priority = int(p_match.group(1))
+            line = line.replace(p_match.group(0), '')
+        else:
+            bang_match = re.search(r'(\s!+)$', line)
+            if bang_match:
+                priority = len(bang_match.group(1).replace(" ", ""))
+                line = line[:bang_match.start()]
+                
         return Task(raw_line=raw_line, description=line.strip(), is_completed=is_completed, indentation_level=indent // 4, number=number, creation_date=c, due_date=d, start_date=s, is_ghost=is_ghost, recurrence=recurrence, next_recurrence_date=rd, tags=tags, priority=priority, is_constructor=is_constructor)

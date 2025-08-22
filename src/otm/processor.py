@@ -39,12 +39,18 @@ class ConstructorProcessor:
                 logger.debug(f"Processing named constructor: '{constructor_name}'")
                 definition = self.constructors_config[constructor_name]
                 tags_to_apply = [t.strip('@') for t in definition.get('tags', '').split()]
+                str_to_prepend = definition.get('str')
                 recurrence_to_apply = {'freq': definition.get('freq')} if definition.get('freq') else None
 
                 for child in const_task.children:
+                    # Prepend description string
+                    if str_to_prepend:
+                        child.description = f"{str_to_prepend} {child.description}"
+                    # Apply tags
                     for tag in tags_to_apply:
                         if tag and tag not in child.tags:
                             child.tags.append(tag)
+                    # Apply recurrence
                     if recurrence_to_apply and not child.recurrence:
                         child.recurrence = recurrence_to_apply.copy()
 class RecurrenceProcessor:

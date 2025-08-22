@@ -70,3 +70,10 @@ files_to_ignore:
 - src/otm/__init__.py
 - update_charter.sh
 - temp_update.run
+- fix.patch
+- src/otm/parser.py.orig
+- src/otm/parser.py.rej
+- src/otm/processor.py.orig
+- src/otm/processor.py.rej
+- temp.patch
+- tests/test_parser.py.orig

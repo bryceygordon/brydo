@@ -15,7 +15,6 @@ def test_constructor_applies_attributes_to_children():
     ]
     parser = Parser()
     tasks = parser.parse_lines(raw_lines)
-    # Processor now requires a config dict
     processor = ConstructorProcessor({}) 
     processor.process(tasks)
     child1, child2 = tasks[1], tasks[2]
@@ -89,3 +88,4 @@ daily:
     tasks = get_tasks(todo_filepath=str(todo_file))
     standup_task = next(t for t in tasks if "Standup meeting" in t.description)
 
+    assert standup_task.description == "Daily Review: Standup meeting"

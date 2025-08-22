@@ -6,7 +6,7 @@
 
 ## Meta-Note: The Project Charter
 >
-> **!!!WARNING - AI ASSISISTANT WILL ALWAYS READ THIS FULL CHARTER AND HOLD IT IN ITS MIND WITH THE HEAVIEST OF WEIGHT!!!**
+> **!!!WARNING - AI ASSISTANT WILL ALWAYS READ THIS FULL CHARTER AND HOLD IT IN ITS MIND WITH THE HEAVIEST OF WEIGHT!!!**
 >
 > This document is the single source of truth for the project. Its purpose is to maintain a complete and up-to-date reflection of the project's state.
 
@@ -18,13 +18,11 @@
 
 ### (C.2) Development Workflow
 - (C.2.1) **Source File Canon:** All changes will be made directly to the individual source code files on disk (`.py`, `.md`, etc.).
-- (C.2.2) **AI Change Delivery (The Foolproof Method):** To guarantee stability against all terminal environments, all file modifications will be delivered via a manual, file-based process. The workflow is:
-    1. The AI will provide the complete, final content for any file that needs to be changed (or a `diff` patch).
-    2. The user will manually save this content to a temporary file (e.g., `temp_update.run`).
-    3. The user will then run a simple, single-line command provided by the AI to apply or execute the file (e.g., `patch -p1 < temp_update.run` or `bash temp_update.run`).
+- (C.2.2) **AI Change Delivery (The Verbose Script Method):** To ensure maximum stability and clarity, all changes will be delivered via a two-step script process:
+    1.  The AI will first provide a `cat` command block. The user will run this to create a self-contained, verbose script file named `temp_update.run`.
+    2.  The AI will then provide a second command (e.g., `bash temp_update.run`) for the user to execute the script. The script itself will contain detailed progress messages and custom error handling.
 - (C.2.3) **Automated Chore Script:** The `./commit.py` script is the single, official entry point for finalizing a unit of work. This script is responsible for the entire quality and commit pipeline (testing, syncing, committing).
-- (C.2.4) **Reliable Change Application (The `&&` Chain):** To achieve a safe, atomic, and pasteable single-line command, changes will be delivered as a chain of commands linked by the `&&` operator. This ensures that the sequence will halt on any failure without exiting the parent shell.
-- (C.2.5) **Test-Driven Development (TDD):** The development of any new feature must begin by writing a test that fails because the feature is absent. For any bug fix, a test that reproduces the bug and fails must be written first.
+- (C.2.4) **Test-Driven Development (TDD):** The development of any new feature must begin by writing a test that fails because the feature is absent. For any bug fix, a test that reproduces the bug and fails must be written first.
 
 ### (C.3) Quality and Conventions
 - (C.3.1) **Standard Package Structure:** All Python source code must reside within a single package directory inside the `src` folder.
@@ -147,26 +145,26 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 1eeb935 chore: (workflow): refine change application to be a single, self-executing block (1 second ago) <Bryce>
-- 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (15 minutes ago) <Bryce>
-- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (19 minutes ago) <Bryce>
-- 6ba4d8f feat: (constructors): complete full implementation and add documentation (28 minutes ago) <Bryce>
-- 841a854 test: (constructors): correct assertion for tag format (37 minutes ago) <Bryce>
-- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (63 minutes ago) <Bryce>
-- 8e8566d test: (constructors): add failing test for named constructor calls (77 minutes ago) <Bryce>
-- 684c247 test: (constructors): add test for parsing defined constructors (79 minutes ago) <Bryce>
-- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (83 minutes ago) <Bryce>
-- c627ebf docs: update roadmap (2 hours ago) <Bryce>
-- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (3 hours ago) <Bryce>
-- 8c9046a feat: script): add orphan detection to remove non-existent files (12 hours ago) <Bryce>
-- d403ce4 chore: (project): update charter with standard package structure rule (12 hours ago) <Bryce>
-- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (12 hours ago) <Bryce>
-- fece928 fix: (build): correct pyproject.toml package discovery (13 hours ago) <Bryce>
-- f7a58ce docs: (readme): create README.md with installation instructions (13 hours ago) <Bryce>
-- b0efa98 feat: (constructors): implement basic attribute inheritance (13 hours ago) <Bryce>
-- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (13 hours ago) <Bryce>
-- c1b8190 fix: (docs): unmark constructors as complete in roadmap (13 hours ago) <Bryce>
-- 2095105 chore: (project): finalize roadmap and clean up charter (13 hours ago) <Bryce>
+- 58ca913 feat: (parser): correctly convert mid-string tags to text (0 seconds ago) <Bryce>
+- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (15 minutes ago) <Bryce>
+- 7b375ac chore: (workflow): refine change application to be a single, self-executing block (15 hours ago) <Bryce>
+- 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (16 hours ago) <Bryce>
+- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (16 hours ago) <Bryce>
+- 6ba4d8f feat: (constructors): complete full implementation and add documentation (16 hours ago) <Bryce>
+- 841a854 test: (constructors): correct assertion for tag format (16 hours ago) <Bryce>
+- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (16 hours ago) <Bryce>
+- 8e8566d test: (constructors): add failing test for named constructor calls (17 hours ago) <Bryce>
+- 684c247 test: (constructors): add test for parsing defined constructors (17 hours ago) <Bryce>
+- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (17 hours ago) <Bryce>
+- c627ebf docs: update roadmap (17 hours ago) <Bryce>
+- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (18 hours ago) <Bryce>
+- 8c9046a feat: script): add orphan detection to remove non-existent files (28 hours ago) <Bryce>
+- d403ce4 chore: (project): update charter with standard package structure rule (28 hours ago) <Bryce>
+- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (28 hours ago) <Bryce>
+- fece928 fix: (build): correct pyproject.toml package discovery (28 hours ago) <Bryce>
+- f7a58ce docs: (readme): create README.md with installation instructions (28 hours ago) <Bryce>
+- b0efa98 feat: (constructors): implement basic attribute inheritance (28 hours ago) <Bryce>
+- 070e4a5 docs: (roadmap): split constructors and aliases for clarity (28 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -1136,7 +1134,7 @@ class Parser:
         return tasks
     def _parse_line(self, raw_line: str, is_ghost: bool = False) -> Task:
         line, indent = raw_line.lstrip(' '), len(raw_line) - len(raw_line.lstrip(' '))
-        line = line.strip() # Strip all leading/trailing whitespace
+        line = line.strip()
         
         line = re.sub(r'^[-\*\+]\s+', '', line)
 
@@ -1165,12 +1163,12 @@ class Parser:
             try: recurrence = dict(i.split("=") for i in r_match.group(1).split(";"))
             except ValueError: recurrence = {"rule": r_match.group(1)}
             line = line.replace(r_match.group(0), '')
-            
-        # --- CORRECTED LOGIC ---
-        # Find all tags and then remove them, preserving internal whitespace.
+
+        # --- DEFINITIVELY CORRECTED LOGIC ---
+        # Find all tags (the word without the @)
         tags = re.findall(r'@(\S+)', line)
-        line = re.sub(r'@\S+', '', line)
-        line = re.sub(r'\s{2,}', ' ', line).strip() # Clean up potential double spaces
+        # Now, in the description line, just remove the @ symbol, leaving the word.
+        line = re.sub(r'@(\S+)', r'\1', line)
         
         p_match = re.search(r'\sp:(\d+)', line)
         priority = 0

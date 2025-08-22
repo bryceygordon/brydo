@@ -1,11 +1,15 @@
---- a/META_PROMPT.md
-+++ b/META_PROMPT.md
-@@ -23,7 +23,7 @@
-     - It first runs the entire `pytest` suite.
-     - It then runs the `pre-commit` hooks.
-     - If all checks pass, it proceeds with the commit process.
--- (C.2.4) **Reliable Change Application:** To avoid terminal-specific pasting issues, all code changes (patches or scripts) will be provided as a self-contained code block. The workflow is: 1. The user will save the provided block to a consistent temporary file named `temp_update.run`. 2. The user will execute the file from the terminal using the provided command (e.g., `patch -p1 < temp_update.run` or `bash temp_update.run`). This decouples content from terminal execution, ensuring reliability.
-+- (C.2.4) **Reliable Change Application:** To ensure reliability, all changes will be delivered in a single, self-executing shell block. This block will first use a `cat` command to write the necessary patch or script content into a temporary file (`temp_update.run`). Then, subsequent commands in the same block will execute or apply that file. Every block will begin with `set -e` to guarantee that the process is atomic and fails safely.
- - (C.2.5) **Test-Driven Development:** For every new feature, we add a new test first. For every bug we fix, we first write a test that fails because of the bug, and then confirm the test passes after the fix is applied.
- 
- ### (C.3) Code Quality & Conventions
+--- a/src/otm/parser.py
++++ b/src/otm/parser.py
+@@ -58,7 +58,10 @@
+             except ValueError: recurrence = {"rule": r_match.group(1)}
+             line = line.replace(r_match.group(0), '')
+             
+-        tags = re.findall(r'@(\S+)', line); line = re.sub(r'\s*@\S+', '', line).strip()
++        # Find all tags and then remove them, preserving internal whitespace.
++        tags = re.findall(r'@(\S+)', line)
++        line = re.sub(r'@\S+', '', line)
++        line = re.sub(r'\s{2,}', ' ', line).strip() # Clean up potential double spaces
+         
+         p_match = re.search(r'\sp:(\d+)', line)
+         priority = 0
+

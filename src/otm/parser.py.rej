@@ -1,0 +1,14 @@
+--- src/otm/parser.py
++++ src/otm/parser.py
+@@ -58,7 +58,10 @@
+             except ValueError: recurrence = {"rule": r_match.group(1)}
+             line = line.replace(r_match.group(0), '')
+             
+-        tags = re.findall(r'@(\S+)', line); line = re.sub(r'\s*@\S+', '', line).strip()
++        # Find all tags and then remove them, preserving internal whitespace.
++        tags = re.findall(r'@(\S+)', line)
++        line = re.sub(r'@\S+', '', line)
++        line = re.sub(r'\s{2,}', ' ', line).strip() # Clean up potential double spaces
+         
+         p_match = re.search(r'\sp:(\d+)', line)
+         priority = 0
