@@ -18,9 +18,10 @@
 
 ### (C.2) Development Workflow
 - (C.2.1) **Source File Canon:** All changes will be made directly to the individual source code files on disk (`.py`, `.md`, etc.).
-- (C.2.2) **AI Change Delivery (The Verbose Script Method):** To ensure maximum stability and clarity, all changes will be delivered via a two-step script process:
-    1.  The AI will first provide a `cat` command block. The user will run this to create a self-contained, verbose script file named `temp_update.run`.
-    2.  The AI will then provide a second command (e.g., `bash temp_update.run`) for the user to execute the script. The script itself will contain detailed progress messages and custom error handling.
+- (C.2.2) **AI Change Delivery (Manual Update Method):** To guarantee stability against all terminal environments, all file modifications will be delivered via a manual update process. The workflow is:
+    1.  The AI will provide the complete, final content for any file that needs to be changed.
+    2.  The user will manually open the specified file, replace its entire content with the provided block, and save it.
+    3.  The user will then run single, simple verification commands (e.g., `pytest -v`) as instructed.
 - (C.2.3) **Automated Chore Script:** The `./commit.py` script is the single, official entry point for finalizing a unit of work. This script is responsible for the entire quality and commit pipeline (testing, syncing, committing).
 - (C.2.4) **Test-Driven Development (TDD):** The development of any new feature must begin by writing a test that fails because the feature is absent. For any bug fix, a test that reproduces the bug and fails must be written first.
 
@@ -145,26 +146,26 @@
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 4c04794 docs: updated roadmap and changelog (1 second ago) <Bryce>
-- d460c5f feat: (postpone): implement full postpone and default value logic (82 seconds ago) <Bryce>
-- 8df08d7 feat: (parser): correctly convert mid-string tags to text (31 minutes ago) <Bryce>
-- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (46 minutes ago) <Bryce>
+- 90a99d9 chore: (workflow): adopt foolproof manual file update process (0 seconds ago) <Bryce>
+- 8649a51 docs: updated roadmap and changelog (22 minutes ago) <Bryce>
+- d460c5f feat: (postpone): implement full postpone and default value logic (23 minutes ago) <Bryce>
+- 8df08d7 feat: (parser): correctly convert mid-string tags to text (53 minutes ago) <Bryce>
+- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (68 minutes ago) <Bryce>
 - 7b375ac chore: (workflow): refine change application to be a single, self-executing block (16 hours ago) <Bryce>
 - 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (16 hours ago) <Bryce>
-- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (16 hours ago) <Bryce>
-- 6ba4d8f feat: (constructors): complete full implementation and add documentation (16 hours ago) <Bryce>
-- 841a854 test: (constructors): correct assertion for tag format (16 hours ago) <Bryce>
+- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (17 hours ago) <Bryce>
+- 6ba4d8f feat: (constructors): complete full implementation and add documentation (17 hours ago) <Bryce>
+- 841a854 test: (constructors): correct assertion for tag format (17 hours ago) <Bryce>
 - 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (17 hours ago) <Bryce>
 - 8e8566d test: (constructors): add failing test for named constructor calls (17 hours ago) <Bryce>
-- 684c247 test: (constructors): add test for parsing defined constructors (17 hours ago) <Bryce>
-- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (17 hours ago) <Bryce>
+- 684c247 test: (constructors): add test for parsing defined constructors (18 hours ago) <Bryce>
+- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (18 hours ago) <Bryce>
 - c627ebf docs: update roadmap (18 hours ago) <Bryce>
-- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (18 hours ago) <Bryce>
+- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (19 hours ago) <Bryce>
 - 8c9046a feat: script): add orphan detection to remove non-existent files (28 hours ago) <Bryce>
-- d403ce4 chore: (project): update charter with standard package structure rule (28 hours ago) <Bryce>
-- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (28 hours ago) <Bryce>
+- d403ce4 chore: (project): update charter with standard package structure rule (29 hours ago) <Bryce>
+- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (29 hours ago) <Bryce>
 - fece928 fix: (build): correct pyproject.toml package discovery (29 hours ago) <Bryce>
-- f7a58ce docs: (readme): create README.md with installation instructions (29 hours ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
