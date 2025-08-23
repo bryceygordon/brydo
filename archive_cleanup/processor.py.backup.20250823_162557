@@ -1,0 +1,264 @@
+# src/processor.py
+import logging, re
+from typing import List, Dict
+from datetime import date, datetime, time, timedelta
+from dateutil.rrule import rrulestr
+from otm.task import Task
+logger = logging.getLogger(__name__)
+class AliasProcessor:
+    def __init__(self, aliases: Dict):
+        self.aliases = aliases.get('aliases', []) if aliases else []
+        self.alias_map = {k: v for d in self.aliases for k, v in d.items()} if self.aliases else {}
+    def process(self, tasks: List[Task]):
+        if not self.alias_map: return
+        for task in tasks:
+            if task.recurrence and isinstance(task.recurrence, dict) and task.recurrence.get("rule") in self.alias_map:
+                key, exp = task.recurrence.get("rule"), self.alias_map[task.recurrence.get("rule")]
+                try: task.recurrence = dict(i.split("=") for i in exp.split(";"))
+                except ValueError: logger.warning(f"Invalid alias expansion: '{exp}'")
+class ConstructorProcessor:
+    def __init__(self, constructors_config: Dict):
+        self.constructors_config = constructors_config or {}
+
+    def process(self, tasks: List[Task]):
+        logger.info("Applying constructors...")
+        for const_task in [t for t in tasks if t.is_constructor]:
+            if const_task.tags or const_task.recurrence:
+                logger.debug(f"Processing inline constructor: '{const_task.description}'")
+                for child in const_task.children:
+                    for tag in const_task.tags:
+                        if tag not in child.tags: child.tags.append(tag)
+                    if const_task.recurrence and not child.recurrence: child.recurrence = const_task.recurrence.copy()
+            
+            constructor_name = const_task.description
+            if constructor_name in self.constructors_config:
+                logger.debug(f"Processing named constructor: '{constructor_name}'")
+                definition = self.constructors_config[constructor_name]
+                tags_to_apply = [t.strip('@') for t in definition.get('tags', '').split()]
+                str_to_prepend = definition.get('str')
+                recurrence_to_apply = {'freq': definition.get('freq')} if definition.get('freq') else None
+
+                for child in const_task.children:
+                    if str_to_prepend: child.description = f"{str_to_prepend} {child.description}"
+                    for tag in tags_to_apply:
+                        if tag and tag not in child.tags: child.tags.append(tag)
+                    if recurrence_to_apply and not child.recurrence: child.recurrence = recurrence_to_apply.copy()
+class RecurrenceProcessor:
+    def process(self, tasks: List[Task]) -> List[Task]:
+        new_tasks, today = [], date.today()
+        for ghost in [t for t in tasks if t.is_ghost and not t.is_completed]:
+            if not ghost.next_recurrence_date: self._set_initial_date(ghost)
+            if ghost.next_recurrence_date and ghost.next_recurrence_date <= today:
+                last_due = ghost.next_recurrence_date
+                while last_due <= today:
+                    new_tasks.append(self._spawn(ghost, due_date=last_due))
+                    next_due = self._calc_next(ghost, from_date=last_due)
+                    if next_due == last_due: break
+                    last_due = next_due
+                ghost.next_recurrence_date = last_due
+        return new_tasks
+    def _spawn(self, ghost: Task, due_date: date) -> Task:
+        return Task(raw_line=ghost.description, description=ghost.description, priority=ghost.priority, tags=ghost.tags.copy(), due_date=due_date, is_ghost=False)
+    def _set_initial_date(self, ghost: Task):
+        ghost.next_recurrence_date = self._calc_next(ghost, from_date=date.today())
+    def _calc_next(self, ghost: Task, from_date: date) -> date:
+        if not ghost.recurrence: return from_date + timedelta(days=9999)
+        rule_str = f"DTSTART:{from_date.strftime('%Y%m%d')}\nRRULE:{';'.join([f'{k.upper()}={v}' for k, v in ghost.recurrence.items()])}"
+        try:
+            next_dt = rrulestr(rule_str, ignoretz=True).after(datetime.combine(from_date, time(0, 0)))
+            return next_dt.date() if next_dt else from_date
+        except Exception: return from_date
+class NumberingProcessor:
+    def process(self, tasks: List[Task]):
+        used, num = {t.number for t in tasks if t.number}, 1
+        for task in tasks:
+            if not task.number and not task.is_ghost and not task.is_constructor:
+                while num in used: num += 1
+                task.number = num
+                used.add(num)
+class ProjectProcessor:
+    def process(self, tasks: List[Task]):
+        for task in tasks:
+            if task.children and any(not c.is_completed for c in task.children):
+                if "@@blocked" not in task.virtual_tags: task.virtual_tags.append("@@blocked")
+            if task.parent and not task.is_completed and not task.parent.is_constructor:
+                if "@@blocking" not in task.virtual_tags: task.virtual_tags.append("@@blocking")
+class StatusProcessor:
+    def process(self, tasks: List[Task]):
+        today = date.today()
+        for task in tasks:
+            if task.due_date:
+                if task.due_date < today: task.virtual_tags.append("@@overdue")
+                elif task.due_date == today: task.virtual_tags.append("@@due")
+                else: task.virtual_tags.append("@@upcoming")
+            if task.start_date and task.start_date > today: task.virtual_tags.append("@@notyet")
+            if task.description.startswith('w '):
+                task.virtual_tags.append("@@waiting")
+                task.description = task.description[2:]
+            if task.description.startswith('n '):
+                task.virtual_tags.append("@@no")
+                task.description = task.description[2:]
+
+class PostponeProcessor:
+    def __init__(self, defaults_config: Dict):
+        self.defaults = defaults_config or {}
+
+    def _parse_duration(self, duration_str: str) -> timedelta:
+        if not duration_str or not isinstance(duration_str, str):
+            return timedelta(days=0)
+        
+        match = re.match(r'(\d+)([dDwWmM])', duration_str)
+        if not match:
+            return timedelta(days=0)
+
+        num = int(match.group(1))
+        unit = match.group(2).lower()
+
+        if unit == 'd':
+            return timedelta(days=num)
+        elif unit == 'w':
+            return timedelta(weeks=num)
+        elif unit == 'm':
+            return timedelta(days=num * 30) # Approximation
+        return timedelta(days=0)
+
+    def process(self, tasks: List[Task]):
+        logger.info("Postponing tasks...")
+        default_duration_str = self.defaults.get('postpone', '0d')
+        default_duration = self._parse_duration(default_duration_str)
+
+        for task in tasks:
+            if not task.postpone_rule:
+                continue
+
+            duration = timedelta(days=0)
+            if task.postpone_rule == 'default':
+                duration = default_duration
+            else:
+                duration = self._parse_duration(task.postpone_rule)
+
+            if duration.days > 0:
+                base_date = task.due_date or date.today()
+                task.due_date = base_date + duration
+                logger.debug(f"Postponed '{task.description}' to {task.due_date}")
+
+            # Clear the rule and prefix after applying it
+            task.postpone_rule = None
+            if task.description.lower().startswith('p '):
+                 task.description = task.description[2:].strip()
+
+class GhostCreationProcessor:
+    """
+    Converts regular tasks with recurrence rules into ghost tasks.
+    Spawns immediate instances if due today or in the past.
+    Handles parent-child relationships properly.
+    """
+    
+    def process(self, tasks: List[Task]) -> List[Task]:
+        """Process tasks to convert recurring ones to ghosts."""
+        logger.info("Processing tasks for ghost creation...")
+        new_tasks = []
+        today = date.today()
+        
+        # Process in reverse to handle children before parents
+        for task in reversed(tasks):
+            # Skip if already a ghost, constructor, or has no recurrence
+            if (task.is_ghost or 
+                task.is_constructor or 
+                not task.recurrence or
+                (task.parent and task.parent.is_constructor)):
+                continue
+            
+            # Convert to ghost
+            logger.debug(f"Converting '{task.description}' to ghost task")
+            task.is_ghost = True
+            
+            # Handle children - they become part of the ghost template
+            if task.children:
+                logger.debug(f"Task has {len(task.children)} children that will spawn with it")
+                for child in task.children:
+                    child.is_ghost = True
+            
+            # Calculate when the first occurrence should be
+            next_date = self._calculate_next_date(task, today)
+            task.next_recurrence_date = next_date
+            
+            # If it's due today or overdue, spawn immediately
+            if next_date <= today:
+                logger.debug(f"Spawning immediate instance of '{task.description}'")
+                
+                # Handle multiple overdue instances (max 3)
+                spawn_count = 0
+                current_date = next_date
+                
+                while current_date <= today and spawn_count < 3:
+                    spawned = self._spawn_task_with_children(task, current_date)
+                    new_tasks.append(spawned)
+                    spawn_count += 1
+                    
+                    # Calculate next occurrence
+                    current_date = self._calculate_next_date(task, current_date + timedelta(days=1))
+                    if current_date == next_date:  # Prevent infinite loop
+                        break
+                
+                # Update ghost's next recurrence
+                task.next_recurrence_date = current_date
+        
+        return new_tasks
+    
+    def _calculate_next_date(self, task: Task, from_date: date) -> date:
+        """Calculate the next occurrence date for a recurring task."""
+        if not task.recurrence:
+            return from_date
+        
+        # Reuse logic from RecurrenceProcessor
+        rule_str = f"DTSTART:{from_date.strftime('%Y%m%d')}
+RRULE:{';'.join([f'{k.upper()}={v}' for k, v in task.recurrence.items()])}"
+        try:
+            next_dt = rrulestr(rule_str, ignoretz=True).after(datetime.combine(from_date - timedelta(days=1), time(0, 0)))
+            return next_dt.date() if next_dt else from_date
+        except Exception:
+            return from_date
+    
+    def _spawn_task_with_children(self, ghost: Task, spawn_date: date) -> Task:
+        """Spawn a new task instance from a ghost, including children."""
+        # Calculate date offset if ghost had original due date
+        date_offset = timedelta(days=0)
+        if ghost.due_date:
+            date_offset = spawn_date - ghost.due_date
+        
+        # Spawn the parent task
+        spawned = Task(
+            raw_line=ghost.raw_line,
+            description=ghost.description,
+            priority=ghost.priority,
+            tags=ghost.tags.copy(),
+            due_date=spawn_date,
+            creation_date=date.today(),
+            is_ghost=False,
+            indentation_level=ghost.indentation_level
+        )
+        
+        # Spawn children with adjusted dates
+        if ghost.children:
+            spawned.children = []
+            for ghost_child in ghost.children:
+                child_due = None
+                if ghost_child.due_date:
+                    # Adjust child date relative to parent
+                    child_due = ghost_child.due_date + date_offset
+                
+                spawned_child = Task(
+                    raw_line=ghost_child.raw_line,
+                    description=ghost_child.description,
+                    priority=ghost_child.priority,
+                    tags=ghost_child.tags.copy(),
+                    due_date=child_due,
+                    creation_date=date.today(),
+                    is_ghost=False,
+                    indentation_level=ghost_child.indentation_level,
+                    parent=spawned
+                )
+                spawned.children.append(spawned_child)
+        
+        return spawned

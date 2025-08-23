@@ -10,7 +10,7 @@ from typing import List, Optional
 from otm.config import Config
 from otm.lock import acquire_lock, release_lock
 from otm.parser import Parser
-from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor, PostponeProcessor
+from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor, PostponeProcessor, GhostCreationProcessor
 from otm.sorter import Sorter
 from otm.composer import Composer
 from otm.file_manager import FileManager
@@ -51,6 +51,7 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     processors = [
         AliasProcessor(config.aliases_config),
         ConstructorProcessor(config.constructors_config),
+        GhostCreationProcessor(),  # Convert recurring tasks to ghosts
         RecurrenceProcessor(),
         PostponeProcessor(config.defaults_config),
         NumberingProcessor(),
@@ -60,7 +61,7 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     
     all_tasks = tasks
     for processor in processors:
-        if isinstance(processor, RecurrenceProcessor):
+        if isinstance(processor, (RecurrenceProcessor, GhostCreationProcessor)):
             newly_spawned = processor.process(all_tasks)
             all_tasks.extend(newly_spawned)
         else:
@@ -123,10 +124,41 @@ def process_tasks(todo_filepath, backup=False):
         processed_tasks = get_tasks(todo_filepath)
         composer = Composer()
 
-        regular_tasks = [task for task in processed_tasks if not task.is_ghost and not task.is_constructor]
+        # Separate regular tasks and ghost tasks
+        regular_tasks = [task for task in processed_tasks 
+                        if not task.is_ghost and not task.is_constructor]
+        ghost_tasks = [task for task in processed_tasks 
+                      if task.is_ghost and not task.is_constructor]
         composed_todo_lines = composer.compose_lines(regular_tasks)
         
+        composed_ghost_lines = composer.compose_lines(ghost_tasks)
+        
         final_content = _read_and_replace_section(todo_filepath, composed_todo_lines, 'todo')
+        FileManager.atomic_write_raw(todo_filepath, final_content)
+        # Also update ghosts section
+        final_content = _read_and_replace_section(todo_filepath, composed_ghost_lines, 'ghosts')
+        FileManager.atomic_write_raw(todo_filepath, final_content)
+
+    except Exception as e:
+        logger.error(f"An unexpected critical error occurred: {e}", exc_info=True)
+        release_lock()
+        sys.exit(1)
+        # Separate different types of tasks
+        regular_tasks = [task for task in processed_tasks 
+                        if not task.is_ghost and not task.is_constructor]
+        ghost_tasks = [task for task in processed_tasks 
+                      if task.is_ghost and not task.is_constructor]
+        constructor_tasks = [task for task in processed_tasks 
+                           if task.is_constructor]
+        
+        # Compose lines for each section
+        composed_todo_lines = composer.compose_lines(regular_tasks)
+        composed_ghost_lines = composer.compose_lines(ghost_tasks)
+        
+        # Update both sections
+        final_content = _read_and_replace_section(todo_filepath, composed_todo_lines, 'todo')
+        final_content = _read_and_replace_section(todo_filepath, composed_ghost_lines, 'ghosts')
+        
         FileManager.atomic_write_raw(todo_filepath, final_content)
 
     except Exception as e:

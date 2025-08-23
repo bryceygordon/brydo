@@ -1,0 +1,25 @@
+--- a/src/otm/core.py
++++ b/src/otm/core.py
+@@ -114,11 +114,19 @@ def process_tasks(todo_filepath, backup=False):
+         processed_tasks = get_tasks(todo_filepath)
+         composer = Composer()
+ 
+-        regular_tasks = [task for task in processed_tasks if not task.is_ghost and not task.is_constructor]
++        # Separate regular tasks and ghost tasks
++        regular_tasks = [task for task in processed_tasks 
++                        if not task.is_ghost and not task.is_constructor]
++        ghost_tasks = [task for task in processed_tasks 
++                      if task.is_ghost and not task.is_constructor]
++        
+         composed_todo_lines = composer.compose_lines(regular_tasks)
++        composed_ghost_lines = composer.compose_lines(ghost_tasks)
+         
++        # Update both sections
+         final_content = _read_and_replace_section(todo_filepath, composed_todo_lines, 'todo')
+-        FileManager.atomic_write_raw(todo_filepath, final_content)
++        final_content = _read_and_replace_section(todo_filepath, composed_ghost_lines, 'ghosts')
++        
++        FileManager.atomic_write_raw(todo_filepath, final_content)
+ 
+     except Exception as e:
+         logger.error(f"An unexpected critical error occurred: {e}", exc_info=True)

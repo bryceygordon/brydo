@@ -30,7 +30,9 @@ def test_full_process_run(tmp_path, mocker):
     # Filter out the section markers so we only test the task content.
     task_lines_only = [
         line for line in final_content_lines
-        if line not in ["###---todo---###", "###---todo end---###"]
+        if (line.strip() and 
+            not line.startswith("###---") and
+            not line.endswith("---###"))
     ]
     
     expected_content = [

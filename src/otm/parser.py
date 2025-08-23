@@ -22,10 +22,23 @@ class Parser:
                 parent = parent_stack[-1]
                 parent.children.append(task); task.parent = parent
             parent_stack.append(task); tasks.append(task)
+            # Add @@ghost virtual tag to all ghost section tasks
+        if is_ghost:
+            for task in tasks:
+                if "@@ghost" not in task.virtual_tags:
+                    task.virtual_tags.append("@@ghost")
+        
         return tasks
     def _parse_line(self, raw_line: str, is_ghost: bool = False) -> Task:
         line, indent = raw_line.lstrip(' '), len(raw_line) - len(raw_line.lstrip(' '))
         line = line.strip()
+        
+        # Special handling for list-style items
+        original_stripped = line
+        if original_stripped.startswith('- '):
+            # Ensure list items have at least some indentation if they had none
+            if indent == 0:
+                indent = 4  # Treat top-level list items as indented
         
         line = re.sub(r'^[-\*\+]\s+', '', line)
 

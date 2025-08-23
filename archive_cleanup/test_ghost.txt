@@ -1,0 +1,7 @@
+###---todo---###
+Daily standup meeting r:freq=daily
+Weekly report r:freq=weekly
+Regular task without recurrence
+###---todo end---###
+###---ghosts---###
+###---ghosts end---###

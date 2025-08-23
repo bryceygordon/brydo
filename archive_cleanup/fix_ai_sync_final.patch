@@ -1,0 +1,86 @@
+--- a/ai_sync.py
++++ b/ai_sync.py
+@@ -204,13 +204,32 @@ class AISync:
+                 print(context[:500] + "...")
+                 
+             elif choice == '2':
+-                print("\nPaste the patch content (end with Ctrl-D on Unix or Ctrl-Z on Windows):")
+-                lines = []
+-                while True:
+-                    try:
+-                        lines.append(input())
+-                    except EOFError:
+-                        break
+-                patch_content = '\n'.join(lines)
++                input_method = input("Choose input method - (f)ile, (e)ditor, or (m)ultiline paste? ").lower()
++                
++                if input_method == 'f':
++                    filename = input("Enter patch filename: ").strip()
++                    try:
++                        with open(filename, 'r') as f:
++                            patch_content = f.read()
++                    except FileNotFoundError:
++                        print(f"❌ File {filename} not found")
++                        continue
++                elif input_method == 'e':
++                    # Create temp file and open in editor
++                    with tempfile.NamedTemporaryFile(mode='w', suffix='.patch', delete=False) as f:
++                        f.write("# Paste your patch here, save and exit\n")
++                        temp_file = f.name
++                    subprocess.run([os.environ.get('EDITOR', 'nano'), temp_file])
++                    with open(temp_file, 'r') as f:
++                        patch_content = f.read()
++                    os.unlink(temp_file)
++                else:  # multiline paste
++                    print("\nPaste the patch content, then type 'END' on a new line to finish:")
++                    lines = []
++                    while True:
++                        line = input()
++                        if line == 'END':
++                            break
++                        lines.append(line)
++                    patch_content = '\n'.join(lines)
+                 
+                 if self.apply_patch(patch_content):
+@@ -220,13 +239,32 @@ class AISync:
+                     
+             elif choice == '3':
+                 filepath = input("Enter file path: ").strip()
+-                print("\nPaste the file content (end with Ctrl-D on Unix or Ctrl-Z on Windows):")
+-                lines = []
+-                while True:
+-                    try:
+-                        lines.append(input())
+-                    except EOFError:
+-                        break
+-                content = '\n'.join(lines)
++                input_method = input("Choose input method - (f)ile, (e)ditor, or (m)ultiline paste? ").lower()
++                
++                if input_method == 'f':
++                    source_file = input("Enter source filename: ").strip()
++                    try:
++                        with open(source_file, 'r') as f:
++                            content = f.read()
++                    except FileNotFoundError:
++                        print(f"❌ File {source_file} not found")
++                        continue
++                elif input_method == 'e':
++                    # Create temp file and open in editor
++                    with tempfile.NamedTemporaryFile(mode='w', suffix='.tmp', delete=False) as f:
++                        f.write("# Enter file content here, save and exit\n")
++                        temp_file = f.name
++                    subprocess.run([os.environ.get('EDITOR', 'nano'), temp_file])
++                    with open(temp_file, 'r') as f:
++                        content = f.read()
++                    os.unlink(temp_file)
++                else:  # multiline paste
++                    print("\nPaste the file content, then type 'END' on a new line to finish:")
++                    lines = []
++                    while True:
++                        line = input()
++                        if line == 'END':
++                            break
++                        lines.append(line)
++                    content = '\n'.join(lines)
+                 
+                 if self.apply_file(filepath, content):

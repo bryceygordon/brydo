@@ -1,0 +1,45 @@
+--- a/ai_sync.py
++++ b/ai_sync.py
+@@ -235,13 +235,25 @@ class AISync:
+                 print(context[:500] + "...")
+                 
+             elif choice == '2':
+-                print("\nPaste the patch content (end with Ctrl-D on Unix or Ctrl-Z on Windows):")
+-                lines = []
+-                while True:
+-                    try:
+-                        lines.append(input())
+-                    except EOFError:
+-                        break
++                input_method = input("Choose input method - (f)ile, (e)ditor, or (m)ultiline paste? ").lower()
++                
++                if input_method == 'f':
++                    filename = input("Enter patch filename: ").strip()
++                    try:
++                        with open(filename, 'r') as f:
++                            patch_content = f.read()
++                    except FileNotFoundError:
++                        print(f"❌ File {filename} not found")
++                        continue
++                elif input_method == 'e':
++                    # Create temp file and open in editor
++                    with tempfile.NamedTemporaryFile(mode='w', suffix='.patch', delete=False) as f:
++                        f.write("# Paste your patch here, save and exit\n")
++                        temp_file = f.name
++                    subprocess.run([os.environ.get('EDITOR', 'nano'), temp_file])
++                    with open(temp_file, 'r') as f:
++                        patch_content = f.read()
++                    os.unlink(temp_file)
++                else:  # multiline paste
++                    print("\nPaste the patch content, then type 'END' on a new line to finish:")
++                    lines = []
++                    while True:
++                        line = input()
++                        if line == 'END':
++                            break
++                        lines.append(line)
+-                patch_content = '\n'.join(lines)
++                    patch_content = '\n'.join(lines)
+                 
+                 if self.apply_patch(patch_content):
+                     self.update_session_log("patch", "success")

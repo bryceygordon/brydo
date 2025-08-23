@@ -1,0 +1,17 @@
+--- a/src/otm/processor.py
++++ b/src/otm/processor.py
+@@ -212,8 +212,12 @@ class GhostCreationProcessor:
+         today = date.today()
+         
+         for task in tasks:
+-            # Skip if already a ghost, constructor, or has no recurrence
+-            if task.is_ghost or task.is_constructor or not task.recurrence:
++            # Skip if already a ghost, is a constructor, has no recurrence,
++            # or has a constructor parent (constructor children shouldn't become ghosts)
++            if (task.is_ghost or 
++                task.is_constructor or 
++                not task.recurrence or
++                (task.parent and task.parent.is_constructor)):
+                 continue
+             
+             # Convert to ghost
