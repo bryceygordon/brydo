@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""
+Implement missing Feature 7.2 functionality:
+1. Fix CascadeCompletionProcessor to add @completed tags
+2. Enhance ProjectProcessor to add @@project and @@child virtual tags
+"""
+import os
+import re
+
+def enhance_cascade_completion_processor():
+    """Fix the CascadeCompletionProcessor to properly add completion tags"""
+    
+    processor_file = "src/otm/processor.py"
+    
+    with open(processor_file, 'r') as f:
+        content = f.read()
+    
+    # Find the CascadeCompletionProcessor and fix the tag logic
+    if 'class CascadeCompletionProcessor:' in content:
+        # The issue is that we're checking if the tag is already in tags, but we need to handle it differently
+        
+        old_cascade_method = '''    def _cascade_completion(self, parent_task: Task, completion_tag: str):
+        """Recursively complete all children and add completion tag."""
+        for child in parent_task.children:
+            if not child.is_completed:
+                child.is_completed = True
+                if completion_tag not in child.tags:
+                    child.tags.append(completion_tag)
+                logger.debug(f"Cascaded completion to: {child.description}")
+            
+            # Recursively complete grandchildren
+            if child.children:
+                self._cascade_completion(child, completion_tag)'''
+
+        new_cascade_method = '''    def _cascade_completion(self, parent_task: Task, completion_tag: str):
+        """Recursively complete all children and add completion tag."""
+        for child in parent_task.children:
+            if not child.is_completed:
+                child.is_completed = True
+                # Always add the completion tag for cascaded completions
+                child.tags.append(completion_tag)
+                logger.debug(f"Cascaded completion to: {child.description}")
+            elif completion_tag not in child.tags:
+                # If already completed but missing the tag, add it
+                child.tags.append(completion_tag)
+            
+            # Recursively complete grandchildren
+            if child.children:
+                self._cascade_completion(child, completion_tag)'''
+
+        content = content.replace(old_cascade_method, new_cascade_method)
+        
+        # Also fix the main process method to handle already completed parents
+        old_process_method = '''    def process(self, tasks: List[Task]):
+        """Process tasks to cascade completion from parents to children."""
+        logger.info("Processing cascade completions...")
+        
+        today = date.today()
+        completion_tag = f"@completed({today.strftime('%Y-%m-%d')})"
+        
+        for task in tasks:
+            if task.is_completed and task.children:
+                # Cascade completion to all descendants
+                self._cascade_completion(task, completion_tag)'''
+
+        new_process_method = '''    def process(self, tasks: List[Task]):
+        """Process tasks to cascade completion from parents to children."""
+        logger.info("Processing cascade completions...")
+        
+        today = date.today()
+        completion_tag = f"@completed({today.strftime('%Y-%m-%d')})"
+        
+        for task in tasks:
+            if task.is_completed and task.children:
+                # Add completion tag to parent if it doesn't have it
+                if completion_tag not in task.tags:
+                    task.tags.append(completion_tag)
+                
+                # Cascade completion to all descendants
+                self._cascade_completion(task, completion_tag)'''
+
+        content = content.replace(old_process_method, new_process_method)
+    
+    with open(processor_file, 'w') as f:
+        f.write(content)
+    
+    print("✅ Enhanced CascadeCompletionProcessor to properly add completion tags")
+
+def enhance_project_processor():
+    """Enhance ProjectProcessor to add @@project and @@child virtual tags"""
+    
+    processor_file = "src/otm/processor.py"
+    
+    with open(processor_file, 'r') as f:
+        content = f.read()
+    
+    # Find the existing ProjectProcessor and enhance it
+    if 'class ProjectProcessor:' in content:
+        
+        # Find the existing process method
+        old_process_method_pattern = r'class ProjectProcessor:.*?def process\(self, tasks: List\[Task\]\):.*?(?=\nclass|\Z)'
+        
+        def enhance_process_method(match):
+            class_content = match.group(0)
+            
+            # Replace the entire ProjectProcessor with enhanced version
+            enhanced_processor = '''class ProjectProcessor:
+    def process(self, tasks: List[Task]):
+        for task in tasks:
+            # Existing blocked/blocking logic
+            if task.children and any(not c.is_completed for c in task.children):
+                if "@@blocked" not in task.virtual_tags: 
+                    task.virtual_tags.append("@@blocked")
+            if task.parent and not task.is_completed and not task.parent.is_constructor:
+                if "@@blocking" not in task.virtual_tags: 
+                    task.virtual_tags.append("@@blocking")
+            
+            # NEW: Add @@project virtual tag to parents with children
+            if task.children:
+                if "@@project" not in task.virtual_tags:
+                    task.virtual_tags.append("@@project")
+            
+            # NEW: Add @@child virtual tag to children (except constructor children)
+            if task.parent and not task.parent.is_constructor:
+                if "@@child" not in task.virtual_tags:
+                    task.virtual_tags.append("@@child")'''
+
+            return enhanced_processor
+        
+        content = re.sub(old_process_method_pattern, enhance_process_method, content, flags=re.DOTALL)
+    
+    with open(processor_file, 'w') as f:
+        f.write(content)
+    
+    print("✅ Enhanced ProjectProcessor to add @@project and @@child virtual tags")
+
+def verify_processor_integration():
+    """Verify that CascadeCompletionProcessor is properly integrated"""
+    
+    core_file = "src/otm/core.py"
+    
+    with open(core_file, 'r') as f:
+        content = f.read()
+    
+    # Make sure CascadeCompletionProcessor is in the right place in the pipeline
+    # It should run AFTER ProjectProcessor but BEFORE StatusProcessor
+    if 'CascadeCompletionProcessor()' in content:
+        # Check if it's in the right order
+        processor_order_pattern = r'processors = \[(.*?)\]'
+        match = re.search(processor_order_pattern, content, re.DOTALL)
+        
+        if match:
+            processor_list = match.group(1)
+            
+            # Ensure proper order: ProjectProcessor -> CascadeCompletion -> Status
+            if 'ProjectProcessor()' in processor_list and 'StatusProcessor()' in processor_list:
+                # Reorder if needed
+                lines = [line.strip() for line in processor_list.split('\n') if line.strip()]
+                
+                # Remove any existing CascadeCompletionProcessor
+                lines = [line for line in lines if 'CascadeCompletionProcessor' not in line]
+                
+                # Find ProjectProcessor and insert CascadeCompletion after it
+                new_lines = []
+                for i, line in enumerate(lines):
+                    new_lines.append(line)
+                    if 'ProjectProcessor()' in line:
+                        new_lines.append('        CascadeCompletionProcessor(),  # Feature 7.2: Cascade completion')
+                
+                # Reconstruct the processors list
+                new_processor_list = '\n        ' + ',\n        '.join(new_lines) + '\n    '
+                new_content = content.replace(processor_list, new_processor_list)
+                
+                with open(core_file, 'w') as f:
+                    f.write(new_content)
+                
+                print("✅ Verified CascadeCompletionProcessor integration order")
+    
+def main():
+    """Implement the missing Feature 7.2 functionality"""
+    print("🔧 Implementing missing Feature 7.2 functionality...")
+    
+    enhance_cascade_completion_processor()
+    enhance_project_processor()
+    verify_processor_integration()
+    
+    print("🎉 Feature 7.2 enhancements completed!")
+
+if __name__ == "__main__":
+    main()
+    
+    # Run the tests to see improvements
+    print("\n🧪 Testing the enhancements...")
+    os.system("pytest tests/test_project_management.py -xvs")

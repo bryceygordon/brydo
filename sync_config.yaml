@@ -52,6 +52,7 @@ files_to_embed:
 - tests/test_utils.py
 - commit.py
 - cleanup_and_fix.sh
+- tests/test_project_management.py
 files_to_ignore:
 - .venv
 - .git
@@ -178,3 +179,8 @@ files_to_ignore:
 - ai_scripts/archive/success/20250823_215858_update_20250823_215847.py
 - ai_scripts/archive/success/20250823_215956_update_20250823_215944.py
 - update_script.md
+- ai_scripts/archive/failed/20250823_220536_update_20250823_220437.py
+- ai_scripts/archive/success/20250823_220642_update_20250823_220437.py
+- ai_scripts/archive/success/20250823_220851_2
+- ai_scripts/archive/success/20250823_220915_update_20250823_220437.py
+- ai_scripts/archive/success/20250823_221012_update_20250823_220437.py

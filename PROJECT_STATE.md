@@ -893,8 +893,9 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 2aa1770 feat: fully ghost task implementation (1 second ago) <Bryce>
-- e6b25de chore: (workflow): adopt foolproof manual file update process (31 hours ago) <Bryce>
+- 7ce98a8 feat: project mananager 1 (1 second ago) <Bryce>
+- 5632b7a feat: fully ghost task implementation (12 minutes ago) <Bryce>
+- e6b25de chore: (workflow): adopt foolproof manual file update process (32 hours ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (32 hours ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (32 hours ago) <Bryce>
 - 8df08d7 feat: (parser): correctly convert mid-string tags to text (32 hours ago) <Bryce>
@@ -912,12 +913,189 @@ The last 20 commits to the repository.
 - f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (2 days ago) <Bryce>
 - 8c9046a feat: script): add orphan detection to remove non-existent files (3 days ago) <Bryce>
 - d403ce4 chore: (project): update charter with standard package structure rule (3 days ago) <Bryce>
-- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `tests/test_project_management.py`
+###--- START: tests/test_project_management.py ---###
+
+"""
+Tests for Feature 7.2: Intelligent Project Management
+- CascadeCompletionProcessor: Parent completion cascades to children
+- Enhanced ProjectProcessor: @@project and @@child virtual tags  
+- Recursive ghost spawning: Project ghosts spawn complete structure
+"""
+import pytest
+from datetime import date, timedelta
+from otm.core import process_tasks, get_tasks
+from otm.processor import CascadeCompletionProcessor, ProjectProcessor
+from otm.task import Task
+from tests.test_utils import (
+    assert_task_has_attributes,
+    create_task_with_defaults,
+    assert_file_has_section
+)
+
+class TestCascadeCompletion:
+    """Test cascade completion functionality"""
+    
+    def test_parent_completion_cascades_to_children(self, todo_file_factory, mocked_today):
+        """When a parent task is marked complete, all children should auto-complete."""
+        content = """###---todo---###
+1 Project Alpha
+    1.1 Design phase
+    1.2 Implementation phase
+        1.2.1 Backend work
+        1.2.2 Frontend work
+    1.3 Testing phase
+###---todo end---###"""
+        
+        todo_file = todo_file_factory(content)
+        
+        # Mark the parent task as complete by adding 'x ' prefix
+        with open(todo_file, 'r') as f:
+            current_content = f.read()
+        
+        # Simulate user marking parent complete
+        updated_content = current_content.replace('1 Project Alpha', 'x 1 Project Alpha')
+        
+        with open(todo_file, 'w') as f:
+            f.write(updated_content)
+        
+        # Process the file
+        process_tasks(str(todo_file))
+        
+        # All tasks should now be completed
+        tasks = get_tasks(str(todo_file))
+        project_alpha = next(t for t in tasks if "Project Alpha" in t.description)
+        
+        assert project_alpha.is_completed == True
+        
+        # All children and grandchildren should be completed
+        for child in project_alpha.children:
+            assert child.is_completed == True, f"Child '{child.description}' should be completed"
+            
+            # Check grandchildren too
+            for grandchild in child.children:
+                assert grandchild.is_completed == True, f"Grandchild '{grandchild.description}' should be completed"
+    
+    def test_cascade_completion_adds_completed_tag(self, todo_file_factory, mocked_today):
+        """Cascade completion should add @completed(YYYY-MM-DD) tag to all completed tasks."""
+        content = """###---todo---###
+x 1 Completed Project
+    1.1 Child task
+    1.2 Another child
+###---todo end---###"""
+        
+        todo_file = todo_file_factory(content)
+        process_tasks(str(todo_file))
+        
+        tasks = get_tasks(str(todo_file))
+        completed_tasks = [t for t in tasks if t.is_completed]
+        
+        # All completed tasks should have @completed tag with today's date
+        expected_tag = f"@completed({mocked_today.strftime('%Y-%m-%d')})"
+        
+        for task in completed_tasks:
+            assert expected_tag in task.tags or any(expected_tag in tag for tag in task.tags),                 f"Task '{task.description}' should have {expected_tag} tag"
+
+
+class TestProjectVirtualTags:
+    """Test @@project and @@child virtual tag assignment"""
+    
+    def test_parent_gets_project_virtual_tag(self, todo_file_factory, mocked_today):
+        """Tasks with children should get @@project virtual tag."""
+        content = """###---todo---###
+1 Main Project
+    1.1 Subtask one
+    1.2 Subtask two
+2 Standalone task
+###---todo end---###"""
+        
+        todo_file = todo_file_factory(content)
+        tasks = get_tasks(str(todo_file))
+        
+        main_project = next(t for t in tasks if "Main Project" in t.description)
+        standalone = next(t for t in tasks if "Standalone task" in t.description)
+        
+        assert "@@project" in main_project.virtual_tags
+        assert "@@project" not in standalone.virtual_tags
+    
+    def test_children_get_child_virtual_tag(self, todo_file_factory, mocked_today):
+        """Tasks with parents should get @@child virtual tag (except constructors)."""
+        content = """###---todo---###
+1 Parent Task
+    1.1 Child Task One
+    1.2 Child Task Two
+        1.2.1 Grandchild
+$ Constructor
+    Constructor child
+###---todo end---###"""
+        
+        todo_file = todo_file_factory(content)
+        tasks = get_tasks(str(todo_file))
+        
+        child_one = next(t for t in tasks if "Child Task One" in t.description)
+        child_two = next(t for t in tasks if "Child Task Two" in t.description)
+        grandchild = next(t for t in tasks if "Grandchild" in t.description)
+        constructor_child = next(t for t in tasks if "Constructor child" in t.description)
+        
+        assert "@@child" in child_one.virtual_tags
+        assert "@@child" in child_two.virtual_tags
+        assert "@@child" in grandchild.virtual_tags
+        
+        # Constructor children should NOT get @@child tag
+        assert "@@child" not in constructor_child.virtual_tags
+
+
+class TestDirectProcessorFunctionality:
+    """Test processors directly for precise behavior verification"""
+    
+    def test_cascade_completion_processor_directly(self):
+        """Test CascadeCompletionProcessor in isolation."""
+        # Create a parent with children
+        parent = create_task_with_defaults(
+            description="Parent task",
+            is_completed=True,  # Newly completed
+            number=1
+        )
+        
+        child1 = create_task_with_defaults(
+            description="Child 1", 
+            parent=parent,
+            number=2
+        )
+        
+        child2 = create_task_with_defaults(
+            description="Child 2",
+            parent=parent, 
+            number=3
+        )
+        
+        parent.children = [child1, child2]
+        
+        # Process with CascadeCompletionProcessor
+        processor = CascadeCompletionProcessor()
+        processor.process([parent, child1, child2])
+        
+        # Children should now be completed
+        assert child1.is_completed == True
+        assert child2.is_completed == True
+        
+        # Children should have completion tags
+        today_tag = f"@completed({date.today().strftime('%Y-%m-%d')})"
+        assert today_tag in child1.tags
+        assert today_tag in child2.tags
+
+
+if __name__ == "__main__":
+    pytest.main([__file__, "-xvs"])
+
+###--- END: tests/test_project_management.py ---###
+
 
 ### `cleanup_and_fix.sh`
 ###--- START: cleanup_and_fix.sh ---###
@@ -1139,8 +1317,9 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 2aa1770 feat: fully ghost task implementation (1 second ago) <Bryce>
-- e6b25de chore: (workflow): adopt foolproof manual file update process (31 hours ago) <Bryce>
+- 7ce98a8 feat: project mananager 1 (1 second ago) <Bryce>
+- 5632b7a feat: fully ghost task implementation (12 minutes ago) <Bryce>
+- e6b25de chore: (workflow): adopt foolproof manual file update process (32 hours ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (32 hours ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (32 hours ago) <Bryce>
 - 8df08d7 feat: (parser): correctly convert mid-string tags to text (32 hours ago) <Bryce>
@@ -1158,7 +1337,6 @@ The last 20 commits to the repository.
 - f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (2 days ago) <Bryce>
 - 8c9046a feat: script): add orphan detection to remove non-existent files (3 days ago) <Bryce>
 - d403ce4 chore: (project): update charter with standard package structure rule (3 days ago) <Bryce>
-- 6680e11 test: (e2e): update assertion to ignore section markers. also all tests have passed after majoy refactor (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -1262,23 +1440,27 @@ if __name__ == "__main__":
 {"session_id": "20250823_215734", "timestamp": "2025-08-23T21:57:44.789368", "action": "script:update_20250823_215734.py", "status": "success"}
 {"session_id": "20250823_215847", "timestamp": "2025-08-23T21:58:58.033462", "action": "script:update_20250823_215847.py", "status": "success"}
 {"session_id": "20250823_215944", "timestamp": "2025-08-23T21:59:56.801060", "action": "script:update_20250823_215944.py", "status": "success"}
+{"session_id": "20250823_220437", "timestamp": "2025-08-23T22:05:36.242909", "action": "script:update_20250823_220437.py", "status": "failed"}
+{"session_id": "20250823_220437", "timestamp": "2025-08-23T22:06:42.751844", "action": "script:update_20250823_220437.py", "status": "success"}
+{"session_id": "20250823_220437", "timestamp": "2025-08-23T22:08:51.327691", "action": "script:2", "status": "success"}
+{"session_id": "20250823_220437", "timestamp": "2025-08-23T22:09:15.498609", "action": "script:update_20250823_220437.py", "status": "success"}
+{"session_id": "20250823_220437", "timestamp": "2025-08-23T22:10:12.241813", "action": "script:update_20250823_220437.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
 ### `WORKING_SET.md`
 ###--- START: WORKING_SET.md ---###
 
-## Current Focus: Phase 7.3 - Automatic Ghost Task Creation
+## Current Focus: Feature 7.2 - Intelligent Project Management
+
+### Current Feature:
+CascadeCompletionProcessor and @@project/@@child virtual tags
 
 ### Active Files:
 - src/otm/processor.py
-- src/otm/core.py
-- tests/test_ghost_processor.py
+- tests/test_project_management.py
 
 ### Next Steps:
-- [ ] Implement GhostCreationProcessor to run during bd process
-- [ ] Find regular tasks with r: rules and move them to ghosts section
-- [ ] If recurrence is due today or in the past, spawn first task instance
 
 ###--- END: WORKING_SET.md ---###
 
@@ -2527,7 +2709,7 @@ from typing import List, Optional
 from otm.config import Config
 from otm.lock import acquire_lock, release_lock
 from otm.parser import Parser
-from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor, PostponeProcessor, GhostCreationProcessor
+from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor, PostponeProcessor, GhostCreationProcessor, CascadeCompletionProcessor
 from otm.sorter import Sorter
 from otm.composer import Composer
 from otm.file_manager import FileManager
@@ -2568,12 +2750,13 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     processors = [
         AliasProcessor(config.aliases_config),
         ConstructorProcessor(config.constructors_config),
-        GhostCreationProcessor(),  # Convert recurring tasks to ghosts
+        GhostCreationProcessor(),  # Convert recurring tasks to ghosts,
         RecurrenceProcessor(),
         PostponeProcessor(config.defaults_config),
         NumberingProcessor(),
         ProjectProcessor(),
-        StatusProcessor()
+                CascadeCompletionProcessor(),  # Feature 7.2: Cascade completion,
+        StatusProcessor(),
     ]
     
     all_tasks = tasks
@@ -2983,6 +3166,89 @@ from datetime import date, datetime, time, timedelta
 from dateutil.rrule import rrulestr
 from otm.task import Task
 logger = logging.getLogger(__name__)
+
+class CascadeCompletionProcessor:
+    """
+    When parent marked complete, cascade to all descendants.
+    Adds @completed(YYYY-MM-DD) tag to cascaded completions.
+    """
+    
+    def process(self, tasks: List[Task]):
+        """Process tasks to cascade completion from parents to children."""
+        logger.info("Processing cascade completions...")
+        
+        # Use date.today() which should be mocked in tests
+        today = date.today()
+        completion_tag = f"@completed({today.strftime('%Y-%m-%d')})"
+        logger.debug(f"Using completion tag: {completion_tag}")
+        
+        for task in tasks:
+            if task.is_completed and task.children:
+                logger.debug(f"Processing completed parent: {task.description}")
+                
+                # Add completion tag to parent if missing
+                if not any(completion_tag in str(tag) for tag in task.tags):
+                    task.tags.append(completion_tag)
+                    logger.debug(f"Added completion tag to parent: {task.description}")
+                
+                # Cascade completion to all descendants
+                self._cascade_completion(task, completion_tag)
+    
+    def _cascade_completion(self, parent_task: Task, completion_tag: str):
+        """Recursively complete all children and add completion tag."""
+        for child in parent_task.children:
+            if not child.is_completed:
+                child.is_completed = True
+                child.tags.append(completion_tag)
+                logger.debug(f"Cascaded completion to: {child.description}")
+            elif not any(completion_tag in str(tag) for tag in child.tags):
+                # Already completed but missing tag
+                child.tags.append(completion_tag)
+                logger.debug(f"Added completion tag to already completed: {child.description}")
+            
+            # Recursively handle grandchildren
+            if child.children:
+                self._cascade_completion(child, completion_tag)
+
+
+class CascadeCompletionProcessor:
+    """
+    When parent marked complete, cascade to all descendants.
+    Adds @completed(YYYY-MM-DD) tag to cascaded completions.
+    """
+    
+    def process(self, tasks: List[Task]):
+        """Process tasks to cascade completion from parents to children."""
+        logger.info("Processing cascade completions...")
+        
+        today = date.today()
+        completion_tag = f"@completed({today.strftime('%Y-%m-%d')})"
+        
+        for task in tasks:
+            if task.is_completed and task.children:
+                # Add completion tag to parent if it doesn't have it
+                if completion_tag not in task.tags:
+                    task.tags.append(completion_tag)
+                
+                # Cascade completion to all descendants
+                self._cascade_completion(task, completion_tag)
+    
+    def _cascade_completion(self, parent_task: Task, completion_tag: str):
+        """Recursively complete all children and add completion tag."""
+        for child in parent_task.children:
+            if not child.is_completed:
+                child.is_completed = True
+                # Always add the completion tag for cascaded completions
+                child.tags.append(completion_tag)
+                logger.debug(f"Cascaded completion to: {child.description}")
+            elif completion_tag not in child.tags:
+                # If already completed but missing the tag, add it
+                child.tags.append(completion_tag)
+            
+            # Recursively complete grandchildren
+            if child.children:
+                self._cascade_completion(child, completion_tag)
+
 class AliasProcessor:
     def __init__(self, aliases: Dict):
         self.aliases = aliases.get('aliases', []) if aliases else []
@@ -3057,10 +3323,26 @@ class NumberingProcessor:
 class ProjectProcessor:
     def process(self, tasks: List[Task]):
         for task in tasks:
+            # Original blocked/blocking logic
             if task.children and any(not c.is_completed for c in task.children):
-                if "@@blocked" not in task.virtual_tags: task.virtual_tags.append("@@blocked")
+                if "@@blocked" not in task.virtual_tags: 
+                    task.virtual_tags.append("@@blocked")
             if task.parent and not task.is_completed and not task.parent.is_constructor:
-                if "@@blocking" not in task.virtual_tags: task.virtual_tags.append("@@blocking")
+                if "@@blocking" not in task.virtual_tags: 
+                    task.virtual_tags.append("@@blocking")
+            
+            # Feature 7.2: Add @@project virtual tag to parents with children
+            if task.children:
+                if "@@project" not in task.virtual_tags:
+                    task.virtual_tags.append("@@project")
+                    logger.debug(f"Added @@project tag to: {task.description}")
+            
+            # Feature 7.2: Add @@child virtual tag to children (except constructor children)
+            if task.parent and not task.parent.is_constructor:
+                if "@@child" not in task.virtual_tags:
+                    task.virtual_tags.append("@@child")
+                    logger.debug(f"Added @@child tag to: {task.description}")
+
 class StatusProcessor:
     def process(self, tasks: List[Task]):
         today = date.today()

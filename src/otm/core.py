@@ -10,7 +10,7 @@ from typing import List, Optional
 from otm.config import Config
 from otm.lock import acquire_lock, release_lock
 from otm.parser import Parser
-from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor, PostponeProcessor, GhostCreationProcessor
+from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor, PostponeProcessor, GhostCreationProcessor, CascadeCompletionProcessor
 from otm.sorter import Sorter
 from otm.composer import Composer
 from otm.file_manager import FileManager
@@ -51,12 +51,13 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task
     processors = [
         AliasProcessor(config.aliases_config),
         ConstructorProcessor(config.constructors_config),
-        GhostCreationProcessor(),  # Convert recurring tasks to ghosts
+        GhostCreationProcessor(),  # Convert recurring tasks to ghosts,
         RecurrenceProcessor(),
         PostponeProcessor(config.defaults_config),
         NumberingProcessor(),
         ProjectProcessor(),
-        StatusProcessor()
+                CascadeCompletionProcessor(),  # Feature 7.2: Cascade completion,
+        StatusProcessor(),
     ]
     
     all_tasks = tasks

@@ -5,6 +5,89 @@ from datetime import date, datetime, time, timedelta
 from dateutil.rrule import rrulestr
 from otm.task import Task
 logger = logging.getLogger(__name__)
+
+class CascadeCompletionProcessor:
+    """
+    When parent marked complete, cascade to all descendants.
+    Adds @completed(YYYY-MM-DD) tag to cascaded completions.
+    """
+    
+    def process(self, tasks: List[Task]):
+        """Process tasks to cascade completion from parents to children."""
+        logger.info("Processing cascade completions...")
+        
+        # Use date.today() which should be mocked in tests
+        today = date.today()
+        completion_tag = f"@completed({today.strftime('%Y-%m-%d')})"
+        logger.debug(f"Using completion tag: {completion_tag}")
+        
+        for task in tasks:
+            if task.is_completed and task.children:
+                logger.debug(f"Processing completed parent: {task.description}")
+                
+                # Add completion tag to parent if missing
+                if not any(completion_tag in str(tag) for tag in task.tags):
+                    task.tags.append(completion_tag)
+                    logger.debug(f"Added completion tag to parent: {task.description}")
+                
+                # Cascade completion to all descendants
+                self._cascade_completion(task, completion_tag)
+    
+    def _cascade_completion(self, parent_task: Task, completion_tag: str):
+        """Recursively complete all children and add completion tag."""
+        for child in parent_task.children:
+            if not child.is_completed:
+                child.is_completed = True
+                child.tags.append(completion_tag)
+                logger.debug(f"Cascaded completion to: {child.description}")
+            elif not any(completion_tag in str(tag) for tag in child.tags):
+                # Already completed but missing tag
+                child.tags.append(completion_tag)
+                logger.debug(f"Added completion tag to already completed: {child.description}")
+            
+            # Recursively handle grandchildren
+            if child.children:
+                self._cascade_completion(child, completion_tag)
+
+
+class CascadeCompletionProcessor:
+    """
+    When parent marked complete, cascade to all descendants.
+    Adds @completed(YYYY-MM-DD) tag to cascaded completions.
+    """
+    
+    def process(self, tasks: List[Task]):
+        """Process tasks to cascade completion from parents to children."""
+        logger.info("Processing cascade completions...")
+        
+        today = date.today()
+        completion_tag = f"@completed({today.strftime('%Y-%m-%d')})"
+        
+        for task in tasks:
+            if task.is_completed and task.children:
+                # Add completion tag to parent if it doesn't have it
+                if completion_tag not in task.tags:
+                    task.tags.append(completion_tag)
+                
+                # Cascade completion to all descendants
+                self._cascade_completion(task, completion_tag)
+    
+    def _cascade_completion(self, parent_task: Task, completion_tag: str):
+        """Recursively complete all children and add completion tag."""
+        for child in parent_task.children:
+            if not child.is_completed:
+                child.is_completed = True
+                # Always add the completion tag for cascaded completions
+                child.tags.append(completion_tag)
+                logger.debug(f"Cascaded completion to: {child.description}")
+            elif completion_tag not in child.tags:
+                # If already completed but missing the tag, add it
+                child.tags.append(completion_tag)
+            
+            # Recursively complete grandchildren
+            if child.children:
+                self._cascade_completion(child, completion_tag)
+
 class AliasProcessor:
     def __init__(self, aliases: Dict):
         self.aliases = aliases.get('aliases', []) if aliases else []
@@ -79,10 +162,26 @@ class NumberingProcessor:
 class ProjectProcessor:
     def process(self, tasks: List[Task]):
         for task in tasks:
+            # Original blocked/blocking logic
             if task.children and any(not c.is_completed for c in task.children):
-                if "@@blocked" not in task.virtual_tags: task.virtual_tags.append("@@blocked")
+                if "@@blocked" not in task.virtual_tags: 
+                    task.virtual_tags.append("@@blocked")
             if task.parent and not task.is_completed and not task.parent.is_constructor:
-                if "@@blocking" not in task.virtual_tags: task.virtual_tags.append("@@blocking")
+                if "@@blocking" not in task.virtual_tags: 
+                    task.virtual_tags.append("@@blocking")
+            
+            # Feature 7.2: Add @@project virtual tag to parents with children
+            if task.children:
+                if "@@project" not in task.virtual_tags:
+                    task.virtual_tags.append("@@project")
+                    logger.debug(f"Added @@project tag to: {task.description}")
+            
+            # Feature 7.2: Add @@child virtual tag to children (except constructor children)
+            if task.parent and not task.parent.is_constructor:
+                if "@@child" not in task.virtual_tags:
+                    task.virtual_tags.append("@@child")
+                    logger.debug(f"Added @@child tag to: {task.description}")
+
 class StatusProcessor:
     def process(self, tasks: List[Task]):
         today = date.today()
