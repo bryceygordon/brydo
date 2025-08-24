@@ -54,6 +54,8 @@ files_to_embed:
 - tests/test_segregation_archiving.py
 - src/otm/filter.py
 - tests/test_display_system.py
+- src/otm/query.py
+- tests/test_query_engine.py
 files_to_ignore:
 - .venv
 - .git
@@ -282,3 +284,5 @@ files_to_ignore:
 - ai_scripts/archive/success/20250824_140652_update_20250824_134539.py
 - ai_scripts/archive/success/20250824_140735_update_20250824_134539.py
 - ai_scripts/archive/success/20250824_140820_update_20250824_134539.py
+- ai_scripts/archive/success/20250824_202229_update_20250824_202023.py
+- ai_scripts/archive/success/20250824_202416_update_20250824_202023.py

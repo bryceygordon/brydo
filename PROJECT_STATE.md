@@ -935,11 +935,12 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 45ee341 feat: feat(display): implement advanced display system (0 seconds ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (38 minutes ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (40 minutes ago) <Bryce>
-- c64336b feat: project mananager 1 (16 hours ago) <Bryce>
-- 5632b7a feat: fully ghost task implementation (16 hours ago) <Bryce>
+- 9c4d6f4 feat: sql like query parsing (1 second ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (6 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (7 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (7 hours ago) <Bryce>
+- c64336b feat: project mananager 1 (22 hours ago) <Bryce>
+- 5632b7a feat: fully ghost task implementation (22 hours ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (2 days ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (2 days ago) <Bryce>
@@ -954,12 +955,488 @@ The last 20 commits to the repository.
 - 8e8566d test: (constructors): add failing test for named constructor calls (3 days ago) <Bryce>
 - 684c247 test: (constructors): add test for parsing defined constructors (3 days ago) <Bryce>
 - d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (3 days ago) <Bryce>
-- c627ebf docs: update roadmap (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `src/otm/query.py`
+###--- START: src/otm/query.py ---###
+
+"""
+Query Engine for Brydo Task Manager
+
+Provides SQL-like query parsing and execution functionality for filtering tasks.
+Supports WHERE clauses with AND/OR logic, LIKE/REGEX patterns, and date ranges.
+"""
+
+import re
+from datetime import datetime, date
+from typing import List, Dict, Any, Union
+from dataclasses import dataclass
+from otm.task import Task
+
+
+@dataclass
+class QueryCondition:
+    """Represents a single condition in a WHERE clause."""
+    field: str
+    operator: str  
+    value: Any
+
+
+@dataclass
+class QueryAST:
+    """Abstract Syntax Tree representation of a parsed query."""
+    where_clause: Union['AndCondition', 'OrCondition', 'NotCondition', 'QueryCondition', None] = None
+
+
+@dataclass
+class AndCondition:
+    """Represents an AND condition between two sub-conditions."""
+    left: Any
+    right: Any
+
+
+@dataclass
+class OrCondition:
+    """Represents an OR condition between two sub-conditions."""
+    left: Any
+    right: Any
+
+
+@dataclass
+class NotCondition:
+    """Represents a NOT condition wrapping another condition."""
+    condition: Any
+
+
+class QueryParser:
+    """
+    Parses SQL-like query syntax into an Abstract Syntax Tree.
+    
+    Supported syntax:
+    - WHERE field = 'value'
+    - WHERE field > number
+    - WHERE field LIKE '%pattern%'
+    - WHERE field REGEX 'pattern'
+    - WHERE condition AND condition
+    - WHERE condition OR condition
+    - WHERE NOT condition
+    """
+    
+    OPERATORS = ['=', '>', '<', '>=', '<=', '!=', 'LIKE', 'REGEX', 'IN']
+    LOGICAL_OPERATORS = ['AND', 'OR', 'NOT']
+    
+    def __init__(self):
+        self.tokens = []
+        self.position = 0
+
+    def parse(self, query_string: str) -> QueryAST:
+        """
+        Parse a query string into a QueryAST.
+        
+        Args:
+            query_string: SQL-like query string (e.g., "WHERE tag = 'work'")
+            
+        Returns:
+            QueryAST object representing the parsed query
+        """
+        # Tokenize the query
+        self.tokens = self._tokenize(query_string)
+        self.position = 0
+        
+        # Parse the WHERE clause
+        if not self.tokens or self.tokens[0].upper() != 'WHERE':
+            raise ValueError("Query must start with WHERE")
+        
+        self.position = 1  # Skip 'WHERE'
+        where_clause = self._parse_condition()
+        
+        return QueryAST(where_clause=where_clause)
+
+    def _tokenize(self, query_string: str) -> List[str]:
+        """
+        Tokenize the query string into individual components.
+        
+        Handles quoted strings and preserves operators.
+        """
+        # Use regex to split while preserving quoted strings
+        pattern = r"('[^']*'|\S+)"
+        tokens = re.findall(pattern, query_string)
+        return tokens
+
+    def _parse_condition(self) -> Any:
+        """Parse a condition, handling AND/OR precedence."""
+        left = self._parse_primary_condition()
+        
+        while self.position < len(self.tokens):
+            token = self.tokens[self.position].upper()
+            
+            if token == 'AND':
+                self.position += 1
+                right = self._parse_primary_condition()
+                left = AndCondition(left=left, right=right)
+            elif token == 'OR':
+                self.position += 1
+                right = self._parse_primary_condition()
+                left = OrCondition(left=left, right=right)
+            else:
+                break
+        
+        return left
+
+    def _parse_primary_condition(self) -> Any:
+        """Parse a primary condition (field operator value) or NOT condition."""
+        if self.position >= len(self.tokens):
+            raise ValueError("Unexpected end of query")
+        
+        token = self.tokens[self.position].upper()
+        
+        if token == 'NOT':
+            self.position += 1
+            condition = self._parse_primary_condition()
+            return NotCondition(condition=condition)
+        
+        # Parse field operator value
+        if self.position + 2 >= len(self.tokens):
+            raise ValueError("Incomplete condition")
+        
+        field = self.tokens[self.position].lower()
+        operator = self.tokens[self.position + 1].upper()
+        value_token = self.tokens[self.position + 2]
+        
+        # Remove quotes from string values
+        if value_token.startswith("'") and value_token.endswith("'"):
+            value = value_token[1:-1]
+        else:
+            # Try to convert to number
+            try:
+                value = int(value_token)
+            except ValueError:
+                try:
+                    value = float(value_token)
+                except ValueError:
+                    value = value_token
+        
+        self.position += 3
+        return QueryCondition(field=field, operator=operator, value=value)
+
+
+class QueryExecutor:
+    """
+    Executes parsed queries against lists of tasks.
+    
+    Handles various field types and operators for flexible task filtering.
+    """
+
+    def execute(self, query_ast: QueryAST, tasks: List[Task]) -> List[Task]:
+        """
+        Execute a parsed query against a list of tasks.
+        
+        Args:
+            query_ast: Parsed query structure
+            tasks: List of tasks to filter
+            
+        Returns:
+            Filtered list of tasks matching the query
+        """
+        if not query_ast.where_clause:
+            return tasks
+        
+        return [task for task in tasks if self._evaluate_condition(query_ast.where_clause, task)]
+
+    def _evaluate_condition(self, condition: Any, task: Task) -> bool:
+        """Evaluate a condition against a single task."""
+        if isinstance(condition, QueryCondition):
+            return self._evaluate_query_condition(condition, task)
+        elif isinstance(condition, AndCondition):
+            return (self._evaluate_condition(condition.left, task) and 
+                   self._evaluate_condition(condition.right, task))
+        elif isinstance(condition, OrCondition):
+            return (self._evaluate_condition(condition.left, task) or 
+                   self._evaluate_condition(condition.right, task))
+        elif isinstance(condition, NotCondition):
+            return not self._evaluate_condition(condition.condition, task)
+        else:
+            raise ValueError(f"Unknown condition type: {type(condition)}")
+
+    def _evaluate_query_condition(self, condition: QueryCondition, task: Task) -> bool:
+        """Evaluate a single field-operator-value condition."""
+        field_value = self._get_field_value(task, condition.field)
+        
+        if condition.operator == '=':
+            if condition.field == 'tag':
+                # Special handling for tags - check if tag is in task's tags
+                return condition.value in (task.tags or [])
+            return field_value == condition.value
+        elif condition.operator == '!=':
+            return field_value != condition.value
+        elif condition.operator == '>':
+            return self._safe_compare(field_value, condition.value, lambda a, b: a > b)
+        elif condition.operator == '<':
+            return self._safe_compare(field_value, condition.value, lambda a, b: a < b)
+        elif condition.operator == '>=':
+            return self._safe_compare(field_value, condition.value, lambda a, b: a >= b)
+        elif condition.operator == '<=':
+            return self._safe_compare(field_value, condition.value, lambda a, b: a <= b)
+        elif condition.operator == 'LIKE':
+            if field_value is None:
+                return False
+            # Convert SQL LIKE pattern to regex
+            pattern = condition.value.replace('%', '.*').replace('_', '.')
+            return bool(re.search(pattern, str(field_value), re.IGNORECASE))
+        elif condition.operator == 'REGEX':
+            if field_value is None:
+                return False
+            return bool(re.search(condition.value, str(field_value)))
+        else:
+            raise ValueError(f"Unsupported operator: {condition.operator}")
+
+    def _get_field_value(self, task: Task, field: str) -> Any:
+        """Get the value of a field from a task."""
+        if field == 'tag':
+            return task.tags
+        elif field == 'description':
+            return task.description
+        elif field == 'priority':
+            return task.priority
+        elif field == 'due_date':
+            return task.due_date
+        elif field == 'creation_date':
+            return task.creation_date
+        elif field == 'start_date':
+            return task.start_date
+        elif field == 'completed':
+            return task.is_completed
+        elif field == 'number':
+            return task.number
+        else:
+            # Check virtual tags
+            if hasattr(task, 'virtual_tags') and task.virtual_tags:
+                if field == 'virtual_tag':
+                    return task.virtual_tags
+            return None
+
+    def _safe_compare(self, a: Any, b: Any, compare_fn) -> bool:
+        """Safely compare two values, handling None and type mismatches."""
+        if a is None or b is None:
+            return False
+        
+        try:
+            return compare_fn(a, b)
+        except (TypeError, ValueError):
+            return False
+
+    def match_date_range(self, task_date: date, range_spec: str) -> bool:
+        """
+        Handle date range matching for special keywords.
+        
+        Supports: 'today', 'tomorrow', 'yesterday', 'thisweek', 'overdue', etc.
+        """
+        if task_date is None:
+            return False
+        
+        today = date.today()
+        
+        if range_spec.lower() == 'today':
+            return task_date == today
+        elif range_spec.lower() == 'tomorrow':
+            from datetime import timedelta
+            return task_date == today + timedelta(days=1)
+        elif range_spec.lower() == 'yesterday':
+            from datetime import timedelta
+            return task_date == today - timedelta(days=1)
+        elif range_spec.lower() == 'overdue':
+            return task_date < today
+        else:
+            # Try to parse as a date
+            try:
+                target_date = datetime.strptime(range_spec, '%Y-%m-%d').date()
+                return task_date == target_date
+            except ValueError:
+                return False
+
+###--- END: src/otm/query.py ---###
+
+### `tests/test_query_engine.py`
+###--- START: tests/test_query_engine.py ---###
+
+"""
+Tests for Feature 7.5: Query Engine Implementation
+- Query Parser
+- Query Executor  
+- Saved Queries
+- CLI Integration
+"""
+import pytest
+from otm.query import QueryParser, QueryExecutor
+from otm.task import Task
+
+
+class TestQueryParser:
+    """Tests the SQL-like query parsing functionality."""
+
+    def test_parses_simple_tag_query(self):
+        """
+        The QueryParser should parse a simple tag equality query.
+        
+        Example: "WHERE tag = 'work'" should create an AST that can
+        be used to filter tasks with the 'work' tag.
+        """
+        parser = QueryParser()
+        query_ast = parser.parse("WHERE tag = 'work'")
+        
+        # Verify basic structure exists
+        assert query_ast is not None
+        assert hasattr(query_ast, 'where_clause')
+        assert query_ast.where_clause is not None
+
+    def test_parses_and_condition(self):
+        """
+        The parser should handle AND conditions between multiple criteria.
+        """
+        parser = QueryParser()
+        query_ast = parser.parse("WHERE tag = 'work' AND priority > 2")
+        
+        assert query_ast is not None
+        assert hasattr(query_ast, 'where_clause')
+        # The where_clause should contain information about the AND condition
+
+    def test_parses_like_operator(self):
+        """
+        The parser should handle LIKE operations for fuzzy text matching.
+        """
+        parser = QueryParser()
+        query_ast = parser.parse("WHERE description LIKE '%meeting%'")
+        
+        assert query_ast is not None
+        assert hasattr(query_ast, 'where_clause')
+
+    def test_parses_regex_operator(self):
+        """
+        The parser should handle REGEX operations for pattern matching.
+        """
+        parser = QueryParser()
+        query_ast = parser.parse("WHERE description REGEX 'project.*alpha'")
+        
+        assert query_ast is not None
+        assert hasattr(query_ast, 'where_clause')
+
+    def test_parses_date_range_query(self):
+        """
+        The parser should handle date range queries with special keywords.
+        """
+        parser = QueryParser()
+        query_ast = parser.parse("WHERE due_date = 'today'")
+        
+        assert query_ast is not None
+        assert hasattr(query_ast, 'where_clause')
+
+
+class TestQueryExecutor:
+    """Tests the query execution against task lists."""
+    
+    @pytest.fixture
+    def sample_tasks(self):
+        """Provides a list of tasks for query testing."""
+        return [
+            Task(raw_line="Work task @work p:3", description="Work task", 
+                 tags=['work'], priority=3),
+            Task(raw_line="Home task @home p:1", description="Home task", 
+                 tags=['home'], priority=1),
+            Task(raw_line="Meeting about project alpha", description="Meeting about project alpha"),
+            Task(raw_line="Urgent work item @work p:4", description="Urgent work item", 
+                 tags=['work'], priority=4)
+        ]
+
+    def test_executes_simple_tag_filter(self, sample_tasks):
+        """
+        The QueryExecutor should filter tasks based on tag equality.
+        """
+        parser = QueryParser()
+        executor = QueryExecutor()
+        
+        query_ast = parser.parse("WHERE tag = 'work'")
+        results = executor.execute(query_ast, sample_tasks)
+        
+        # Should return only tasks with 'work' tag
+        assert len(results) == 2
+        descriptions = {task.description for task in results}
+        assert "Work task" in descriptions
+        assert "Urgent work item" in descriptions
+
+    def test_executes_priority_comparison(self, sample_tasks):
+        """
+        The QueryExecutor should handle numeric comparisons like priority > N.
+        """
+        parser = QueryParser()
+        executor = QueryExecutor()
+        
+        query_ast = parser.parse("WHERE priority > 2")
+        results = executor.execute(query_ast, sample_tasks)
+        
+        # Should return tasks with priority 3 and 4
+        assert len(results) == 2
+        priorities = {task.priority for task in results}
+        assert 3 in priorities
+        assert 4 in priorities
+
+    def test_executes_and_condition(self, sample_tasks):
+        """
+        The QueryExecutor should handle AND conditions between criteria.
+        """
+        parser = QueryParser()
+        executor = QueryExecutor()
+        
+        query_ast = parser.parse("WHERE tag = 'work' AND priority > 3")
+        results = executor.execute(query_ast, sample_tasks)
+        
+        # Should return only the urgent work item (priority 4)
+        assert len(results) == 1
+        assert results[0].description == "Urgent work item"
+
+    def test_executes_like_pattern(self, sample_tasks):
+        """
+        The QueryExecutor should handle LIKE patterns for fuzzy matching.
+        """
+        parser = QueryParser()
+        executor = QueryExecutor()
+        
+        query_ast = parser.parse("WHERE description LIKE '%project%'")
+        results = executor.execute(query_ast, sample_tasks)
+        
+        # Should find the task mentioning "project alpha"
+        assert len(results) == 1
+        assert "project alpha" in results[0].description
+
+
+class TestSavedQueries:
+    """Tests the saved query functionality."""
+
+    def test_saved_query_loading_placeholder(self):
+        """
+        Placeholder test for saved query functionality.
+        This will be implemented after the basic parser/executor.
+        """
+        # TODO: Implement saved query tests once config integration is ready
+        pass
+
+
+class TestCLIIntegration:
+    """Tests CLI integration for query commands."""
+
+    def test_cli_integration_placeholder(self):
+        """
+        Placeholder test for CLI integration.
+        This will be implemented after the core query functionality.
+        """
+        # TODO: Implement CLI integration tests
+        pass
+
+###--- END: tests/test_query_engine.py ---###
+
 
 ### `src/otm/filter.py`
 ###--- START: src/otm/filter.py ---###
@@ -1976,11 +2453,12 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 45ee341 feat: feat(display): implement advanced display system (0 seconds ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (38 minutes ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (40 minutes ago) <Bryce>
-- c64336b feat: project mananager 1 (16 hours ago) <Bryce>
-- 5632b7a feat: fully ghost task implementation (16 hours ago) <Bryce>
+- 9c4d6f4 feat: sql like query parsing (1 second ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (6 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (7 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (7 hours ago) <Bryce>
+- c64336b feat: project mananager 1 (22 hours ago) <Bryce>
+- 5632b7a feat: fully ghost task implementation (22 hours ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (2 days ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (2 days ago) <Bryce>
@@ -1995,7 +2473,6 @@ The last 20 commits to the repository.
 - 8e8566d test: (constructors): add failing test for named constructor calls (3 days ago) <Bryce>
 - 684c247 test: (constructors): add test for parsing defined constructors (3 days ago) <Bryce>
 - d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (3 days ago) <Bryce>
-- c627ebf docs: update roadmap (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -2173,6 +2650,8 @@ if __name__ == "__main__":
 {"session_id": "20250824_134539", "timestamp": "2025-08-24T14:06:52.470456", "action": "script:update_20250824_134539.py", "status": "success"}
 {"session_id": "20250824_134539", "timestamp": "2025-08-24T14:07:35.493083", "action": "script:update_20250824_134539.py", "status": "success"}
 {"session_id": "20250824_134539", "timestamp": "2025-08-24T14:08:20.989155", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:22:29.814998", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:24:16.455607", "action": "script:update_20250824_202023.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
