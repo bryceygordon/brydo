@@ -15,6 +15,7 @@ from otm.sorter import Sorter
 from otm.composer import Composer
 from otm.file_manager import FileManager
 from otm.task import Task
+from otm.validator import TaskValidator
 
 logger = logging.getLogger(__name__)
 
@@ -104,6 +105,26 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None, archive: boo
     config = Config(filepath=todo_filepath)
     parser = Parser()
     tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw, config.no_raw)
+    
+    # Feature 7.6: Task validation and error handling
+    validation_enabled = config.defaults_config.get('validation_enabled', True)
+    if validation_enabled:
+        strict_mode = config.defaults_config.get('strict_mode', False)
+        validator = TaskValidator(strict_mode=strict_mode)
+        logger.info(f"Before validation: {len(tasks)} tasks")
+        tasks = validator.validate_tasks(tasks)
+        logger.info(f"After validation: {len(tasks)} tasks")
+        
+        if validator.has_errors():
+            error_count = len(validator.get_errors())
+            logger.info(f"Validated tasks: {error_count} errors found and marked")
+            
+            # Debug: Log details about marked tasks
+            invalid_tasks = [t for t in tasks if "@@invalid" in t.virtual_tags]
+            logger.info(f"Tasks marked as invalid: {len(invalid_tasks)}")
+            for task in invalid_tasks:
+                logger.info(f"  Invalid task: '{task.description}' - tags: {task.virtual_tags}")
+    
     processors = [
         AliasProcessor(config.aliases_config),
         ConstructorProcessor(config.constructors_config),

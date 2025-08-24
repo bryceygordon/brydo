@@ -56,6 +56,9 @@ files_to_embed:
 - tests/test_display_system.py
 - src/otm/query.py
 - tests/test_query_engine.py
+- src/otm/validator.py
+- tests/test_error_handling.py
+- tests/test_validator_integration.py
 files_to_ignore:
 - .venv
 - .git
@@ -296,3 +299,8 @@ files_to_ignore:
 - ai_scripts/archive/success/20250824_204008_update_20250824_202023.py
 - ai_scripts/archive/success/20250824_204526_update_20250824_202023.py
 - ai_scripts/archive/success/20250824_204641_update_20250824_202023.py
+- ai_scripts/archive/success/20250824_205207_update_20250824_202023.py
+- ai_scripts/archive/success/20250824_210122_update_20250824_202023.py
+- ai_scripts/archive/success/20250824_210259_update_20250824_202023.py
+- ai_scripts/archive/success/20250824_210415_update_20250824_202023.py
+- ai_scripts/archive/success/20250824_210558_update_20250824_202023.py

@@ -935,11 +935,12 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- fd417be feat: Query Engine Implementation (1 second ago) <Bryce>
-- d82aebe feat: sql like query parsing (23 minutes ago) <Bryce>
+- daf6bd0 feat: Feature 7.6 - Error Handling & Recovery (1 second ago) <Bryce>
+- d78e3f6 feat: Query Engine Implementation (20 minutes ago) <Bryce>
+- d82aebe feat: sql like query parsing (42 minutes ago) <Bryce>
 - 9432a15 feat: feat(display): implement advanced display system (7 hours ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (7 hours ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (7 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (8 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (8 hours ago) <Bryce>
 - c64336b feat: project mananager 1 (23 hours ago) <Bryce>
 - 5632b7a feat: fully ghost task implementation (23 hours ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
@@ -954,12 +955,780 @@ The last 20 commits to the repository.
 - 841a854 test: (constructors): correct assertion for tag format (3 days ago) <Bryce>
 - 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (3 days ago) <Bryce>
 - 8e8566d test: (constructors): add failing test for named constructor calls (3 days ago) <Bryce>
-- 684c247 test: (constructors): add test for parsing defined constructors (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `src/otm/validator.py`
+###--- START: src/otm/validator.py ---###
+
+"""
+Task validation system for error handling and recovery.
+
+Validates task format and marks invalid tasks with @@invalid tag and error descriptions.
+Supports strict and lenient validation modes.
+"""
+
+import logging
+import re
+from datetime import datetime, date
+from typing import List, Dict, Optional, Tuple
+from otm.task import Task
+
+logger = logging.getLogger(__name__)
+
+
+class ValidationError:
+    """Represents a validation error with details."""
+    
+    def __init__(self, error_type: str, message: str, line_number: Optional[int] = None):
+        self.error_type = error_type
+        self.message = message
+        self.line_number = line_number
+    
+    def __str__(self):
+        line_info = f" (line {self.line_number})" if self.line_number else ""
+        return f"{self.error_type}: {self.message}{line_info}"
+
+
+class TaskValidator:
+    """
+    Validates task format and marks invalid tasks.
+    
+    Checks for valid date formats, priority values, tag syntax, and recurrence rules.
+    Can operate in strict or lenient mode.
+    """
+    
+    def __init__(self, strict_mode: bool = False):
+        """
+        Initialize validator.
+        
+        Args:
+            strict_mode: If True, enforces strict validation rules
+        """
+        self.strict_mode = strict_mode
+        self.validation_errors = []
+    
+    def validate_tasks(self, tasks: List[Task]) -> List[Task]:
+        """
+        Validate a list of tasks and mark invalid ones.
+        
+        Args:
+            tasks: List of tasks to validate
+            
+        Returns:
+            List of tasks with invalid ones marked with @@invalid tag
+        """
+        self.validation_errors = []
+        
+        for i, task in enumerate(tasks):
+            errors = self.validate_task(task, line_number=i+1)
+            
+            if errors:
+                # Mark task as invalid
+                task = self.mark_invalid(task, errors)
+                tasks[i] = task
+                self.validation_errors.extend(errors)
+        
+        if self.validation_errors:
+            logger.warning(f"Found {len(self.validation_errors)} validation errors")
+            for error in self.validation_errors:
+                logger.warning(str(error))
+        
+        return tasks
+    
+    def validate_task(self, task: Task, line_number: Optional[int] = None) -> List[ValidationError]:
+        """
+        Validate a single task and return list of errors.
+        
+        Args:
+            task: Task to validate
+            line_number: Optional line number for error reporting
+            
+        Returns:
+            List of ValidationError objects
+        """
+        errors = []
+        
+        # Validate dates
+        date_errors = self._validate_dates(task, line_number)
+        errors.extend(date_errors)
+        
+        # Validate priority
+        priority_errors = self._validate_priority(task, line_number)
+        errors.extend(priority_errors)
+        
+        # Validate tags
+        tag_errors = self._validate_tags(task, line_number)
+        errors.extend(tag_errors)
+        
+        # Validate recurrence rules
+        recurrence_errors = self._validate_recurrence(task, line_number)
+        errors.extend(recurrence_errors)
+        
+        # Validate description
+        description_errors = self._validate_description(task, line_number)
+        errors.extend(description_errors)
+        
+        return errors
+    
+    def _validate_dates(self, task: Task, line_number: Optional[int]) -> List[ValidationError]:
+        """Validate date fields."""
+        errors = []
+        
+        # Check date format and logical consistency
+        if task.due_date and task.start_date:
+            if task.due_date < task.start_date:
+                errors.append(ValidationError(
+                    "DATE_LOGIC", 
+                    f"Due date ({task.due_date}) is before start date ({task.start_date})",
+                    line_number
+                ))
+        
+        if task.creation_date and task.due_date:
+            if task.creation_date > task.due_date and self.strict_mode:
+                errors.append(ValidationError(
+                    "DATE_LOGIC",
+                    f"Creation date ({task.creation_date}) is after due date ({task.due_date})",
+                    line_number
+                ))
+        
+        return errors
+    
+    def _validate_priority(self, task: Task, line_number: Optional[int]) -> List[ValidationError]:
+        """Validate priority field."""
+        errors = []
+        
+        if task.priority < 0 or task.priority > 5:
+            errors.append(ValidationError(
+                "PRIORITY_RANGE",
+                f"Priority {task.priority} is outside valid range (0-5)",
+                line_number
+            ))
+        
+        return errors
+    
+    def _validate_tags(self, task: Task, line_number: Optional[int]) -> List[ValidationError]:
+        """Validate tag format."""
+        errors = []
+        
+        # Check for invalid tag characters
+        if task.tags:
+            for tag in task.tags:
+                if not re.match(r'^[a-zA-Z0-9_-]+$', tag):
+                    errors.append(ValidationError(
+                        "TAG_FORMAT",
+                        f"Tag '@{tag}' contains invalid characters (only letters, numbers, _, - allowed)",
+                        line_number
+                    ))
+                
+                if len(tag) > 50:  # Reasonable tag length limit
+                    errors.append(ValidationError(
+                        "TAG_LENGTH",
+                        f"Tag '@{tag}' is too long (max 50 characters)",
+                        line_number
+                    ))
+        
+        return errors
+    
+    def _validate_recurrence(self, task: Task, line_number: Optional[int]) -> List[ValidationError]:
+        """Validate recurrence rules."""
+        errors = []
+        
+        if task.recurrence:
+            # Check for valid recurrence format
+            if isinstance(task.recurrence, dict):
+                valid_keys = {'rule', 'interval', 'unit', 'count', 'until'}
+                invalid_keys = set(task.recurrence.keys()) - valid_keys
+                
+                if invalid_keys:
+                    errors.append(ValidationError(
+                        "RECURRENCE_FORMAT",
+                        f"Invalid recurrence keys: {list(invalid_keys)}",
+                        line_number
+                    ))
+                
+                # Validate interval if present
+                if 'interval' in task.recurrence:
+                    try:
+                        interval = int(task.recurrence['interval'])
+                        if interval <= 0:
+                            errors.append(ValidationError(
+                                "RECURRENCE_INTERVAL",
+                                "Recurrence interval must be positive",
+                                line_number
+                            ))
+                    except ValueError:
+                        errors.append(ValidationError(
+                            "RECURRENCE_INTERVAL",
+                            f"Invalid recurrence interval: {task.recurrence['interval']}",
+                            line_number
+                        ))
+        
+        return errors
+    
+    def _validate_description(self, task: Task, line_number: Optional[int]) -> List[ValidationError]:
+        """Validate task description."""
+        errors = []
+        
+        if not task.description or not task.description.strip():
+            errors.append(ValidationError(
+                "EMPTY_DESCRIPTION",
+                "Task has empty description",
+                line_number
+            ))
+        
+        if self.strict_mode and len(task.description) > 200:
+            errors.append(ValidationError(
+                "DESCRIPTION_LENGTH",
+                f"Description too long ({len(task.description)} chars, max 200 in strict mode)",
+                line_number
+            ))
+        
+        return errors
+    
+    def mark_invalid(self, task: Task, errors: List[ValidationError]) -> Task:
+        """
+        Mark a task as invalid by adding @@invalid tag and error description.
+        
+        Args:
+            task: Task to mark as invalid
+            errors: List of validation errors
+            
+        Returns:
+            Modified task with @@invalid tag and error information
+        """
+        # Add @@invalid virtual tag
+        if "@@invalid" not in task.virtual_tags:
+            task.virtual_tags.append("@@invalid")
+        
+        # Create error summary for description
+        error_summary = "; ".join([error.message for error in errors])
+        
+        # Add error details to task (could be stored in a custom field)
+        # For now, we'll add it as a special tag
+        error_tag = f"@@error({error_summary[:50]}...)" if len(error_summary) > 50 else f"@@error({error_summary})"
+        if not any(tag.startswith("@@error(") for tag in task.virtual_tags):
+            task.virtual_tags.append(error_tag)
+        
+        return task
+    
+    def has_errors(self) -> bool:
+        """Check if any validation errors were found."""
+        return len(self.validation_errors) > 0
+    
+    def get_errors(self) -> List[ValidationError]:
+        """Get list of all validation errors."""
+        return self.validation_errors.copy()
+    
+    def get_error_summary(self) -> Dict[str, int]:
+        """Get summary of error types and counts."""
+        summary = {}
+        for error in self.validation_errors:
+            summary[error.error_type] = summary.get(error.error_type, 0) + 1
+        return summary
+
+###--- END: src/otm/validator.py ---###
+
+### `tests/test_error_handling.py`
+###--- START: tests/test_error_handling.py ---###
+
+"""
+Tests for Feature 7.6: Error Handling & Recovery
+- Task Validation
+- Strict/Lenient Modes
+- Error Recovery
+- Invalid Task Marking
+"""
+import pytest
+from datetime import date, timedelta
+from otm.validator import TaskValidator, ValidationError
+from otm.task import Task
+
+
+class TestTaskValidator:
+    """Tests the task validation system."""
+
+    def test_validator_creates_without_errors(self):
+        """TaskValidator should initialize properly in both modes."""
+        lenient_validator = TaskValidator(strict_mode=False)
+        strict_validator = TaskValidator(strict_mode=True)
+        
+        assert lenient_validator.strict_mode is False
+        assert strict_validator.strict_mode is True
+
+    def test_valid_task_passes_validation(self):
+        """A properly formatted task should pass validation."""
+        task = Task(
+            raw_line="Valid task @work p:2 d:2025-12-31",
+            description="Valid task",
+            tags=['work'],
+            priority=2,
+            due_date=date(2025, 12, 31)
+        )
+        
+        validator = TaskValidator()
+        errors = validator.validate_task(task)
+        
+        assert len(errors) == 0
+
+    def test_invalid_priority_detected(self):
+        """Tasks with invalid priority should be detected."""
+        task = Task(
+            raw_line="Task with bad priority",
+            description="Task with bad priority",
+            priority=10  # Invalid: outside 0-5 range
+        )
+        
+        validator = TaskValidator()
+        errors = validator.validate_task(task)
+        
+        assert len(errors) == 1
+        assert errors[0].error_type == "PRIORITY_RANGE"
+        assert "10" in errors[0].message
+
+    def test_date_logic_validation(self):
+        """Tasks with illogical dates should be detected."""
+        task = Task(
+            raw_line="Task with bad dates",
+            description="Task with bad dates",
+            start_date=date(2025, 12, 31),
+            due_date=date(2025, 1, 1)  # Due before start
+        )
+        
+        validator = TaskValidator()
+        errors = validator.validate_task(task)
+        
+        assert len(errors) == 1
+        assert errors[0].error_type == "DATE_LOGIC"
+        assert "before start date" in errors[0].message
+
+    def test_invalid_tag_characters(self):
+        """Tags with invalid characters should be detected."""
+        task = Task(
+            raw_line="Task with bad tag @invalid!tag",
+            description="Task with bad tag",
+            tags=['invalid!tag']  # Invalid: contains !
+        )
+        
+        validator = TaskValidator()
+        errors = validator.validate_task(task)
+        
+        assert len(errors) == 1
+        assert errors[0].error_type == "TAG_FORMAT"
+        assert "invalid!tag" in errors[0].message
+
+    def test_empty_description_detected(self):
+        """Tasks with empty descriptions should be detected."""
+        task = Task(
+            raw_line="   ",
+            description="",
+            priority=1
+        )
+        
+        validator = TaskValidator()
+        errors = validator.validate_task(task)
+        
+        assert len(errors) == 1
+        assert errors[0].error_type == "EMPTY_DESCRIPTION"
+
+    def test_mark_invalid_adds_tags(self):
+        """Invalid tasks should be marked with @@invalid tag."""
+        task = Task(
+            raw_line="Invalid task",
+            description="Invalid task",
+            priority=10  # Invalid
+        )
+        
+        validator = TaskValidator()
+        errors = validator.validate_task(task)
+        marked_task = validator.mark_invalid(task, errors)
+        
+        assert "@@invalid" in marked_task.virtual_tags
+        assert any(tag.startswith("@@error(") for tag in marked_task.virtual_tags)
+
+    def test_strict_mode_more_restrictive(self):
+        """Strict mode should catch more errors than lenient mode."""
+        long_description = "x" * 250  # Very long description
+        task = Task(
+            raw_line=long_description,
+            description=long_description
+        )
+        
+        lenient_validator = TaskValidator(strict_mode=False)
+        strict_validator = TaskValidator(strict_mode=True)
+        
+        lenient_errors = lenient_validator.validate_task(task)
+        strict_errors = strict_validator.validate_task(task)
+        
+        assert len(strict_errors) > len(lenient_errors)
+
+    def test_validate_tasks_processes_list(self):
+        """validate_tasks should process a list and mark invalid ones."""
+        tasks = [
+            Task(raw_line="Good task", description="Good task"),
+            Task(raw_line="Bad priority", description="Bad priority", priority=10),
+            Task(raw_line="Another good task", description="Another good task")
+        ]
+        
+        validator = TaskValidator()
+        result_tasks = validator.validate_tasks(tasks)
+        
+        # Should have same number of tasks
+        assert len(result_tasks) == 3
+        
+        # Second task should be marked invalid
+        assert "@@invalid" not in result_tasks[0].virtual_tags
+        assert "@@invalid" in result_tasks[1].virtual_tags
+        assert "@@invalid" not in result_tasks[2].virtual_tags
+        
+        # Should have error summary
+        assert validator.has_errors()
+        assert len(validator.get_errors()) == 1
+
+    def test_error_summary_counts(self):
+        """Validator should provide error summary with counts."""
+        tasks = [
+            Task(raw_line="", description="", priority=10),  # Empty desc + bad priority
+            Task(raw_line="Bad tag", description="Bad tag", tags=['bad@tag']),  # Bad tag
+            Task(raw_line="Another bad priority", description="Test", priority=-1)  # Bad priority
+        ]
+        
+        validator = TaskValidator()
+        validator.validate_tasks(tasks)
+        
+        summary = validator.get_error_summary()
+        
+        assert summary["PRIORITY_RANGE"] == 2  # Two priority errors
+        assert summary["EMPTY_DESCRIPTION"] == 1  # One empty description
+        assert summary["TAG_FORMAT"] == 1  # One bad tag
+
+
+class TestErrorRecovery:
+    """Tests error recovery mechanisms."""
+
+    def test_invalid_tasks_dont_crash_processing(self):
+        """Invalid tasks should be marked but not crash the system."""
+        # This would be tested with integration to core.py
+        # For now, just test that validation doesn't raise exceptions
+        
+        invalid_tasks = [
+            Task(raw_line="", description=""),  # Empty
+            Task(raw_line="Bad", description="Bad", priority=999),  # Bad priority
+            Task(raw_line="Dates", description="Dates", 
+                 start_date=date(2025, 12, 31), due_date=date(2025, 1, 1))  # Bad dates
+        ]
+        
+        validator = TaskValidator()
+        
+        # Should not raise exception
+        try:
+            validated_tasks = validator.validate_tasks(invalid_tasks)
+            assert len(validated_tasks) == 3  # All tasks preserved
+            assert all("@@invalid" in task.virtual_tags for task in validated_tasks)
+        except Exception as e:
+            pytest.fail(f"Validation raised unexpected exception: {e}")
+
+
+class TestValidationConfiguration:
+    """Tests validation configuration options."""
+
+    def test_validation_can_be_disabled(self):
+        """Validation should be configurable."""
+        # This would test integration with config
+        # For now, just test validator behavior
+        
+        task_with_error = Task(
+            raw_line="Bad task",
+            description="Bad task", 
+            priority=10
+        )
+        
+        # Lenient mode should still catch critical errors
+        validator = TaskValidator(strict_mode=False)
+        errors = validator.validate_task(task_with_error)
+        
+        assert len(errors) == 1  # Should still catch priority error
+
+    def test_error_reporting_is_clear(self):
+        """Error messages should be clear and actionable."""
+        task = Task(
+            raw_line="Task @bad!tag p:10",
+            description="Task",
+            tags=['bad!tag'],
+            priority=10
+        )
+        
+        validator = TaskValidator()
+        errors = validator.validate_task(task, line_number=42)
+        
+        assert len(errors) == 2
+        
+        # Check error messages are informative
+        priority_error = [e for e in errors if e.error_type == "PRIORITY_RANGE"][0]
+        tag_error = [e for e in errors if e.error_type == "TAG_FORMAT"][0]
+        
+        assert "10" in priority_error.message
+        assert "0-5" in priority_error.message
+        assert "bad!tag" in tag_error.message
+        assert priority_error.line_number == 42
+
+###--- END: tests/test_error_handling.py ---###
+
+### `tests/test_validator_integration.py`
+###--- START: tests/test_validator_integration.py ---###
+
+"""
+Tests for Feature 7.6 Integration: TaskValidator Core Integration
+- Integration with core.py processing pipeline
+- CLI validation commands
+- Error recovery in real scenarios
+"""
+import pytest
+import tempfile
+import os
+from pathlib import Path
+from otm.config import Config
+from otm.core import process_tasks, get_tasks
+from otm.validator import TaskValidator
+
+
+class TestValidatorIntegration:
+    """Tests TaskValidator integration with core processing."""
+
+    def test_invalid_tasks_marked_during_processing(self, tmp_path):
+        """Invalid tasks should be marked @@invalid during core processing."""
+        # Create a todo.txt with some invalid tasks
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Valid task @work p:2
+Invalid priority task p:10
+Another valid task @home
+Task with bad tag @invalid!tag
+###---todo end---###
+
+###---ghosts---###
+###---ghosts end---###
+
+###---default values---###
+strict_mode: false
+validation_enabled: true
+###---default values end---###
+"""
+        todo_file.write_text(todo_content)
+        
+        # Process tasks - should not crash
+        process_tasks(str(todo_file))
+        
+        # Get tasks to check results
+        tasks = get_tasks(str(todo_file))
+        
+        # Should have marked invalid tasks
+        invalid_tasks = [t for t in tasks if "@@invalid" in t.virtual_tags]
+        valid_tasks = [t for t in tasks if "@@invalid" not in t.virtual_tags]
+        
+        assert len(invalid_tasks) == 2  # Priority 10 and bad tag
+        assert len(valid_tasks) == 2    # Two valid tasks
+        
+        # Check specific error marking
+        priority_invalid = next(t for t in invalid_tasks if "priority" in t.description.lower())
+        tag_invalid = next(t for t in invalid_tasks if "bad tag" in t.description.lower())
+        
+        assert "@@invalid" in priority_invalid.virtual_tags
+        assert "@@invalid" in tag_invalid.virtual_tags
+        
+        # Should have error details
+        assert any("@@error(" in tag for tag in priority_invalid.virtual_tags)
+        assert any("@@error(" in tag for tag in tag_invalid.virtual_tags)
+
+    def test_validation_respects_strict_mode_config(self, tmp_path):
+        """Validation should use strict_mode from config."""
+        todo_file = tmp_path / "todo.txt"
+        
+        # Long description that only fails in strict mode
+        long_desc = "x" * 250
+        
+        todo_content = f"""###---todo---###
+{long_desc}
+Valid short task
+###---todo end---###
+
+###---ghosts---###
+###---ghosts end---###
+
+###---default values---###
+strict_mode: true
+validation_enabled: true
+###---default values end---###
+"""
+        todo_file.write_text(todo_content)
+        
+        # Process with strict mode
+        process_tasks(str(todo_file))
+        tasks = get_tasks(str(todo_file))
+        
+        # Long task should be marked invalid in strict mode
+        long_task = next(t for t in tasks if len(t.description) > 200)
+        assert "@@invalid" in long_task.virtual_tags
+
+    def test_validation_can_be_disabled_via_config(self, tmp_path):
+        """Validation can be completely disabled via config."""
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Task with invalid priority p:10
+###---todo end---###
+
+###---ghosts---###
+###---ghosts end---###
+
+###---default values---###
+strict_mode: false
+validation_enabled: false
+###---default values end---###
+"""
+        todo_file.write_text(todo_content)
+        
+        # Process with validation disabled
+        process_tasks(str(todo_file))
+        tasks = get_tasks(str(todo_file))
+        
+        # No tasks should be marked invalid
+        invalid_tasks = [t for t in tasks if "@@invalid" in t.virtual_tags]
+        assert len(invalid_tasks) == 0
+
+    def test_processor_pipeline_continues_with_invalid_tasks(self, tmp_path):
+        """Processing pipeline should continue even with invalid tasks."""
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+1. Valid parent task @project
+  1.1 Valid child task
+  1.2 Invalid child p:15
+2. Another invalid p:99
+Valid standalone task
+###---todo end---###
+
+###---ghosts---###
+###---ghosts end---###
+
+###---default values---###
+strict_mode: false
+validation_enabled: true
+###---default values end---###
+"""
+        todo_file.write_text(todo_content)
+        
+        # Should process without crashing
+        process_tasks(str(todo_file))
+        tasks = get_tasks(str(todo_file))
+        
+        # Should have proper mix of valid/invalid
+        invalid_tasks = [t for t in tasks if "@@invalid" in t.virtual_tags]
+        valid_tasks = [t for t in tasks if "@@invalid" not in t.virtual_tags]
+        
+        assert len(invalid_tasks) == 2  # Two invalid priorities
+        assert len(valid_tasks) >= 3    # At least 3 valid tasks
+        
+        # Check that invalid tasks have proper error information
+        for invalid_task in invalid_tasks:
+            assert "@@invalid" in invalid_task.virtual_tags
+            assert any("@@error(" in tag for tag in invalid_task.virtual_tags)
+        
+        # Processing should continue - valid tasks should still be processed normally
+        # The specific project hierarchy behavior depends on the exact processor implementation
+        # Let's check that we have some valid tasks that aren't marked invalid
+        standalone_valid = [t for t in valid_tasks if "Valid" in t.description and "standalone" in t.description]
+        assert len(standalone_valid) >= 1  # Should have the standalone valid task
+
+
+class TestCLIValidation:
+    """Tests CLI validation commands."""
+
+    def test_validate_command_checks_tasks(self, tmp_path):
+        """bd validate command should check tasks and report errors."""
+        # This test will be implemented once CLI commands are added
+        pytest.skip("CLI validation commands not yet implemented")
+
+    def test_validate_fix_provides_interactive_fixing(self, tmp_path):
+        """bd validate --fix should provide interactive error fixing."""
+        # This test will be implemented once CLI commands are added  
+        pytest.skip("CLI validation commands not yet implemented")
+
+    def test_validate_strict_uses_strict_mode(self, tmp_path):
+        """bd validate --strict should override config strict_mode."""
+        # This test will be implemented once CLI commands are added
+        pytest.skip("CLI validation commands not yet implemented")
+
+
+class TestErrorReporting:
+    """Tests error reporting and user experience."""
+
+    def test_validation_errors_logged_appropriately(self, tmp_path, caplog):
+        """Validation errors should be logged with appropriate levels."""
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Invalid task p:10
+Another invalid @bad!tag
+###---todo end---###
+
+###---ghosts---###
+###---ghosts end---###
+
+###---default values---###
+strict_mode: false
+validation_enabled: true
+###---default values end---###
+"""
+        todo_file.write_text(todo_content)
+        
+        with caplog.at_level("WARNING"):
+            process_tasks(str(todo_file))
+        
+        # Should have logged validation warnings
+        warning_messages = [record.message for record in caplog.records if record.levelname == "WARNING"]
+        validation_warnings = [msg for msg in warning_messages if "validation errors" in msg.lower()]
+        
+        assert len(validation_warnings) > 0
+
+    def test_error_summary_available_for_reporting(self, tmp_path):
+        """Error summary should be available for user reporting."""
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Bad priority 1 p:10
+Bad priority 2 p:15  
+Bad tag @invalid!
+###---todo end---###
+
+###---ghosts---###
+###---ghosts end---###
+
+###---default values---###
+strict_mode: false
+validation_enabled: true
+###---default values end---###
+"""
+        todo_file.write_text(todo_content)
+        
+        # Process and check that we can get error summaries
+        process_tasks(str(todo_file))
+        
+        # This test validates the error summary functionality
+        # The actual implementation will need to expose error summaries
+        # through the processing pipeline
+        
+        tasks = get_tasks(str(todo_file))
+        invalid_tasks = [t for t in tasks if "@@invalid" in t.virtual_tags]
+        
+        # Should be able to categorize errors from the marked tasks
+        priority_errors = sum(1 for t in invalid_tasks if "priority" in str(t.virtual_tags).lower())
+        tag_errors = sum(1 for t in invalid_tasks if "tag" in str(t.virtual_tags).lower())
+        
+        assert priority_errors == 2
+        assert tag_errors == 1
+
+###--- END: tests/test_validator_integration.py ---###
+
 
 ### `src/otm/query.py`
 ###--- START: src/otm/query.py ---###
@@ -2849,11 +3618,12 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- fd417be feat: Query Engine Implementation (1 second ago) <Bryce>
-- d82aebe feat: sql like query parsing (23 minutes ago) <Bryce>
+- daf6bd0 feat: Feature 7.6 - Error Handling & Recovery (1 second ago) <Bryce>
+- d78e3f6 feat: Query Engine Implementation (20 minutes ago) <Bryce>
+- d82aebe feat: sql like query parsing (42 minutes ago) <Bryce>
 - 9432a15 feat: feat(display): implement advanced display system (7 hours ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (7 hours ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (7 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (8 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (8 hours ago) <Bryce>
 - c64336b feat: project mananager 1 (23 hours ago) <Bryce>
 - 5632b7a feat: fully ghost task implementation (23 hours ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
@@ -2868,7 +3638,6 @@ The last 20 commits to the repository.
 - 841a854 test: (constructors): correct assertion for tag format (3 days ago) <Bryce>
 - 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (3 days ago) <Bryce>
 - 8e8566d test: (constructors): add failing test for named constructor calls (3 days ago) <Bryce>
-- 684c247 test: (constructors): add test for parsing defined constructors (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -3058,21 +3827,27 @@ if __name__ == "__main__":
 {"session_id": "20250824_202023", "timestamp": "2025-08-24T20:41:36.392702", "action": "script:update_20250824_202023.py", "status": "failed"}
 {"session_id": "20250824_202023", "timestamp": "2025-08-24T20:45:26.599189", "action": "script:update_20250824_202023.py", "status": "success"}
 {"session_id": "20250824_202023", "timestamp": "2025-08-24T20:46:41.631970", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:52:07.411717", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T21:01:22.947070", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T21:02:59.235866", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T21:04:15.739626", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T21:05:58.630255", "action": "script:update_20250824_202023.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
 ### `WORKING_SET.md`
 ###--- START: WORKING_SET.md ---###
 
-## Current Focus: Current Focus: Feature 7.5 - Query Engine Implementation (Continued)
+## Current Focus: Feature 7.6 - Error Handling & Recovery
 
 ### Current Feature:
-CLI Integration - Adding `bd query` command for query execution
+Task validation with @@invalid marking and recovery mechanisms
 
 ### Active Files:
-- src/otm/cli.py
-- tests/test_query_engine.py
-- tests/test_cli.py
+- src/otm/validator.py
+- src/otm/config.py
+- src/otm/core.py
+- tests/test_error_handling.py
 
 ### Next Steps:
 
@@ -4438,6 +5213,7 @@ from otm.sorter import Sorter
 from otm.composer import Composer
 from otm.file_manager import FileManager
 from otm.task import Task
+from otm.validator import TaskValidator
 
 logger = logging.getLogger(__name__)
 
@@ -4527,6 +5303,26 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None, archive: boo
     config = Config(filepath=todo_filepath)
     parser = Parser()
     tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw, config.no_raw)
+    
+    # Feature 7.6: Task validation and error handling
+    validation_enabled = config.defaults_config.get('validation_enabled', True)
+    if validation_enabled:
+        strict_mode = config.defaults_config.get('strict_mode', False)
+        validator = TaskValidator(strict_mode=strict_mode)
+        logger.info(f"Before validation: {len(tasks)} tasks")
+        tasks = validator.validate_tasks(tasks)
+        logger.info(f"After validation: {len(tasks)} tasks")
+        
+        if validator.has_errors():
+            error_count = len(validator.get_errors())
+            logger.info(f"Validated tasks: {error_count} errors found and marked")
+            
+            # Debug: Log details about marked tasks
+            invalid_tasks = [t for t in tasks if "@@invalid" in t.virtual_tags]
+            logger.info(f"Tasks marked as invalid: {len(invalid_tasks)}")
+            for task in invalid_tasks:
+                logger.info(f"  Invalid task: '{task.description}' - tags: {task.virtual_tags}")
+    
     processors = [
         AliasProcessor(config.aliases_config),
         ConstructorProcessor(config.constructors_config),
