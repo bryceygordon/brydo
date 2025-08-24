@@ -291,3 +291,153 @@ class QueryExecutor:
                 return task_date == target_date
             except ValueError:
                 return False
+
+
+
+class SavedQueryManager:
+    """
+    Manages saved queries from configuration.
+    
+    Loads query definitions from the ###---queries---### config section
+    and provides access by name.
+    """
+    
+    def __init__(self, queries_config: Dict[str, Dict[str, str]]):
+        """
+        Initialize with queries configuration.
+        
+        Args:
+            queries_config: Dict mapping query names to their definitions.
+                           Each definition should have 'query' and 'description' keys.
+        """
+        self.queries = queries_config
+
+    def get_query(self, query_name: str) -> str:
+        """
+        Get a saved query by name.
+        
+        Args:
+            query_name: Name of the saved query
+            
+        Returns:
+            Query string for the named query
+            
+        Raises:
+            KeyError: If the query name is not found
+        """
+        if query_name not in self.queries:
+            available = list(self.queries.keys())
+            raise KeyError(f"Query '{query_name}' not found. Available queries: {available}")
+        
+        return self.queries[query_name]['query']
+
+    def get_description(self, query_name: str) -> str:
+        """
+        Get the description for a saved query.
+        
+        Args:
+            query_name: Name of the saved query
+            
+        Returns:
+            Description string for the named query
+        """
+        if query_name not in self.queries:
+            return ""
+        
+        return self.queries[query_name].get('description', '')
+
+    def list_queries(self) -> List[str]:
+        """
+        Get a list of all available query names.
+        
+        Returns:
+            List of query names
+        """
+        return list(self.queries.keys())
+
+    def has_query(self, query_name: str) -> bool:
+        """
+        Check if a query exists.
+        
+        Args:
+            query_name: Name to check
+            
+        Returns:
+            True if query exists, False otherwise
+        """
+        return query_name in self.queries
+
+
+
+class SavedQueryManager:
+    """
+    Manages saved queries from configuration.
+    
+    Loads query definitions from the ###---queries---### config section
+    and provides access by name.
+    """
+    
+    def __init__(self, queries_config: Dict[str, Dict[str, str]]):
+        """
+        Initialize with queries configuration.
+        
+        Args:
+            queries_config: Dict mapping query names to their definitions.
+                           Each definition should have 'query' and 'description' keys.
+        """
+        self.queries = queries_config
+
+    def get_query(self, query_name: str) -> str:
+        """
+        Get a saved query by name.
+        
+        Args:
+            query_name: Name of the saved query
+            
+        Returns:
+            Query string for the named query
+            
+        Raises:
+            KeyError: If the query name is not found
+        """
+        if query_name not in self.queries:
+            available = list(self.queries.keys())
+            raise KeyError(f"Query '{query_name}' not found. Available queries: {available}")
+        
+        return self.queries[query_name]['query']
+
+    def get_description(self, query_name: str) -> str:
+        """
+        Get the description for a saved query.
+        
+        Args:
+            query_name: Name of the saved query
+            
+        Returns:
+            Description string for the named query
+        """
+        if query_name not in self.queries:
+            return ""
+        
+        return self.queries[query_name].get('description', '')
+
+    def list_queries(self) -> List[str]:
+        """
+        Get a list of all available query names.
+        
+        Returns:
+            List of query names
+        """
+        return list(self.queries.keys())
+
+    def has_query(self, query_name: str) -> bool:
+        """
+        Check if a query exists.
+        
+        Args:
+            query_name: Name to check
+            
+        Returns:
+            True if query exists, False otherwise
+        """
+        return query_name in self.queries

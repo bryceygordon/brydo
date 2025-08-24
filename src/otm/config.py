@@ -22,6 +22,7 @@ class Config:
         self.aliases_config = {}
         self.constructors_config = {}
         self.defaults_config = {}
+        self.queries_config = {}
 
         if not os.path.exists(self.filepath):
             logger.error(f"Configuration file not found at: {self.filepath}")
@@ -42,11 +43,13 @@ class Config:
             aliases_content = self._extract_section(content, 'alias', is_yaml=True)
             constructors_content = self._extract_section(content, 'constructors', is_yaml=True)
             defaults_content = self._extract_section(content, 'default values', is_yaml=True)
+            queries_content = self._extract_section(content, 'queries', is_yaml=True)
 
             if tags_content: self.tags_config = yaml.safe_load('\n'.join(tags_content)) or {}
             if aliases_content: self.aliases_config = yaml.safe_load('\n'.join(aliases_content)) or {}
             if constructors_content: self.constructors_config = yaml.safe_load('\n'.join(constructors_content)) or {}
             if defaults_content: self.defaults_config = yaml.safe_load('\n'.join(defaults_content)) or {}
+            if queries_content: self.queries_config = yaml.safe_load('\n'.join(queries_content)) or {}
             
             logger.info("Successfully parsed all configuration sections.")
 
@@ -61,8 +64,8 @@ class Config:
         )
         match = pattern.search(content)
         if not match:
-            # For ghosts, it's okay if the section doesn't exist.
-            if section_name != 'ghosts':
+            # For ghosts and queries, it's okay if the section doesn't exist.
+            if section_name not in ['ghosts', 'queries']:
                 logger.warning(f"Section '{section_name}' not found in the file.")
             return []
         section_content = match.group(1).strip().split('\n')

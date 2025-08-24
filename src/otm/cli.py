@@ -78,3 +78,88 @@ def init(filepath):
 
 if __name__ == '__main__':
     cli()
+
+
+@cli.command()
+@click.option('--query', '-q', help='SQL-like query string to execute')
+@click.option('--saved', '-s', help='Name of saved query to execute')
+@click.option('--list', 'list_queries', is_flag=True, help='List all available saved queries')
+def query(query, saved, list_queries):
+    """Execute advanced queries against tasks."""
+    try:
+        # Load tasks using the existing get_tasks function
+        from otm.core import get_tasks
+        from otm.config import Config
+        from otm.query import QueryParser, QueryExecutor, SavedQueryManager
+        from otm.display import display_tasks
+        
+        tasks = get_tasks('todo.txt')
+        config = Config('todo.txt')
+        
+        # Handle --list flag
+        if list_queries:
+            if not config.queries_config:
+                click.echo("No saved queries found.")
+                click.echo("Add queries to your todo.txt file in a ###---queries---### section.")
+                return
+            
+            click.echo("Available saved queries:")
+            saved_manager = SavedQueryManager(config.queries_config)
+            for query_name in saved_manager.list_queries():
+                description = saved_manager.get_description(query_name)
+                click.echo(f"  {query_name}: {description}")
+            return
+        
+        # Validate input - exactly one of --query or --saved must be provided
+        if not query and not saved:
+            click.echo("Error: Must specify either --query or --saved option.")
+            click.echo("Use 'bd query --help' for usage information.")
+            return
+        
+        if query and saved:
+            click.echo("Error: Cannot specify both --query and --saved options.")
+            click.echo("Use 'bd query --help' for usage information.")
+            return
+        
+        # Get the query string
+        if saved:
+            # Use saved query
+            if not config.queries_config:
+                click.echo("Error: No saved queries found in configuration.")
+                return
+            
+            saved_manager = SavedQueryManager(config.queries_config)
+            try:
+                query_string = saved_manager.get_query(saved)
+                click.echo(f"Executing saved query '{saved}': {saved_manager.get_description(saved)}")
+            except KeyError as e:
+                click.echo(f"Error: {e}")
+                return
+        else:
+            # Use direct query
+            query_string = query
+            click.echo(f"Executing query: {query_string}")
+        
+        # Parse and execute the query
+        query_parser = QueryParser()
+        query_executor = QueryExecutor()
+        
+        try:
+            query_ast = query_parser.parse(query_string)
+            results = query_executor.execute(query_ast, tasks)
+            
+            # Display results
+            if results:
+                click.echo(f"\nFound {len(results)} matching task(s):")
+                click.echo("-" * 40)
+                display_tasks(results)
+            else:
+                click.echo("\nNo tasks match the query.")
+        
+        except Exception as e:
+            click.echo(f"Error executing query: {e}")
+            click.echo("Check your query syntax and try again.")
+    
+    except Exception as e:
+        click.echo(f"Error: {e}")
+

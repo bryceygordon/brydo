@@ -6,6 +6,7 @@ Tests for Feature 7.5: Query Engine Implementation
 - CLI Integration
 """
 import pytest
+import re
 from otm.query import QueryParser, QueryExecutor
 from otm.task import Task
 
@@ -150,22 +151,267 @@ class TestQueryExecutor:
 class TestSavedQueries:
     """Tests the saved query functionality."""
 
-    def test_saved_query_loading_placeholder(self):
+    @pytest.fixture
+    def sample_queries_config(self):
+        """Provides sample saved queries configuration."""
+        return {
+            'urgent_work': {
+                'query': "WHERE tag = 'work' AND priority > 3",
+                'description': 'Urgent work items'
+            },
+            'blocked_projects': {
+                'query': "WHERE virtual_tag = '@@blocked' AND virtual_tag = '@@project'", 
+                'description': 'Projects waiting on subtasks'
+            },
+            'stale': {
+                'query': "WHERE description LIKE '%old%'",
+                'description': 'Tasks that might be stale'
+            }
+        }
+
+    def test_saved_query_manager_loads_queries(self, sample_queries_config):
         """
-        Placeholder test for saved query functionality.
-        This will be implemented after the basic parser/executor.
+        SavedQueryManager should load and provide access to saved queries.
         """
-        # TODO: Implement saved query tests once config integration is ready
-        pass
+        from otm.query import SavedQueryManager
+        
+        manager = SavedQueryManager(sample_queries_config)
+        
+        # Should be able to retrieve queries by name
+        urgent_query = manager.get_query('urgent_work')
+        assert urgent_query == "WHERE tag = 'work' AND priority > 3"
+        
+        # Should provide descriptions
+        urgent_desc = manager.get_description('urgent_work')
+        assert urgent_desc == 'Urgent work items'
+
+    def test_saved_query_manager_lists_available_queries(self, sample_queries_config):
+        """
+        SavedQueryManager should provide a list of available query names.
+        """
+        from otm.query import SavedQueryManager
+        
+        manager = SavedQueryManager(sample_queries_config)
+        query_names = manager.list_queries()
+        
+        assert len(query_names) == 3
+        assert 'urgent_work' in query_names
+        assert 'blocked_projects' in query_names
+        assert 'stale' in query_names
+
+    def test_saved_query_manager_checks_existence(self, sample_queries_config):
+        """
+        SavedQueryManager should be able to check if a query exists.
+        """
+        from otm.query import SavedQueryManager
+        
+        manager = SavedQueryManager(sample_queries_config)
+        
+        assert manager.has_query('urgent_work') is True
+        assert manager.has_query('nonexistent') is False
+
+    def test_saved_query_manager_raises_for_missing_query(self, sample_queries_config):
+        """
+        SavedQueryManager should raise KeyError for non-existent queries.
+        """
+        from otm.query import SavedQueryManager
+        
+        manager = SavedQueryManager(sample_queries_config)
+        
+        with pytest.raises(KeyError) as exc_info:
+            manager.get_query('nonexistent')
+        
+        assert 'nonexistent' in str(exc_info.value)
+        assert 'Available queries:' in str(exc_info.value)
+
+    def test_saved_query_execution_integration(self, sample_queries_config):
+        """
+        Saved queries should integrate with QueryParser and QueryExecutor.
+        """
+        from otm.query import SavedQueryManager, QueryParser, QueryExecutor
+        from otm.task import Task
+        
+        # Create test tasks
+        tasks = [
+            Task(raw_line="Urgent work task @work p:4", description="Urgent work task", 
+                 tags=['work'], priority=4),
+            Task(raw_line="Low priority work @work p:1", description="Low priority work", 
+                 tags=['work'], priority=1),
+            Task(raw_line="Old task description", description="Old task description")
+        ]
+        
+        manager = SavedQueryManager(sample_queries_config)
+        parser = QueryParser()
+        executor = QueryExecutor()
+        
+        # Get and execute urgent_work query
+        urgent_query = manager.get_query('urgent_work')
+        query_ast = parser.parse(urgent_query)
+        results = executor.execute(query_ast, tasks)
+        
+        # Should return only the urgent work task
+        assert len(results) == 1
+        assert results[0].description == "Urgent work task"
+        
+        # Test stale query
+        stale_query = manager.get_query('stale')
+        stale_ast = parser.parse(stale_query)
+        stale_results = executor.execute(stale_ast, tasks)
+        
+        # Should find the task with 'old' in description
+        assert len(stale_results) == 1
+        assert 'old' in stale_results[0].description.lower()
 
 
 class TestCLIIntegration:
     """Tests CLI integration for query commands."""
 
-    def test_cli_integration_placeholder(self):
+    def test_query_command_with_direct_query(self, tmp_path, monkeypatch):
         """
-        Placeholder test for CLI integration.
-        This will be implemented after the core query functionality.
+        The query command should execute direct queries via --query flag.
         """
-        # TODO: Implement CLI integration tests
-        pass
+        from click.testing import CliRunner
+        from otm.cli import cli
+        
+        # Create a test todo.txt file
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Work task @work p:3
+Home task @home p:1
+###---todo end---###"""
+        todo_file.write_text(todo_content)
+        
+        # Change to test directory
+        monkeypatch.chdir(tmp_path)
+        
+        # Run the query command
+        runner = CliRunner()
+        result = runner.invoke(cli, ['query', '--query', "WHERE tag = 'work'"])
+        
+        assert result.exit_code == 0
+        assert "Work task" in result.output
+        assert "Home task" not in result.output
+
+    def test_query_command_with_saved_query(self, tmp_path, monkeypatch):
+        """
+        The query command should execute saved queries via --saved flag.
+        """
+        from click.testing import CliRunner
+        from otm.cli import cli
+        
+        # Create a test todo.txt file with saved query
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Work task @work p:4
+Home task @home p:1
+###---todo end---###
+
+###---queries---###
+urgent_work:
+  query: "WHERE tag = 'work' AND priority > 3"
+  description: "Urgent work items"
+###---queries end---###"""
+        todo_file.write_text(todo_content)
+        
+        # Change to test directory
+        monkeypatch.chdir(tmp_path)
+        
+        # Run the saved query command
+        runner = CliRunner()
+        result = runner.invoke(cli, ['query', '--saved', 'urgent_work'])
+        
+        assert result.exit_code == 0
+        assert "Work task" in result.output
+        assert "Home task" not in result.output
+        assert "urgent_work" in result.output
+
+    def test_query_command_lists_available_queries(self, tmp_path, monkeypatch):
+        """
+        The query command should list available queries with --list flag.
+        """
+        from click.testing import CliRunner
+        from otm.cli import cli
+        
+        # Create a test todo.txt file with saved queries
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Task 1
+###---todo end---###
+
+###---queries---###
+urgent_work:
+  query: "WHERE priority > 3"
+  description: "Urgent work items"
+stale_tasks:
+  query: "WHERE description LIKE '%old%'"
+  description: "Tasks that might be stale"
+###---queries end---###"""
+        todo_file.write_text(todo_content)
+        
+        # Change to test directory
+        monkeypatch.chdir(tmp_path)
+        
+        # Run the list command
+        runner = CliRunner()
+        result = runner.invoke(cli, ['query', '--list'])
+        
+        assert result.exit_code == 0
+        assert "Available saved queries:" in result.output
+        assert "urgent_work: Urgent work items" in result.output
+        assert "stale_tasks: Tasks that might be stale" in result.output
+
+    def test_query_command_error_handling(self, tmp_path, monkeypatch):
+        """
+        The query command should handle errors gracefully.
+        """
+        from click.testing import CliRunner
+        from otm.cli import cli
+        
+        # Create a minimal test todo.txt file
+        todo_file = tmp_path / "todo.txt"
+        simple_content = "###---todo---###\nTask 1\n###---todo end---###"
+        todo_file.write_text(simple_content)
+        
+        # Change to test directory
+        monkeypatch.chdir(tmp_path)
+        
+        runner = CliRunner()
+        
+        # Test missing arguments
+        result = runner.invoke(cli, ['query'])
+        assert result.exit_code == 0  # Click commands return 0 even for user errors
+        assert "Must specify either --query or --saved" in result.output
+        
+        # Test both arguments provided
+        result = runner.invoke(cli, ['query', '--query', 'test', '--saved', 'test'])
+        assert result.exit_code == 0
+        assert "Cannot specify both --query and --saved" in result.output
+        
+        # Test non-existent saved query
+        result = runner.invoke(cli, ['query', '--saved', 'nonexistent'])
+        assert result.exit_code == 0
+        assert "No saved queries found" in result.output
+
+    def test_query_command_no_results(self, tmp_path, monkeypatch):
+        """
+        The query command should handle queries that return no results.
+        """
+        from click.testing import CliRunner
+        from otm.cli import cli
+        
+        # Create a test todo.txt file
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Task without tags
+###---todo end---###"""
+        todo_file.write_text(todo_content)
+        
+        # Change to test directory
+        monkeypatch.chdir(tmp_path)
+        
+        # Run a query that matches nothing
+        runner = CliRunner()
+        result = runner.invoke(cli, ['query', '--query', "WHERE tag = 'nonexistent'"])
+        
+        assert result.exit_code == 0
+        assert "No tasks match the query" in result.output

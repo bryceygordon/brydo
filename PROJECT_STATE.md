@@ -935,12 +935,13 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 9c4d6f4 feat: sql like query parsing (1 second ago) <Bryce>
-- 9432a15 feat: feat(display): implement advanced display system (6 hours ago) <Bryce>
+- fd417be feat: Query Engine Implementation (1 second ago) <Bryce>
+- d82aebe feat: sql like query parsing (23 minutes ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (7 hours ago) <Bryce>
 - c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (7 hours ago) <Bryce>
 - 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (7 hours ago) <Bryce>
-- c64336b feat: project mananager 1 (22 hours ago) <Bryce>
-- 5632b7a feat: fully ghost task implementation (22 hours ago) <Bryce>
+- c64336b feat: project mananager 1 (23 hours ago) <Bryce>
+- 5632b7a feat: fully ghost task implementation (23 hours ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (2 days ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (2 days ago) <Bryce>
@@ -954,7 +955,6 @@ The last 20 commits to the repository.
 - 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (3 days ago) <Bryce>
 - 8e8566d test: (constructors): add failing test for named constructor calls (3 days ago) <Bryce>
 - 684c247 test: (constructors): add test for parsing defined constructors (3 days ago) <Bryce>
-- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -1258,6 +1258,156 @@ class QueryExecutor:
             except ValueError:
                 return False
 
+
+
+class SavedQueryManager:
+    """
+    Manages saved queries from configuration.
+    
+    Loads query definitions from the ###---queries---### config section
+    and provides access by name.
+    """
+    
+    def __init__(self, queries_config: Dict[str, Dict[str, str]]):
+        """
+        Initialize with queries configuration.
+        
+        Args:
+            queries_config: Dict mapping query names to their definitions.
+                           Each definition should have 'query' and 'description' keys.
+        """
+        self.queries = queries_config
+
+    def get_query(self, query_name: str) -> str:
+        """
+        Get a saved query by name.
+        
+        Args:
+            query_name: Name of the saved query
+            
+        Returns:
+            Query string for the named query
+            
+        Raises:
+            KeyError: If the query name is not found
+        """
+        if query_name not in self.queries:
+            available = list(self.queries.keys())
+            raise KeyError(f"Query '{query_name}' not found. Available queries: {available}")
+        
+        return self.queries[query_name]['query']
+
+    def get_description(self, query_name: str) -> str:
+        """
+        Get the description for a saved query.
+        
+        Args:
+            query_name: Name of the saved query
+            
+        Returns:
+            Description string for the named query
+        """
+        if query_name not in self.queries:
+            return ""
+        
+        return self.queries[query_name].get('description', '')
+
+    def list_queries(self) -> List[str]:
+        """
+        Get a list of all available query names.
+        
+        Returns:
+            List of query names
+        """
+        return list(self.queries.keys())
+
+    def has_query(self, query_name: str) -> bool:
+        """
+        Check if a query exists.
+        
+        Args:
+            query_name: Name to check
+            
+        Returns:
+            True if query exists, False otherwise
+        """
+        return query_name in self.queries
+
+
+
+class SavedQueryManager:
+    """
+    Manages saved queries from configuration.
+    
+    Loads query definitions from the ###---queries---### config section
+    and provides access by name.
+    """
+    
+    def __init__(self, queries_config: Dict[str, Dict[str, str]]):
+        """
+        Initialize with queries configuration.
+        
+        Args:
+            queries_config: Dict mapping query names to their definitions.
+                           Each definition should have 'query' and 'description' keys.
+        """
+        self.queries = queries_config
+
+    def get_query(self, query_name: str) -> str:
+        """
+        Get a saved query by name.
+        
+        Args:
+            query_name: Name of the saved query
+            
+        Returns:
+            Query string for the named query
+            
+        Raises:
+            KeyError: If the query name is not found
+        """
+        if query_name not in self.queries:
+            available = list(self.queries.keys())
+            raise KeyError(f"Query '{query_name}' not found. Available queries: {available}")
+        
+        return self.queries[query_name]['query']
+
+    def get_description(self, query_name: str) -> str:
+        """
+        Get the description for a saved query.
+        
+        Args:
+            query_name: Name of the saved query
+            
+        Returns:
+            Description string for the named query
+        """
+        if query_name not in self.queries:
+            return ""
+        
+        return self.queries[query_name].get('description', '')
+
+    def list_queries(self) -> List[str]:
+        """
+        Get a list of all available query names.
+        
+        Returns:
+            List of query names
+        """
+        return list(self.queries.keys())
+
+    def has_query(self, query_name: str) -> bool:
+        """
+        Check if a query exists.
+        
+        Args:
+            query_name: Name to check
+            
+        Returns:
+            True if query exists, False otherwise
+        """
+        return query_name in self.queries
+
 ###--- END: src/otm/query.py ---###
 
 ### `tests/test_query_engine.py`
@@ -1271,6 +1421,7 @@ Tests for Feature 7.5: Query Engine Implementation
 - CLI Integration
 """
 import pytest
+import re
 from otm.query import QueryParser, QueryExecutor
 from otm.task import Task
 
@@ -1415,25 +1566,270 @@ class TestQueryExecutor:
 class TestSavedQueries:
     """Tests the saved query functionality."""
 
-    def test_saved_query_loading_placeholder(self):
+    @pytest.fixture
+    def sample_queries_config(self):
+        """Provides sample saved queries configuration."""
+        return {
+            'urgent_work': {
+                'query': "WHERE tag = 'work' AND priority > 3",
+                'description': 'Urgent work items'
+            },
+            'blocked_projects': {
+                'query': "WHERE virtual_tag = '@@blocked' AND virtual_tag = '@@project'", 
+                'description': 'Projects waiting on subtasks'
+            },
+            'stale': {
+                'query': "WHERE description LIKE '%old%'",
+                'description': 'Tasks that might be stale'
+            }
+        }
+
+    def test_saved_query_manager_loads_queries(self, sample_queries_config):
         """
-        Placeholder test for saved query functionality.
-        This will be implemented after the basic parser/executor.
+        SavedQueryManager should load and provide access to saved queries.
         """
-        # TODO: Implement saved query tests once config integration is ready
-        pass
+        from otm.query import SavedQueryManager
+        
+        manager = SavedQueryManager(sample_queries_config)
+        
+        # Should be able to retrieve queries by name
+        urgent_query = manager.get_query('urgent_work')
+        assert urgent_query == "WHERE tag = 'work' AND priority > 3"
+        
+        # Should provide descriptions
+        urgent_desc = manager.get_description('urgent_work')
+        assert urgent_desc == 'Urgent work items'
+
+    def test_saved_query_manager_lists_available_queries(self, sample_queries_config):
+        """
+        SavedQueryManager should provide a list of available query names.
+        """
+        from otm.query import SavedQueryManager
+        
+        manager = SavedQueryManager(sample_queries_config)
+        query_names = manager.list_queries()
+        
+        assert len(query_names) == 3
+        assert 'urgent_work' in query_names
+        assert 'blocked_projects' in query_names
+        assert 'stale' in query_names
+
+    def test_saved_query_manager_checks_existence(self, sample_queries_config):
+        """
+        SavedQueryManager should be able to check if a query exists.
+        """
+        from otm.query import SavedQueryManager
+        
+        manager = SavedQueryManager(sample_queries_config)
+        
+        assert manager.has_query('urgent_work') is True
+        assert manager.has_query('nonexistent') is False
+
+    def test_saved_query_manager_raises_for_missing_query(self, sample_queries_config):
+        """
+        SavedQueryManager should raise KeyError for non-existent queries.
+        """
+        from otm.query import SavedQueryManager
+        
+        manager = SavedQueryManager(sample_queries_config)
+        
+        with pytest.raises(KeyError) as exc_info:
+            manager.get_query('nonexistent')
+        
+        assert 'nonexistent' in str(exc_info.value)
+        assert 'Available queries:' in str(exc_info.value)
+
+    def test_saved_query_execution_integration(self, sample_queries_config):
+        """
+        Saved queries should integrate with QueryParser and QueryExecutor.
+        """
+        from otm.query import SavedQueryManager, QueryParser, QueryExecutor
+        from otm.task import Task
+        
+        # Create test tasks
+        tasks = [
+            Task(raw_line="Urgent work task @work p:4", description="Urgent work task", 
+                 tags=['work'], priority=4),
+            Task(raw_line="Low priority work @work p:1", description="Low priority work", 
+                 tags=['work'], priority=1),
+            Task(raw_line="Old task description", description="Old task description")
+        ]
+        
+        manager = SavedQueryManager(sample_queries_config)
+        parser = QueryParser()
+        executor = QueryExecutor()
+        
+        # Get and execute urgent_work query
+        urgent_query = manager.get_query('urgent_work')
+        query_ast = parser.parse(urgent_query)
+        results = executor.execute(query_ast, tasks)
+        
+        # Should return only the urgent work task
+        assert len(results) == 1
+        assert results[0].description == "Urgent work task"
+        
+        # Test stale query
+        stale_query = manager.get_query('stale')
+        stale_ast = parser.parse(stale_query)
+        stale_results = executor.execute(stale_ast, tasks)
+        
+        # Should find the task with 'old' in description
+        assert len(stale_results) == 1
+        assert 'old' in stale_results[0].description.lower()
 
 
 class TestCLIIntegration:
     """Tests CLI integration for query commands."""
 
-    def test_cli_integration_placeholder(self):
+    def test_query_command_with_direct_query(self, tmp_path, monkeypatch):
         """
-        Placeholder test for CLI integration.
-        This will be implemented after the core query functionality.
+        The query command should execute direct queries via --query flag.
         """
-        # TODO: Implement CLI integration tests
-        pass
+        from click.testing import CliRunner
+        from otm.cli import cli
+        
+        # Create a test todo.txt file
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Work task @work p:3
+Home task @home p:1
+###---todo end---###"""
+        todo_file.write_text(todo_content)
+        
+        # Change to test directory
+        monkeypatch.chdir(tmp_path)
+        
+        # Run the query command
+        runner = CliRunner()
+        result = runner.invoke(cli, ['query', '--query', "WHERE tag = 'work'"])
+        
+        assert result.exit_code == 0
+        assert "Work task" in result.output
+        assert "Home task" not in result.output
+
+    def test_query_command_with_saved_query(self, tmp_path, monkeypatch):
+        """
+        The query command should execute saved queries via --saved flag.
+        """
+        from click.testing import CliRunner
+        from otm.cli import cli
+        
+        # Create a test todo.txt file with saved query
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Work task @work p:4
+Home task @home p:1
+###---todo end---###
+
+###---queries---###
+urgent_work:
+  query: "WHERE tag = 'work' AND priority > 3"
+  description: "Urgent work items"
+###---queries end---###"""
+        todo_file.write_text(todo_content)
+        
+        # Change to test directory
+        monkeypatch.chdir(tmp_path)
+        
+        # Run the saved query command
+        runner = CliRunner()
+        result = runner.invoke(cli, ['query', '--saved', 'urgent_work'])
+        
+        assert result.exit_code == 0
+        assert "Work task" in result.output
+        assert "Home task" not in result.output
+        assert "urgent_work" in result.output
+
+    def test_query_command_lists_available_queries(self, tmp_path, monkeypatch):
+        """
+        The query command should list available queries with --list flag.
+        """
+        from click.testing import CliRunner
+        from otm.cli import cli
+        
+        # Create a test todo.txt file with saved queries
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Task 1
+###---todo end---###
+
+###---queries---###
+urgent_work:
+  query: "WHERE priority > 3"
+  description: "Urgent work items"
+stale_tasks:
+  query: "WHERE description LIKE '%old%'"
+  description: "Tasks that might be stale"
+###---queries end---###"""
+        todo_file.write_text(todo_content)
+        
+        # Change to test directory
+        monkeypatch.chdir(tmp_path)
+        
+        # Run the list command
+        runner = CliRunner()
+        result = runner.invoke(cli, ['query', '--list'])
+        
+        assert result.exit_code == 0
+        assert "Available saved queries:" in result.output
+        assert "urgent_work: Urgent work items" in result.output
+        assert "stale_tasks: Tasks that might be stale" in result.output
+
+    def test_query_command_error_handling(self, tmp_path, monkeypatch):
+        """
+        The query command should handle errors gracefully.
+        """
+        from click.testing import CliRunner
+        from otm.cli import cli
+        
+        # Create a minimal test todo.txt file
+        todo_file = tmp_path / "todo.txt"
+        simple_content = "###---todo---###\nTask 1\n###---todo end---###"
+        todo_file.write_text(simple_content)
+        
+        # Change to test directory
+        monkeypatch.chdir(tmp_path)
+        
+        runner = CliRunner()
+        
+        # Test missing arguments
+        result = runner.invoke(cli, ['query'])
+        assert result.exit_code == 0  # Click commands return 0 even for user errors
+        assert "Must specify either --query or --saved" in result.output
+        
+        # Test both arguments provided
+        result = runner.invoke(cli, ['query', '--query', 'test', '--saved', 'test'])
+        assert result.exit_code == 0
+        assert "Cannot specify both --query and --saved" in result.output
+        
+        # Test non-existent saved query
+        result = runner.invoke(cli, ['query', '--saved', 'nonexistent'])
+        assert result.exit_code == 0
+        assert "No saved queries found" in result.output
+
+    def test_query_command_no_results(self, tmp_path, monkeypatch):
+        """
+        The query command should handle queries that return no results.
+        """
+        from click.testing import CliRunner
+        from otm.cli import cli
+        
+        # Create a test todo.txt file
+        todo_file = tmp_path / "todo.txt"
+        todo_content = """###---todo---###
+Task without tags
+###---todo end---###"""
+        todo_file.write_text(todo_content)
+        
+        # Change to test directory
+        monkeypatch.chdir(tmp_path)
+        
+        # Run a query that matches nothing
+        runner = CliRunner()
+        result = runner.invoke(cli, ['query', '--query', "WHERE tag = 'nonexistent'"])
+        
+        assert result.exit_code == 0
+        assert "No tasks match the query" in result.output
 
 ###--- END: tests/test_query_engine.py ---###
 
@@ -2453,12 +2849,13 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 9c4d6f4 feat: sql like query parsing (1 second ago) <Bryce>
-- 9432a15 feat: feat(display): implement advanced display system (6 hours ago) <Bryce>
+- fd417be feat: Query Engine Implementation (1 second ago) <Bryce>
+- d82aebe feat: sql like query parsing (23 minutes ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (7 hours ago) <Bryce>
 - c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (7 hours ago) <Bryce>
 - 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (7 hours ago) <Bryce>
-- c64336b feat: project mananager 1 (22 hours ago) <Bryce>
-- 5632b7a feat: fully ghost task implementation (22 hours ago) <Bryce>
+- c64336b feat: project mananager 1 (23 hours ago) <Bryce>
+- 5632b7a feat: fully ghost task implementation (23 hours ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (2 days ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (2 days ago) <Bryce>
@@ -2472,7 +2869,6 @@ The last 20 commits to the repository.
 - 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (3 days ago) <Bryce>
 - 8e8566d test: (constructors): add failing test for named constructor calls (3 days ago) <Bryce>
 - 684c247 test: (constructors): add test for parsing defined constructors (3 days ago) <Bryce>
-- d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -2652,23 +3048,31 @@ if __name__ == "__main__":
 {"session_id": "20250824_134539", "timestamp": "2025-08-24T14:08:20.989155", "action": "script:update_20250824_134539.py", "status": "success"}
 {"session_id": "20250824_202023", "timestamp": "2025-08-24T20:22:29.814998", "action": "script:update_20250824_202023.py", "status": "success"}
 {"session_id": "20250824_202023", "timestamp": "2025-08-24T20:24:16.455607", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:29:13.568252", "action": "script:update_20250824_202023.py", "status": "failed"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:29:56.702301", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:31:35.335178", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:34:23.055355", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:35:17.799969", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:38:19.807213", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:40:08.916520", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:41:36.392702", "action": "script:update_20250824_202023.py", "status": "failed"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:45:26.599189", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250824_202023", "timestamp": "2025-08-24T20:46:41.631970", "action": "script:update_20250824_202023.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
 ### `WORKING_SET.md`
 ###--- START: WORKING_SET.md ---###
 
-## Current Focus: Feature 7.4 - Advanced Display System
+## Current Focus: Current Focus: Feature 7.5 - Query Engine Implementation (Continued)
 
 ### Current Feature:
-Rich terminal output with configurable colorization and tag inheritance.
+CLI Integration - Adding `bd query` command for query execution
 
 ### Active Files:
-- tests/test_display_system.py
-- src/otm/filter.py
-- src/otm/display.py
-- src/otm/config.py
-- src/otm/composer.py
+- src/otm/cli.py
+- tests/test_query_engine.py
+- tests/test_cli.py
 
 ### Next Steps:
 
@@ -3794,6 +4198,90 @@ def init(filepath):
 if __name__ == '__main__':
     cli()
 
+
+@cli.command()
+@click.option('--query', '-q', help='SQL-like query string to execute')
+@click.option('--saved', '-s', help='Name of saved query to execute')
+@click.option('--list', 'list_queries', is_flag=True, help='List all available saved queries')
+def query(query, saved, list_queries):
+    """Execute advanced queries against tasks."""
+    try:
+        # Load tasks using the existing get_tasks function
+        from otm.core import get_tasks
+        from otm.config import Config
+        from otm.query import QueryParser, QueryExecutor, SavedQueryManager
+        from otm.display import display_tasks
+        
+        tasks = get_tasks('todo.txt')
+        config = Config('todo.txt')
+        
+        # Handle --list flag
+        if list_queries:
+            if not config.queries_config:
+                click.echo("No saved queries found.")
+                click.echo("Add queries to your todo.txt file in a ###---queries---### section.")
+                return
+            
+            click.echo("Available saved queries:")
+            saved_manager = SavedQueryManager(config.queries_config)
+            for query_name in saved_manager.list_queries():
+                description = saved_manager.get_description(query_name)
+                click.echo(f"  {query_name}: {description}")
+            return
+        
+        # Validate input - exactly one of --query or --saved must be provided
+        if not query and not saved:
+            click.echo("Error: Must specify either --query or --saved option.")
+            click.echo("Use 'bd query --help' for usage information.")
+            return
+        
+        if query and saved:
+            click.echo("Error: Cannot specify both --query and --saved options.")
+            click.echo("Use 'bd query --help' for usage information.")
+            return
+        
+        # Get the query string
+        if saved:
+            # Use saved query
+            if not config.queries_config:
+                click.echo("Error: No saved queries found in configuration.")
+                return
+            
+            saved_manager = SavedQueryManager(config.queries_config)
+            try:
+                query_string = saved_manager.get_query(saved)
+                click.echo(f"Executing saved query '{saved}': {saved_manager.get_description(saved)}")
+            except KeyError as e:
+                click.echo(f"Error: {e}")
+                return
+        else:
+            # Use direct query
+            query_string = query
+            click.echo(f"Executing query: {query_string}")
+        
+        # Parse and execute the query
+        query_parser = QueryParser()
+        query_executor = QueryExecutor()
+        
+        try:
+            query_ast = query_parser.parse(query_string)
+            results = query_executor.execute(query_ast, tasks)
+            
+            # Display results
+            if results:
+                click.echo(f"\nFound {len(results)} matching task(s):")
+                click.echo("-" * 40)
+                display_tasks(results)
+            else:
+                click.echo("\nNo tasks match the query.")
+        
+        except Exception as e:
+            click.echo(f"Error executing query: {e}")
+            click.echo("Check your query syntax and try again.")
+    
+    except Exception as e:
+        click.echo(f"Error: {e}")
+
 ###--- END: src/otm/cli.py ---###
 
 ### `src/otm/composer.py`
@@ -3877,6 +4365,7 @@ class Config:
         self.aliases_config = {}
         self.constructors_config = {}
         self.defaults_config = {}
+        self.queries_config = {}
 
         if not os.path.exists(self.filepath):
             logger.error(f"Configuration file not found at: {self.filepath}")
@@ -3897,11 +4386,13 @@ class Config:
             aliases_content = self._extract_section(content, 'alias', is_yaml=True)
             constructors_content = self._extract_section(content, 'constructors', is_yaml=True)
             defaults_content = self._extract_section(content, 'default values', is_yaml=True)
+            queries_content = self._extract_section(content, 'queries', is_yaml=True)
 
             if tags_content: self.tags_config = yaml.safe_load('\n'.join(tags_content)) or {}
             if aliases_content: self.aliases_config = yaml.safe_load('\n'.join(aliases_content)) or {}
             if constructors_content: self.constructors_config = yaml.safe_load('\n'.join(constructors_content)) or {}
             if defaults_content: self.defaults_config = yaml.safe_load('\n'.join(defaults_content)) or {}
+            if queries_content: self.queries_config = yaml.safe_load('\n'.join(queries_content)) or {}
             
             logger.info("Successfully parsed all configuration sections.")
 
@@ -3916,8 +4407,8 @@ class Config:
         )
         match = pattern.search(content)
         if not match:
-            # For ghosts, it's okay if the section doesn't exist.
-            if section_name != 'ghosts':
+            # For ghosts and queries, it's okay if the section doesn't exist.
+            if section_name not in ['ghosts', 'queries']:
                 logger.warning(f"Section '{section_name}' not found in the file.")
             return []
         section_content = match.group(1).strip().split('\n')
@@ -6240,6 +6731,7 @@ found character '@' that cannot start any token
 2025-08-21 10:57:05 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
 2025-08-21 10:57:05 - otm.lock - INFO - Lock released.
 2025-08-22 18:55:22 - root - INFO - Logging has been setup.
+2025-08-24 20:34:22 - root - INFO - Logging has been setup.
 
 ###--- END: todo.log ---###
 

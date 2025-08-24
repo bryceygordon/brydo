@@ -1,13 +1,11 @@
-## Current Focus: Feature 7.4 - Advanced Display System
+## Current Focus: Current Focus: Feature 7.5 - Query Engine Implementation (Continued)
 
 ### Current Feature:
-Rich terminal output with configurable colorization and tag inheritance.
+CLI Integration - Adding `bd query` command for query execution
 
 ### Active Files:
-- tests/test_display_system.py
-- src/otm/filter.py
-- src/otm/display.py
-- src/otm/config.py
-- src/otm/composer.py
+- src/otm/cli.py
+- tests/test_query_engine.py
+- tests/test_cli.py
 
 ### Next Steps:
