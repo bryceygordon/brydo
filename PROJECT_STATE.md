@@ -893,9 +893,10 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- b6dabe1 fix: fix(core, parser): resolve archiving and parsing test failures (1 second ago) <Bryce>
+- 84b4e65 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (1 second ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (2 minutes ago) <Bryce>
 - c64336b feat: project mananager 1 (15 hours ago) <Bryce>
-- 5632b7a feat: fully ghost task implementation (15 hours ago) <Bryce>
+- 5632b7a feat: fully ghost task implementation (16 hours ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (2 days ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (2 days ago) <Bryce>
@@ -912,7 +913,6 @@ The last 20 commits to the repository.
 - d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (3 days ago) <Bryce>
 - c627ebf docs: update roadmap (3 days ago) <Bryce>
 - f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (3 days ago) <Bryce>
-- 8c9046a feat: script): add orphan detection to remove non-existent files (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -1696,9 +1696,10 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- b6dabe1 fix: fix(core, parser): resolve archiving and parsing test failures (1 second ago) <Bryce>
+- 84b4e65 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (1 second ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (2 minutes ago) <Bryce>
 - c64336b feat: project mananager 1 (15 hours ago) <Bryce>
-- 5632b7a feat: fully ghost task implementation (15 hours ago) <Bryce>
+- 5632b7a feat: fully ghost task implementation (16 hours ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (2 days ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (2 days ago) <Bryce>
@@ -1715,7 +1716,6 @@ The last 20 commits to the repository.
 - d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (3 days ago) <Bryce>
 - c627ebf docs: update roadmap (3 days ago) <Bryce>
 - f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (3 days ago) <Bryce>
-- 8c9046a feat: script): add orphan detection to remove non-existent files (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
