@@ -46,8 +46,8 @@ Brydo is a text-file-based task manager that processes `todo.txt` files with adv
 - ✅ GhostCreationProcessor implemented
 - ✅ Core.py updated to write ghosts section
 - ✅ Parser adds @@ghost virtual tag
-- ❌ Children not spawning correctly with parents
-- ❌ Syntax error preventing tests from running
+- ✅ Children not spawning correctly with parents
+- ✅ Syntax error preventing tests from running
 
 ## Development Workflow
 
@@ -74,41 +74,11 @@ Every change needs tests:
 
 ## Next Steps
 
-### 1. Fix Immediate Errors (15 min)
-
-Create script to fix syntax error and duplicate code:
-
-```python
-#!/usr/bin/env python3
-"""fix_syntax_errors.py - Fix processor syntax and core duplicates"""
-# Fix the f-string on line 216
-# Remove duplicate code in core.py process_tasks
-# Run tests to verify
-```
-
-### 2. Complete Ghost Children Feature (30 min)
-
-The test `test_ghost_children_spawn_with_parent` is failing because children aren't being properly parsed from this format:
-
-```
-Project review r:freq=weekly
-    - Review code
-    - Update docs
-```
-
-Need to ensure Parser creates parent-child relationships for "- " style children.
-
-### 3. Integration Testing (15 min)
-
-- Test with real todo.txt file
-- Verify `bd process` command works
-- Check ghosts section is written correctly
-
 ### 4. Move to Next Feature (7.2)
 
 Once ghost management complete:
 
-- Update WORKING_SET.md
+- Update WORKING_SET.md - _i have already updated this working set feature etc. etc._
 - Start Feature 7.2: Intelligent Project Management
 - CascadeCompletionProcessor
 - @@project and @@child virtual tags

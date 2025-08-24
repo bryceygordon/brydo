@@ -1,5 +1,6 @@
 # src/processor.py
-import logging, re
+import logging
+import os, re
 from typing import List, Dict
 from datetime import date, datetime, time, timedelta
 from dateutil.rrule import rrulestr
@@ -87,6 +88,203 @@ class CascadeCompletionProcessor:
             # Recursively complete grandchildren
             if child.children:
                 self._cascade_completion(child, completion_tag)
+
+
+class ArchiveProcessor:
+    """
+    Moves completed tasks to done.txt during processing.
+    Removes them from the active task list.
+    """
+    
+    def __init__(self, archive_path="~/done.txt"):
+        self.archive_path = os.path.expanduser(archive_path)
+    
+    def process(self, tasks: List[Task], source_file: str = None) -> List[Task]:
+        """
+        1. Identify completed tasks (x prefix)
+        2. Add @done(YYYY-MM-DD) tag
+        3. Append to done.txt (create if needed)
+        4. Remove from active tasks list
+        5. Optionally update source file to remove completed tasks
+        6. Return remaining tasks
+        """
+        logger.info("Processing task archiving...")
+        
+        completed_tasks = [t for t in tasks if t.is_completed]
+        remaining_tasks = [t for t in tasks if not t.is_completed]
+        
+        if completed_tasks:
+            self._archive_tasks(completed_tasks)
+            
+            # Update source file if provided
+            if source_file:
+                self._update_source_file(source_file, remaining_tasks)
+            
+            logger.info(f"Archived {len(completed_tasks)} completed tasks")
+        
+        return remaining_tasks
+    
+    def _archive_tasks(self, completed_tasks: List[Task]):
+        """Archive completed tasks to done.txt file."""
+        today = date.today()
+        done_tag = f"@done({today.strftime('%Y-%m-%d')})"
+        
+        # Prepare archive entries
+        archive_lines = []
+        
+        for task in completed_tasks:
+            # Add done tag if not present
+            if not any(done_tag in str(tag) for tag in task.tags):
+                task.tags.append(done_tag)
+            
+            # Format for archive - reconstruct the line properly
+            archive_parts = []
+            
+            # Add completion marker
+            archive_parts.append('x')
+            
+            # Add task number if present
+            if task.number:
+                archive_parts.append(str(task.number))
+            
+            # Add description
+            archive_parts.append(task.description)
+            
+            # Add tags
+            if task.tags:
+                for tag in task.tags:
+                    if tag.startswith('@'):
+                        archive_parts.append(tag)
+                    else:
+                        archive_parts.append(f"@{tag}")
+            
+            # Join all parts
+            archive_line = ' '.join(archive_parts)
+            archive_lines.append(archive_line)
+        
+        # Append to archive file
+        archive_dir = os.path.dirname(self.archive_path)
+        if archive_dir:  # Only create dir if there is a directory part
+            os.makedirs(archive_dir, exist_ok=True)
+        
+        with open(self.archive_path, 'a', encoding='utf-8') as f:
+            for line in archive_lines:
+                f.write(line + '\n')
+
+
+    def _update_source_file(self, source_file: str, remaining_tasks: List[Task]):
+        """Update the source file to remove completed tasks."""
+        from otm.composer import Composer
+        from otm.file_manager import FileManager
+        
+        # Separate by type
+        regular_tasks = [t for t in remaining_tasks if not t.is_ghost and not getattr(t, 'is_no_task', False)]
+        ghost_tasks = [t for t in remaining_tasks if t.is_ghost]  
+        no_tasks = [t for t in remaining_tasks if getattr(t, 'is_no_task', False)]
+        
+        composer = Composer()
+        
+        # Read current file and update sections
+        from otm.core import _read_and_replace_section, _read_and_replace_section_in_memory
+        
+        # Update todo section
+        composed_todo = composer.compose_lines(regular_tasks)
+        final_content = _read_and_replace_section(source_file, composed_todo, 'todo')
+        
+        # Update other sections in memory
+        composed_ghosts = composer.compose_lines(ghost_tasks)
+        final_content = _read_and_replace_section_in_memory(final_content, composed_ghosts, 'ghosts')
+        
+        if no_tasks:
+            composed_no = composer.compose_lines(no_tasks)
+            final_content = _read_and_replace_section_in_memory(final_content, composed_no, 'no')
+        
+        # Write the updated content
+        FileManager.atomic_write_raw(source_file, final_content)
+        logger.info(f"Updated source file: {source_file}")
+
+
+    def _update_source_file(self, source_file: str, remaining_tasks: List[Task]):
+        """Update the source file to remove completed tasks."""
+        from otm.composer import Composer
+        from otm.file_manager import FileManager
+        
+        # Separate by type
+        regular_tasks = [t for t in remaining_tasks if not t.is_ghost and not getattr(t, 'is_no_task', False)]
+        ghost_tasks = [t for t in remaining_tasks if t.is_ghost]  
+        no_tasks = [t for t in remaining_tasks if getattr(t, 'is_no_task', False)]
+        
+        composer = Composer()
+        
+        # Read current file and update sections
+        from otm.core import _read_and_replace_section, _read_and_replace_section_in_memory
+        
+        # Update todo section
+        composed_todo = composer.compose_lines(regular_tasks)
+        final_content = _read_and_replace_section(source_file, composed_todo, 'todo')
+        
+        # Update other sections in memory
+        composed_ghosts = composer.compose_lines(ghost_tasks)
+        final_content = _read_and_replace_section_in_memory(final_content, composed_ghosts, 'ghosts')
+        
+        if no_tasks:
+            composed_no = composer.compose_lines(no_tasks)
+            final_content = _read_and_replace_section_in_memory(final_content, composed_no, 'no')
+        
+        # Write the updated content
+        FileManager.atomic_write_raw(source_file, final_content)
+        logger.info(f"Updated source file: {source_file}")
+
+class NoTaskProcessor:
+    """
+    Segregates @@no tasks to dedicated ###---no---### section.
+    Deletes associated ghost tasks when task marked @@no.
+    """
+    
+    def process(self, tasks: List[Task]):
+        """
+        1. Identify @@no tasks
+        2. Mark for no section
+        3. Delete associated ghost tasks
+        4. Maintain task numbers
+        """
+        logger.info("Processing @@no task segregation...")
+        
+        no_tasks = [t for t in tasks if "@@no" in t.virtual_tags]
+        
+        if no_tasks:
+            self._segregate_no_tasks(no_tasks)
+            self._delete_associated_ghosts(tasks, no_tasks)
+            logger.info(f"Segregated {len(no_tasks)} @@no tasks")
+    
+    def _segregate_no_tasks(self, no_tasks: List[Task]):
+        """Mark @@no tasks for segregation to no section."""
+        for task in no_tasks:
+            # Set a clear flag that the core.py can check
+            if not hasattr(task, 'is_no_task'):
+                task.is_no_task = True
+            else:
+                task.is_no_task = True
+            logger.debug(f"Marked for no section: {task.description}")
+    
+    def _delete_associated_ghosts(self, all_tasks: List[Task], no_tasks: List[Task]):
+        """Delete ghost tasks that match @@no task descriptions."""
+        no_descriptions = {task.description.replace(" @@no", "").strip() for task in no_tasks}
+        
+        # Find ghosts to remove
+        ghosts_to_remove = []
+        for ghost in all_tasks:
+            if ghost.is_ghost:
+                for desc in no_descriptions:
+                    if desc in ghost.description or ghost.description in desc:
+                        ghosts_to_remove.append(ghost)
+                        break
+        
+        # Remove them from the list
+        for ghost in ghosts_to_remove:
+            if ghost in all_tasks:
+                all_tasks.remove(ghost)
+                logger.debug(f"Deleted associated ghost: {ghost.description}")
 
 class AliasProcessor:
     def __init__(self, aliases: Dict):
@@ -197,6 +395,23 @@ class StatusProcessor:
             if task.description.startswith('n '):
                 task.virtual_tags.append("@@no")
                 task.description = task.description[2:]
+            
+            # Handle explicit @@no in description
+            if "@@no" in task.description:
+                if "@@no" not in task.virtual_tags:
+                    task.virtual_tags.append("@@no")
+                # Remove @@no from description to avoid duplication
+                task.description = task.description.replace(" @@no", "").replace("@@no", "").strip()
+            
+            # IMPORTANT: Also check regular tags for @@no pattern
+            # The parser might put @@no in regular tags instead of virtual_tags
+            for tag in task.tags[:]:  # Use slice to avoid modification during iteration
+                if tag == "no" or tag == "@@no":
+                    if "@@no" not in task.virtual_tags:
+                        task.virtual_tags.append("@@no")
+                    # Remove from regular tags since it's now a virtual tag
+                    if tag in task.tags:
+                        task.tags.remove(tag)
 
 class PostponeProcessor:
     def __init__(self, defaults_config: Dict):

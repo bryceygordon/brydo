@@ -17,6 +17,7 @@ class Config:
         self.filepath = filepath
         self.tasks_raw = []
         self.ghosts_raw = []
+        self.no_raw = []
         self.tags_config = {}
         self.aliases_config = {}
         self.constructors_config = {}
@@ -35,6 +36,7 @@ class Config:
 
             self.tasks_raw = self._extract_section(content, 'todo')
             self.ghosts_raw = self._extract_section(content, 'ghosts')
+            self.no_raw = self._extract_section(content, 'no')
             
             tags_content = self._extract_section(content, 'tags', is_yaml=True)
             aliases_content = self._extract_section(content, 'alias', is_yaml=True)

@@ -8,8 +8,10 @@ from otm.core import process_tasks
 def test_full_process_run(tmp_path, mocker):
     # ROBUST MOCKING PATTERN
     mock_today = date(2025, 8, 20)
-    mocked_date = mocker.patch('otm.parser.date')
-    mocked_date.today.return_value = mock_today
+    mocked_parser_date = mocker.patch('otm.parser.date')
+    mocked_parser_date.today.return_value = mock_today
+    mocked_processor_date = mocker.patch('otm.processor.date')
+    mocked_processor_date.today.return_value = mock_today
 
     todo_filepath = tmp_path / "todo.txt"
     initial_content = [

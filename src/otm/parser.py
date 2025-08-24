@@ -5,13 +5,14 @@ from datetime import datetime, date
 from otm.task import Task
 logger = logging.getLogger(__name__)
 class Parser:
-    def parse_lines(self, tasks_raw: List[str], ghosts_raw: List[str] = None) -> List[Task]:
+    def parse_lines(self, tasks_raw: List[str], ghosts_raw: List[str] = None, no_raw: List[str] = None) -> List[Task]:
         tasks = self._parse_task_list(tasks_raw, is_ghost=False)
         ghosts = self._parse_task_list(ghosts_raw or [], is_ghost=True)
-        all_tasks = tasks + ghosts
-        logger.info(f"Parsed {len(tasks)} regular and {len(ghosts)} ghost tasks.")
+        no_tasks = self._parse_task_list(no_raw or [], is_ghost=False, is_no_section=True)
+        all_tasks = tasks + ghosts + no_tasks
+        logger.info(f"Parsed {len(tasks)} regular, {len(ghosts)} ghost, and {len(no_tasks)} no tasks.")
         return all_tasks
-    def _parse_task_list(self, raw_lines: List[str], is_ghost: bool) -> List[Task]:
+    def _parse_task_list(self, raw_lines: List[str], is_ghost: bool, is_no_section: bool = False) -> List[Task]:
         tasks, parent_stack = [], []
         for line in raw_lines:
             if not line.strip() or line.strip().startswith('#'): continue
@@ -27,6 +28,14 @@ class Parser:
             for task in tasks:
                 if "@@ghost" not in task.virtual_tags:
                     task.virtual_tags.append("@@ghost")
+        
+        # Add @@no virtual tag to all no section tasks
+        if is_no_section:
+            for task in tasks:
+                if "@@no" not in task.virtual_tags:
+                    task.virtual_tags.append("@@no")
+                # Also set the is_no_task flag for consistency
+                task.is_no_task = True
         
         return tasks
     def _parse_line(self, raw_line: str, is_ghost: bool = False) -> Task:
@@ -72,23 +81,37 @@ class Parser:
             except ValueError: recurrence = {"rule": r_match.group(1)}
             line = line.replace(r_match.group(0), '')
             
-        tags = re.findall(r'@(\S+)', line)
-        line = re.sub(r'@(\S+)', r'\1', line)
+        # Extract regular tags (single @) and virtual tags (double @@)
+        all_tags = re.findall(r'@@?(\S+)', line)
+        tags = []
+        virtual_tags = []
+        
+        for tag in all_tags:
+            if line.count(f"@@{tag}") > 0:
+                # This is a virtual tag (@@)
+                virtual_tags.append(f"@@{tag}")
+                line = line.replace(f"@@{tag}", "").strip()
+            elif line.count(f"@{tag}") > 0:
+                # This is a regular tag (@)
+                tags.append(tag)
+                line = re.sub(f'@{re.escape(tag)}', '', line)
+        
+        line = re.sub(r'\s+', ' ', line).strip()  # Clean up extra spaces
         
         p_match = re.search(r'\sp:(\d+)', line)
         priority = 0
         if p_match:
             priority = int(p_match.group(1))
-            line = line.replace(p_match.group(0), '')
+            line = line.replace(p_match.group(0), '').strip()
         else:
             bang_match = re.search(r'(\s!+)$', line)
             if bang_match:
                 priority = len(bang_match.group(1).replace(" ", ""))
-                line = line[:bang_match.start()]
+                line = line[:bang_match.start()].strip()
 
         postpone_match = re.search(r'\sp:(\S+)', line)
         if postpone_match:
             postpone_rule = postpone_match.group(1)
             line = line.replace(postpone_match.group(0), '')
                 
-        return Task(raw_line=raw_line, description=line.strip(), is_completed=is_completed, indentation_level=indent // 4, number=number, creation_date=c, due_date=d, start_date=s, is_ghost=is_ghost, recurrence=recurrence, next_recurrence_date=rd, tags=tags, priority=priority, is_constructor=is_constructor, postpone_rule=postpone_rule)
+        return Task(raw_line=raw_line, description=line.strip(), is_completed=is_completed, indentation_level=indent // 4, number=number, creation_date=c, due_date=d, start_date=s, is_ghost=is_ghost, recurrence=recurrence, next_recurrence_date=rd, tags=tags, virtual_tags=virtual_tags, priority=priority, is_constructor=is_constructor, postpone_rule=postpone_rule)

@@ -43,6 +43,11 @@ def create_task_with_defaults(**overrides: Any) -> Task:
         'is_constructor': False
     }
     defaults.update(overrides)
+    
+    # If description is overridden, also update raw_line to match
+    if 'description' in overrides and 'raw_line' not in overrides:
+        defaults['raw_line'] = overrides['description']
+    
     return Task(**defaults)
 
 def assert_file_has_section(filepath: str, section_name: str, 

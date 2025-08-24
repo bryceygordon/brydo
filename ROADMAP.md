@@ -146,12 +146,12 @@ def adjust_child_dates(parent_task, child_task, spawn_date):
 
 #### Success Criteria
 
-- [ ] Tasks with r: rules automatically move to ghosts section
-- [ ] Ghost tasks spawn on schedule
-- [ ] Children maintain relative date relationships
-- [ ] Multiple overdue instances handled correctly
-- [ ] All tests pass
-- [ ] Documentation updated in DOCS.md
+- [x] Tasks with r: rules automatically move to ghosts section
+- [x] Ghost tasks spawn on schedule
+- [x] Children maintain relative date relationships
+- [x] Multiple overdue instances handled correctly
+- [x] All tests pass
+- [x] Documentation updated in DOCS.md
 
 ---
 

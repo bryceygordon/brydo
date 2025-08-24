@@ -28,6 +28,7 @@ class Task:
     children: List['Task'] = field(default_factory=list)
 
     is_constructor: bool = False
+    is_no_task: bool = False
     postpone_rule: Optional[str] = None
 
     def __repr__(self):

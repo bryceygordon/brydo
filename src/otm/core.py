@@ -10,13 +10,39 @@ from typing import List, Optional
 from otm.config import Config
 from otm.lock import acquire_lock, release_lock
 from otm.parser import Parser
-from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor, PostponeProcessor, GhostCreationProcessor, CascadeCompletionProcessor
+from otm.processor import AliasProcessor, ConstructorProcessor, RecurrenceProcessor, NumberingProcessor, ProjectProcessor, StatusProcessor, PostponeProcessor, GhostCreationProcessor, CascadeCompletionProcessor, ArchiveProcessor, NoTaskProcessor
 from otm.sorter import Sorter
 from otm.composer import Composer
 from otm.file_manager import FileManager
 from otm.task import Task
 
 logger = logging.getLogger(__name__)
+
+def _replace_section_in_content(content: str, new_lines: List[str], section: str) -> str:
+    """Replace a section within content string (not file)"""
+    start_marker = f"###---{section}---###"
+    end_marker = f"###---{section} end---###"
+    if start_marker in content and end_marker in content:
+        start_pos = content.find(start_marker)
+        start_line_end = content.find(os.linesep, start_pos) + 1
+        end_pos = content.find(end_marker)
+        end_line_end = content.find(os.linesep, end_pos)
+        if end_line_end == -1:
+            end_line_end = len(content)
+        else:
+            end_line_end += 1
+        new_section = ""
+        for line in new_lines:
+            new_section += line + os.linesep
+        return content[:start_line_end] + new_section + content[end_pos:]
+    else:
+        if not content.endswith(os.linesep):
+            content += os.linesep
+        content += f"{start_marker}{os.linesep}"
+        for line in new_lines:
+            content += line + os.linesep
+        content += f"{end_marker}{os.linesep}"
+        return content
 
 def _read_and_replace_section(filepath: str, new_lines: List[str], section: str) -> List[str]:
     try:
@@ -34,45 +60,74 @@ def _read_and_replace_section(filepath: str, new_lines: List[str], section: str)
         end_index = stripped_lines.index(end_marker)
     except ValueError:
         logger.warning(f"Section '{section}' not found in {filepath}. Appending content.")
-        return original_lines + [start_marker + '\n'] + [line + '\n' for line in new_lines] + [end_marker + '\n']
+        nl = os.linesep
+        return original_lines + [f'{start_marker}{nl}'] + [f'{line}{nl}' for line in new_lines] + [f'{end_marker}{nl}']
 
     lines_before = original_lines[:start_index + 1]
     lines_after = original_lines[end_index:]
-    
-    new_lines_with_nl = [line if line.endswith('\n') else line + '\n' for line in new_lines]
+    new_lines_with_nl = [line if line.endswith(os.linesep) else line + os.linesep for line in new_lines]
 
     return lines_before + new_lines_with_nl + lines_after
 
-def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None) -> List[Task]:
+
+def _read_and_replace_section_in_memory(file_lines: List[str], new_lines: List[str], section: str) -> List[str]:
+    """
+    Replace or create a specific section within existing file content in memory.
+    Returns the complete file content as a list of lines with newlines.
+    """
+    nl = os.linesep
+    start_marker = f"###---{section}---###{nl}"
+    end_marker = f"###---{section} end---###{nl}"
+
+    new_lines_with_nl = [line if line.endswith(nl) else line + nl for line in new_lines]
+
+    start_index = -1
+    end_index = -1
+    for i, line in enumerate(file_lines):
+        if line == start_marker:
+            start_index = i
+        elif line == end_marker and start_index >= 0:
+            end_index = i
+            break
+
+    if start_index >= 0 and end_index >= 0:
+        lines_before = file_lines[:start_index + 1]
+        lines_after = file_lines[end_index:]
+        return lines_before + new_lines_with_nl + lines_after
+    else:
+        result = file_lines.copy()
+        if result and not result[-1].endswith(nl):
+            result[-1] += nl
+        return result + [start_marker] + new_lines_with_nl + [end_marker]
+
+def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None, archive: bool = False) -> List[Task]:
     config = Config(filepath=todo_filepath)
     parser = Parser()
-    tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw)
-    
+    tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw, config.no_raw)
     processors = [
         AliasProcessor(config.aliases_config),
         ConstructorProcessor(config.constructors_config),
-        GhostCreationProcessor(),  # Convert recurring tasks to ghosts,
+        GhostCreationProcessor(),
         RecurrenceProcessor(),
         PostponeProcessor(config.defaults_config),
         NumberingProcessor(),
         ProjectProcessor(),
-                CascadeCompletionProcessor(),  # Feature 7.2: Cascade completion,
+        CascadeCompletionProcessor(),
         StatusProcessor(),
+        NoTaskProcessor(),
     ]
-    
-    all_tasks = tasks
+    processed_tasks = tasks
     for processor in processors:
         if isinstance(processor, (RecurrenceProcessor, GhostCreationProcessor)):
-            newly_spawned = processor.process(all_tasks)
-            all_tasks.extend(newly_spawned)
+            newly_spawned = processor.process(processed_tasks)
+            processed_tasks.extend(newly_spawned)
         else:
-            processor.process(all_tasks)
+            processor.process(processed_tasks)
 
     if tag_filter:
-        all_tasks = [task for task in all_tasks if tag_filter in task.tags]
-    
+        processed_tasks = [task for task in processed_tasks if tag_filter in task.tags]
     sorter = Sorter()
-    return sorter.sort_tasks(all_tasks)
+    return sorter.sort_tasks(processed_tasks)
 
 def add_task(todo_filepath: str, description: str):
     try:
@@ -82,7 +137,7 @@ def add_task(todo_filepath: str, description: str):
                 end_marker = "###---todo end---###"
                 stripped_lines = [line.strip() for line in lines]
                 end_index = stripped_lines.index(end_marker)
-                lines.insert(end_index, f"{description}\n")
+                lines.insert(end_index, f"{description}{os.linesep}")
             except ValueError:
                 logger.error("Could not find '###---todo end---###' marker. Task not added.")
                 return
@@ -95,72 +150,66 @@ def add_task(todo_filepath: str, description: str):
 def complete_task(todo_filepath: str, task_number: int):
     tasks = get_tasks(todo_filepath=todo_filepath)
     task_to_complete = next((task for task in tasks if task.number == task_number), None)
-    
     if not task_to_complete:
         logger.warning(f"Task {task_number} not found.")
         return
 
     task_to_complete.is_completed = True
-    
     sorter = Sorter()
     sorted_tasks = sorter.sort_tasks(tasks)
-    
     composer = Composer()
     regular_tasks = [task for task in sorted_tasks if not task.is_ghost and not task.is_constructor]
     composed_lines = composer.compose_lines(regular_tasks)
 
     final_content_lines = _read_and_replace_section(todo_filepath, composed_lines, 'todo')
-    
     FileManager.atomic_write_raw(todo_filepath, final_content_lines)
     logger.info(f"Task {task_number} marked as complete.")
 
-def process_tasks(todo_filepath, backup=False):
-    if not acquire_lock(): sys.exit(1)
+def process_tasks(todo_filepath, backup=False, archive_path=None):
+    if not acquire_lock():
+        sys.exit(1)
     try:
         if backup:
             backup_path = f"{todo_filepath}.bak"
             shutil.copy2(todo_filepath, backup_path)
             logger.info(f"Created backup at {backup_path}")
 
+        config = Config(filepath=todo_filepath)
         processed_tasks = get_tasks(todo_filepath)
+
+        # Feature 7.3: Handle archiving at the start
+        archive_path_config = config.defaults_config.get('archive_path')
+        if archive_path_config:
+            logger.info(f"Archiving completed tasks to {archive_path_config}")
+            archive_processor = ArchiveProcessor(archive_path=archive_path_config)
+            # The archive processor removes completed tasks and returns the remaining ones
+            processed_tasks = archive_processor.process(processed_tasks)
+
         composer = Composer()
 
-        # Separate regular tasks and ghost tasks
-        regular_tasks = [task for task in processed_tasks 
-                        if not task.is_ghost and not task.is_constructor]
-        ghost_tasks = [task for task in processed_tasks 
+        # Feature 7.3: Multi-section task separation and writing
+        regular_tasks = [task for task in processed_tasks
+                        if not task.is_ghost and not task.is_constructor and not getattr(task, 'is_no_task', False)]
+        ghost_tasks = [task for task in processed_tasks
                       if task.is_ghost and not task.is_constructor]
-        composed_todo_lines = composer.compose_lines(regular_tasks)
-        
-        composed_ghost_lines = composer.compose_lines(ghost_tasks)
-        
-        final_content = _read_and_replace_section(todo_filepath, composed_todo_lines, 'todo')
-        FileManager.atomic_write_raw(todo_filepath, final_content)
-        # Also update ghosts section
-        final_content = _read_and_replace_section(todo_filepath, composed_ghost_lines, 'ghosts')
-        FileManager.atomic_write_raw(todo_filepath, final_content)
+        no_tasks = [task for task in processed_tasks
+                   if getattr(task, 'is_no_task', False)]
 
-    except Exception as e:
-        logger.error(f"An unexpected critical error occurred: {e}", exc_info=True)
-        release_lock()
-        sys.exit(1)
-        # Separate different types of tasks
-        regular_tasks = [task for task in processed_tasks 
-                        if not task.is_ghost and not task.is_constructor]
-        ghost_tasks = [task for task in processed_tasks 
-                      if task.is_ghost and not task.is_constructor]
-        constructor_tasks = [task for task in processed_tasks 
-                           if task.is_constructor]
-        
         # Compose lines for each section
         composed_todo_lines = composer.compose_lines(regular_tasks)
         composed_ghost_lines = composer.compose_lines(ghost_tasks)
-        
-        # Update both sections
-        final_content = _read_and_replace_section(todo_filepath, composed_todo_lines, 'todo')
-        final_content = _read_and_replace_section(todo_filepath, composed_ghost_lines, 'ghosts')
-        
-        FileManager.atomic_write_raw(todo_filepath, final_content)
+        composed_no_lines = composer.compose_lines(no_tasks)
+
+        # Write all sections in sequence
+        final_content_lines = _read_and_replace_section(todo_filepath, composed_todo_lines, 'todo')
+        final_content_lines = _read_and_replace_section_in_memory(final_content_lines, composed_ghost_lines, 'ghosts')
+
+        no_section_exists = "###---no---###" in "".join(final_content_lines)
+        if no_tasks or no_section_exists:
+            final_content_lines = _read_and_replace_section_in_memory(final_content_lines, composed_no_lines, 'no')
+
+        # Write everything at once
+        FileManager.atomic_write_raw(todo_filepath, final_content_lines)
 
     except Exception as e:
         logger.error(f"An unexpected critical error occurred: {e}", exc_info=True)
