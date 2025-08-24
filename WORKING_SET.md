@@ -1,10 +1,13 @@
-## Current Focus: Feature 7.3 - Task Segregation & Archiving System
+## Current Focus: Feature 7.4 - Advanced Display System
 
 ### Current Feature:
-ArchiveProcessor: Move completed tasks to done.txt,NoTaskProcessor: Segregate @@no tasks to dedicated section,@@ghost Virtual Tags: All ghost section tasks get this tag,Multi-section management: Handle todo/ghosts/no/constructors sections
+Rich terminal output with configurable colorization and tag inheritance.
 
 ### Active Files:
-- src/otm/processor.py
-- tests/test_segregation_archiving.py
+- tests/test_display_system.py
+- src/otm/filter.py
+- src/otm/display.py
+- src/otm/config.py
+- src/otm/composer.py
 
 ### Next Steps:

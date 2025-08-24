@@ -1,32 +1,48 @@
-# src/composer.py
-import logging
-from typing import List
+from typing import Dict, List, Optional
 from otm.task import Task
-logger = logging.getLogger(__name__)
+
 class Composer:
-    def compose_lines(self, tasks: List[Task]) -> List[str]:
-        lines = []
-        for task in tasks:
-            lines.append(self._compose_line(task))
-        logger.info(f"Composed {len(lines)} lines.")
-        return lines
-    def _compose_line(self, task: Task) -> str:
-        parts = []
+    """Composes Task objects back into their string representation."""
+
+    def __init__(self, config: Optional[Dict] = None):
+        self.config = config or {}
+
+    def compose_line(self, task: Task) -> str:
+        """
+        Composes a single task into its full string representation.
+        """
+        # 1. Handle indentation separately
+        indentation = "    " * task.indentation_level if task.indentation_level > 0 else ""
+
+        # 2. Collect all other parts
+        main_parts = []
         if task.is_completed:
-            parts.append("x")
-        if task.number is not None:
-            parts.append(str(task.number))
-        parts.append(task.description)
+            main_parts.append("x")
+        if task.number:
+            main_parts.append(str(task.number))
+
+        main_parts.append(task.description)
+
         if task.tags:
-            parts.append(" ".join([f"@{tag}" for tag in task.tags]))
+            main_parts.extend([f"@{tag}" for tag in task.tags])
+
         if task.priority > 0:
-            parts.append(f"p:{task.priority}")
+            main_parts.append(f"p:{task.priority}")
         if task.creation_date:
-            parts.append(f"c:{task.creation_date.strftime('%Y-%m-%d')}")
+            main_parts.append(f"c:{task.creation_date.strftime('%Y-%m-%d')}")
         if task.start_date:
-            parts.append(f"s:{task.start_date.strftime('%Y-%m-%d')}")
+            main_parts.append(f"s:{task.start_date.strftime('%Y-%m-%d')}")
         if task.due_date:
-            parts.append(f"d:{task.due_date.strftime('%Y-%m-%d')}")
-        line = " ".join(parts)
-        indent = "    " * task.indentation_level
-        return f"{indent}{line}"
+            main_parts.append(f"d:{task.due_date.strftime('%Y-%m-%d')}")
+
+        # Conditionally append virtual tags
+        if self.config.get('expose_virtual_tags', False):
+            if task.virtual_tags:
+                main_parts.extend(task.virtual_tags)
+
+        # 3. Join main parts with spaces and combine with indentation
+        return indentation + " ".join(main_parts)
+
+    def compose_lines(self, tasks: List[Task]) -> List[str]:
+        """Composes a list of tasks into a list of strings."""
+        return [self.compose_line(task) for task in tasks]

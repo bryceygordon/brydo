@@ -303,7 +303,7 @@ def spawn_project(ghost_project, spawn_date):
 
 ### Feature Unit 7.3: Task Segregation & Archiving System
 
-**Status:** NOT STARTED **Estimated Effort:** 4-5 hours
+**Status:** COMPLETED **Estimated Effort:** 4-5 hours
 
 #### Objective
 
@@ -338,7 +338,9 @@ class ArchiveProcessor:
 
 **File:** `src/otm/processor.py` **New Class:** `NoTaskProcessor`
 
-```python
+Python
+
+```
 class NoTaskProcessor:
     """
     Segregates @@no tasks to dedicated section.
@@ -357,7 +359,9 @@ class NoTaskProcessor:
 
 **File:** `src/otm/core.py` **Update:** Section handling
 
-```python
+Python
+
+```
 SECTIONS = ['todo', 'ghosts', 'no', 'constructors', 'tags', 'alias', 'default values']
 
 def ensure_section_exists(filepath, section_name):
@@ -371,7 +375,9 @@ def write_section(filepath, section_name, lines):
 
 **File:** `src/otm/parser.py` **Update:** Parser to add @@ghost
 
-```python
+Python
+
+```
 def _parse_task_list(self, raw_lines, is_ghost):
     """
     Enhanced to:
@@ -383,20 +389,56 @@ def _parse_task_list(self, raw_lines, is_ghost):
 #### Implementation Steps
 
 1. **Test suite** (`tests/test_segregation_archiving.py`)
+    
 2. **Implement ArchiveProcessor**
+    
 3. **Implement NoTaskProcessor**
+    
 4. **Update core.py** for multi-section management
+    
 5. **Update parser** for @@ghost tag
+    
 6. **Config integration** for archive path
+    
 
 #### Success Criteria
 
-- [ ] Completed tasks auto-archive to done.txt
-- [ ] @@no tasks move to dedicated section
-- [ ] Associated ghosts deleted when task marked @@no
-- [ ] All ghost section tasks have @@ghost tag
-- [ ] Archive location configurable
-- [ ] Sections created automatically if missing
+- [x] Completed tasks auto-archive to done.txt
+    
+- [x] @@no tasks move to dedicated section
+    
+- [x] Associated ghosts deleted when task marked @@no
+    
+- [x] All ghost section tasks have @@ghost tag
+    
+- [x] Archive location configurable
+    
+- [x] Sections created automatically if missing
+    
+
+***
+
+### ⚙️ WORKING_SET.md Update
+
+Here is the new content for your `WORKING_SET.md` file. This sets up our environment for the next feature.
+
+```markdown
+## Current Focus: Feature 7.4 - Advanced Display System
+
+### Current Feature:
+Rich terminal output with configurable colorization and tag inheritance.
+
+### Active Files:
+- tests/test_display_system.py
+- src/otm/filter.py
+- src/otm/display.py
+- src/otm/config.py
+- src/otm/composer.py
+
+### Next Steps:
+- [ ] Create test suite (tests/test_display_system.py)
+- [ ] Implement TagFilter class for tag inheritance
+- [ ] Implement ColorizedDisplay class for rich terminal output
 
 ---
 
@@ -893,9 +935,10 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 84b4e65 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (1 second ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (2 minutes ago) <Bryce>
-- c64336b feat: project mananager 1 (15 hours ago) <Bryce>
+- 45ee341 feat: feat(display): implement advanced display system (0 seconds ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (38 minutes ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (40 minutes ago) <Bryce>
+- c64336b feat: project mananager 1 (16 hours ago) <Bryce>
 - 5632b7a feat: fully ghost task implementation (16 hours ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (2 days ago) <Bryce>
@@ -912,12 +955,249 @@ The last 20 commits to the repository.
 - 684c247 test: (constructors): add test for parsing defined constructors (3 days ago) <Bryce>
 - d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (3 days ago) <Bryce>
 - c627ebf docs: update roadmap (3 days ago) <Bryce>
-- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `src/otm/filter.py`
+###--- START: src/otm/filter.py ---###
+
+from typing import List, Dict
+from otm.task import Task
+
+class TagFilter:
+    """
+    Implements tag inheritance for filtering.
+    """
+
+    def __init__(self, inheritance_config: Dict[str, List[str]]):
+        """
+        Initializes the filter with the tag hierarchy.
+
+        Args:
+            inheritance_config: A dict where keys are parent tags and
+                                values are lists of child tags.
+        """
+        self.config = inheritance_config
+
+    def filter(self, tasks: List[Task], tag: str) -> List[Task]:
+        """
+        Filters a list of tasks based on a parent tag and its children,
+        excluding any tasks marked as 'private'.
+
+        Args:
+            tasks: The list of tasks to filter.
+            tag: The parent tag to filter by.
+
+        Returns:
+            A new list of tasks that match the parent tag or any of its children.
+        """
+        child_tags = self.config.get(tag, [])
+        allowed_tags = set([tag] + child_tags)
+
+        # First, find all tasks that match the parent or child tags.
+        matched_tasks = [
+            task for task in tasks
+            if task.tags and not set(task.tags).isdisjoint(allowed_tags)
+        ]
+
+        # Now, from that list, exclude any tasks that have the 'private' tag.
+        return [
+            task for task in matched_tasks
+            if 'private' not in task.tags
+        ]
+
+###--- END: src/otm/filter.py ---###
+
+### `tests/test_display_system.py`
+###--- START: tests/test_display_system.py ---###
+
+"""
+Tests for Feature 7.4: Advanced Display System
+- Tag Inheritance
+- Color Configuration
+- Virtual Tag Exposure
+"""
+import pytest
+from otm.task import Task
+from otm.filter import TagFilter
+from otm.display import ColorizedDisplay
+
+class TestTagInheritance:
+    """Tests the tag inheritance system for filtering."""
+
+    @pytest.fixture
+    def tag_inheritance_config(self):
+        """Provides a sample tag inheritance configuration."""
+        return {
+            'computer': ['internet', 'email', 'scripting'],
+            'home': ['yard', 'kitchen', 'house']
+        }
+
+    @pytest.fixture
+    def sample_tasks_for_filtering(self):
+        """Provides a list of tasks with various tags."""
+        return [
+            Task(raw_line="Task with parent tag @computer", description="Task with parent tag @computer", tags=['computer']),
+            Task(raw_line="Task with child tag @email", description="Task with child tag @email", tags=['email']),
+            Task(raw_line="Another child tag task @scripting", description="Another child tag task @scripting", tags=['scripting']),
+            Task(raw_line="Task with unrelated tag @work", description="Task with unrelated tag @work", tags=['work']),
+            Task(raw_line="Task with another parent @home", description="Task with another parent @home", tags=['home']),
+            Task(raw_line="Child of home @yard", description="Child of home @yard", tags=['yard'])
+        ]
+
+    def test_filtering_by_parent_tag_includes_children(self, tag_inheritance_config, sample_tasks_for_filtering):
+        """
+        Filtering by a parent tag (e.g., 'computer') should return tasks
+        with that tag AND tasks with any of its child tags (e.g., 'email').
+        """
+        tag_filter = TagFilter(tag_inheritance_config)
+        filtered_tasks = tag_filter.filter(sample_tasks_for_filtering, 'computer')
+        descriptions = {t.description for t in filtered_tasks}
+        assert len(filtered_tasks) == 3
+        assert "Task with parent tag @computer" in descriptions
+        assert "Task with child tag @email" in descriptions
+        assert "Another child tag task @scripting" in descriptions
+        assert "Task with unrelated tag @work" not in descriptions
+
+    def test_private_tagged_children_are_excluded(self, tag_inheritance_config):
+        """
+        A child task marked with @private should be excluded from the parent filter.
+        """
+        tasks = [
+            Task(raw_line="Public email task", description="Public email task", tags=['email', 'work']),
+            Task(raw_line="Private email task", description="Private email task", tags=['email', 'private'])
+        ]
+        tag_filter = TagFilter(tag_inheritance_config)
+        filtered_tasks = tag_filter.filter(tasks, 'computer')
+        assert len(filtered_tasks) == 1
+        assert filtered_tasks[0].description == "Public email task"
+
+
+class TestColorConfiguration:
+    """Tests the colorization of tasks based on configuration."""
+
+    def test_task_with_configured_tag_is_colorized(self):
+        """
+        A task with a tag defined in the color config should be wrapped in
+        the correct ANSI color codes.
+        """
+        RED = "\033[31m"
+        RESET = "\033[0m"
+        task = Task(raw_line="A task with @work tag", description="A task with @work tag", tags=['work'])
+        color_config = {'tags': {'work': 'red'}}
+        display = ColorizedDisplay(color_config)
+        colorized_line = display.colorize_task(task)
+        assert colorized_line.startswith(RED)
+        assert colorized_line.endswith(RESET)
+        assert "A task with @work tag" in colorized_line
+
+    def test_color_hierarchy_applies_highest_priority_color(self):
+        """
+        If a task has multiple tags with colors, the one from the highest-priority
+        virtual tag should be used for the whole line.
+        """
+        YELLOW = "\033[33m"
+        RESET = "\033[0m"  # Corrected typo here
+        task = Task(
+            raw_line="Due task @work",
+            description="Due task @work",
+            tags=['work'],
+            virtual_tags=['@@due']
+        )
+        color_config = {
+            'tags': { 'work': 'red' },
+            'virtual_tags': { '@@due': 'yellow' }
+        }
+        display = ColorizedDisplay(color_config)
+        colorized_line = display.colorize_task(task)
+        assert colorized_line.startswith(YELLOW)
+        assert colorized_line.endswith(RESET)
+        assert "Due task @work" in colorized_line
+
+    def test_priority_color_overrides_regular_tag_color(self):
+        """
+        A color defined for a priority level should override a regular tag color.
+        """
+        BRIGHT_RED = "\033[91m"
+        RESET = "\033[0m"
+        task = Task(
+            raw_line="Urgent task @work p:4",
+            description="Urgent task @work p:4",
+            tags=['work'],
+            priority=4
+        )
+        color_config = {
+            'tags': { 'work': 'red' },
+            'priorities': {
+                'high': 'bright_red',
+                'medium': 'yellow',
+                'low': 'white'
+            }
+        }
+        display = ColorizedDisplay(color_config)
+        colorized_line = display.colorize_task(task)
+        assert colorized_line.startswith(BRIGHT_RED)
+        assert colorized_line.endswith(RESET)
+
+
+class TestVirtualTagExposure:
+    """Tests the conditional display of virtual tags."""
+
+    def test_virtual_tags_are_exposed_when_configured(self):
+        """
+        If `expose_virtual_tags` is true, virtual tags should be appended
+        to the composed task line.
+        """
+        # Arrange
+        from otm.composer import Composer
+        from otm.task import Task
+
+        task = Task(
+            raw_line="A task with a virtual tag",
+            description="A task with a virtual tag",
+            virtual_tags=['@@due', '@@child']
+        )
+        # In a real scenario, this would come from the Config object.
+        # We pass it directly to the composer for this test.
+        config = {'expose_virtual_tags': True}
+        composer = Composer(config)
+
+        # Act
+        composed_line = composer.compose_line(task)
+
+        # Assert
+        assert "@@due" in composed_line
+        assert "@@child" in composed_line
+
+    def test_virtual_tags_are_hidden_when_configured(self):
+        """
+        If `expose_virtual_tags` is false, virtual tags should not be
+        appended to the composed task line.
+        """
+        # Arrange
+        from otm.composer import Composer
+        from otm.task import Task
+
+        task = Task(
+            raw_line="A task with a virtual tag",
+            description="A task with a virtual tag",
+            virtual_tags=['@@due', '@@child']
+        )
+        config = {'expose_virtual_tags': False}
+        composer = Composer(config)
+
+        # Act
+        composed_line = composer.compose_line(task)
+
+        # Assert
+        assert "@@due" not in composed_line
+        assert "@@child" not in composed_line
+
+###--- END: tests/test_display_system.py ---###
+
 
 ### `tests/test_segregation_archiving.py`
 ###--- START: tests/test_segregation_archiving.py ---###
@@ -1696,9 +1976,10 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 84b4e65 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (1 second ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (2 minutes ago) <Bryce>
-- c64336b feat: project mananager 1 (15 hours ago) <Bryce>
+- 45ee341 feat: feat(display): implement advanced display system (0 seconds ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (38 minutes ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (40 minutes ago) <Bryce>
+- c64336b feat: project mananager 1 (16 hours ago) <Bryce>
 - 5632b7a feat: fully ghost task implementation (16 hours ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (2 days ago) <Bryce>
@@ -1715,7 +1996,6 @@ The last 20 commits to the repository.
 - 684c247 test: (constructors): add test for parsing defined constructors (3 days ago) <Bryce>
 - d515e47 chore: (workflow): implement pre-commit hooks and diff/patch process (3 days ago) <Bryce>
 - c627ebf docs: update roadmap (3 days ago) <Bryce>
-- f91484d docs: (roadmap): create fine-grained plan for phase 5, 7, and 8 (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -1862,20 +2142,54 @@ if __name__ == "__main__":
 {"session_id": "20250824_132419", "timestamp": "2025-08-24T13:26:03.751104", "action": "script:update_20250824_132419.py", "status": "failed"}
 {"session_id": "20250824_132419", "timestamp": "2025-08-24T13:27:06.884322", "action": "script:e", "status": "failed"}
 {"session_id": "20250824_132419", "timestamp": "2025-08-24T13:27:32.220730", "action": "script:update_20250824_132419.py", "status": "success"}
+{"session_id": "20250824_134033", "timestamp": "2025-08-24T13:42:27.539168", "action": "script:update_20250824_134033.py", "status": "success"}
+{"session_id": "20250824_134033", "timestamp": "2025-08-24T13:43:30.807100", "action": "script:update_20250824_134033.py", "status": "success"}
+{"session_id": "20250824_134033", "timestamp": "2025-08-24T13:44:12.534422", "action": "script:update_20250824_134033.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:45:50.360563", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:46:36.562077", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:47:42.699557", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:48:28.707246", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:49:07.700277", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:50:05.150039", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:50:57.819437", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:53:01.025130", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:53:55.542741", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:54:41.426332", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:55:19.034690", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:55:50.434334", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:56:23.243596", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:57:18.496770", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:57:59.010650", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:58:35.526349", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T13:59:15.672017", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:00:01.477800", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:00:47.264216", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:01:25.317934", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:02:10.090216", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:02:50.719415", "action": "script:update_20250824_134539.py", "status": "failed"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:03:37.926198", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:04:11.828098", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:06:08.974778", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:06:52.470456", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:07:35.493083", "action": "script:update_20250824_134539.py", "status": "success"}
+{"session_id": "20250824_134539", "timestamp": "2025-08-24T14:08:20.989155", "action": "script:update_20250824_134539.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
 ### `WORKING_SET.md`
 ###--- START: WORKING_SET.md ---###
 
-## Current Focus: Feature 7.3 - Task Segregation & Archiving System
+## Current Focus: Feature 7.4 - Advanced Display System
 
 ### Current Feature:
-ArchiveProcessor: Move completed tasks to done.txt,NoTaskProcessor: Segregate @@no tasks to dedicated section,@@ghost Virtual Tags: All ghost section tasks get this tag,Multi-section management: Handle todo/ghosts/no/constructors sections
+Rich terminal output with configurable colorization and tag inheritance.
 
 ### Active Files:
-- src/otm/processor.py
-- tests/test_segregation_archiving.py
+- tests/test_display_system.py
+- src/otm/filter.py
+- src/otm/display.py
+- src/otm/config.py
+- src/otm/composer.py
 
 ### Next Steps:
 
@@ -3006,38 +3320,54 @@ if __name__ == '__main__':
 ### `src/otm/composer.py`
 ###--- START: src/otm/composer.py ---###
 
-# src/composer.py
-import logging
-from typing import List
+from typing import Dict, List, Optional
 from otm.task import Task
-logger = logging.getLogger(__name__)
+
 class Composer:
-    def compose_lines(self, tasks: List[Task]) -> List[str]:
-        lines = []
-        for task in tasks:
-            lines.append(self._compose_line(task))
-        logger.info(f"Composed {len(lines)} lines.")
-        return lines
-    def _compose_line(self, task: Task) -> str:
-        parts = []
+    """Composes Task objects back into their string representation."""
+
+    def __init__(self, config: Optional[Dict] = None):
+        self.config = config or {}
+
+    def compose_line(self, task: Task) -> str:
+        """
+        Composes a single task into its full string representation.
+        """
+        # 1. Handle indentation separately
+        indentation = "    " * task.indentation_level if task.indentation_level > 0 else ""
+
+        # 2. Collect all other parts
+        main_parts = []
         if task.is_completed:
-            parts.append("x")
-        if task.number is not None:
-            parts.append(str(task.number))
-        parts.append(task.description)
+            main_parts.append("x")
+        if task.number:
+            main_parts.append(str(task.number))
+
+        main_parts.append(task.description)
+
         if task.tags:
-            parts.append(" ".join([f"@{tag}" for tag in task.tags]))
+            main_parts.extend([f"@{tag}" for tag in task.tags])
+
         if task.priority > 0:
-            parts.append(f"p:{task.priority}")
+            main_parts.append(f"p:{task.priority}")
         if task.creation_date:
-            parts.append(f"c:{task.creation_date.strftime('%Y-%m-%d')}")
+            main_parts.append(f"c:{task.creation_date.strftime('%Y-%m-%d')}")
         if task.start_date:
-            parts.append(f"s:{task.start_date.strftime('%Y-%m-%d')}")
+            main_parts.append(f"s:{task.start_date.strftime('%Y-%m-%d')}")
         if task.due_date:
-            parts.append(f"d:{task.due_date.strftime('%Y-%m-%d')}")
-        line = " ".join(parts)
-        indent = "    " * task.indentation_level
-        return f"{indent}{line}"
+            main_parts.append(f"d:{task.due_date.strftime('%Y-%m-%d')}")
+
+        # Conditionally append virtual tags
+        if self.config.get('expose_virtual_tags', False):
+            if task.virtual_tags:
+                main_parts.extend(task.virtual_tags)
+
+        # 3. Join main parts with spaces and combine with indentation
+        return indentation + " ".join(main_parts)
+
+    def compose_lines(self, tasks: List[Task]) -> List[str]:
+        """Composes a list of tasks into a list of strings."""
+        return [self.compose_line(task) for task in tasks]
 
 ###--- END: src/otm/composer.py ---###
 
@@ -3346,42 +3676,96 @@ def process_tasks(todo_filepath, backup=False, archive_path=None):
 ### `src/otm/display.py`
 ###--- START: src/otm/display.py ---###
 
-# src/display.py
-"""
-Handles the presentation of tasks and other info to the terminal using Rich.
-"""
-from typing import List
-from rich.console import Console
-from rich.table import Table
-# --- CORRECTED IMPORT ---
+from typing import Dict
 from otm.task import Task
 
-console = Console()
+class ColorizedDisplay:
+    """Handles color output for tasks based on configuration."""
+
+    COLORS = {
+        "red": "\033[31m",
+        "green": "\033[32m",
+        "yellow": "\033[33m",
+        "blue": "\033[34m",
+        "magenta": "\033[35m",
+        "cyan": "\033[36m",
+        "white": "\033[37m",
+        "grey": "\033[90m",
+        "bright_red": "\033[91m",
+        "reset": "\033[0m",
+    }
+
+    # This hierarchy is checked in order. The first match wins.
+    COLOR_HIERARCHY = [
+        '@@no', '@@notyet', '@@blocked', '@@waiting',
+        '@@overdue', '@@due', '@@upcoming'
+    ]
+
+    def __init__(self, color_config: Dict):
+        self.tag_colors = color_config.get('tags', {})
+        self.virtual_tag_colors = color_config.get('virtual_tags', {})
+        self.priority_colors = color_config.get('priorities', {})
+
+    def _get_color_code(self, color_name: str) -> str:
+        """Safely gets a color code from the COLORS map."""
+        return self.COLORS.get(color_name)
+
+    def colorize_task(self, task: Task) -> str:
+        """
+        Applies ANSI color codes to a task's description based on a
+        defined tag and priority hierarchy.
+        """
+        color_to_apply = None
+
+        # 1. Check for high-priority virtual tags first.
+        if task.virtual_tags:
+            for vtag in self.COLOR_HIERARCHY:
+                if vtag in task.virtual_tags and vtag in self.virtual_tag_colors:
+                    color_to_apply = self.virtual_tag_colors[vtag]
+                    break
+
+        # 2. If no virtual tag color, check for priority.
+        if not color_to_apply and task.priority > 0:
+            if task.priority >= 4 and 'high' in self.priority_colors:
+                color_to_apply = self.priority_colors['high']
+            elif task.priority >= 2 and 'medium' in self.priority_colors:
+                color_to_apply = self.priority_colors['medium']
+            elif 'low' in self.priority_colors:
+                color_to_apply = self.priority_colors['low']
+
+        # 3. If still no color, check regular tags.
+        if not color_to_apply and task.tags:
+            for tag in task.tags:
+                if tag in self.tag_colors:
+                    color_to_apply = self.tag_colors[tag]
+                    break
+
+        # Apply the determined color, if any.
+        if color_to_apply:
+            color_code = self._get_color_code(color_to_apply)
+            if color_code:
+                return f"{color_code}{task.description}{self.COLORS['reset']}"
+
+        # 4. Return the raw description if no color mapping is found.
+        return task.description
+
+
+from typing import List
+from otm.composer import Composer
 
 def display_tasks(tasks: List[Task]):
     """
-    Displays a list of tasks in a Rich table format.
+    Prints a list of tasks to the console.
+
+    Note: This is a basic implementation to fix a regression.
+    It does not yet use the new colorization features.
     """
-    if not tasks:
-        console.print("[yellow]No tasks to display.[/yellow]")
-        return
-
-    table = Table(title="Tasks")
-    table.add_column("#", justify="right", style="cyan", no_wrap=True)
-    table.add_column("Description", style="magenta")
-    table.add_column("Tags", justify="left", style="green")
-
-    for task in tasks:
-        # Format tags for display
-        tags_str = ", ".join([f"@{tag}" for tag in task.tags])
-        
-        table.add_row(
-            str(task.number) if task.number else "-",
-            task.description,
-            tags_str
-        )
-    
-    console.print(table)
+    # For now, we don't have access to the config here, so we use a
+    # default composer.
+    composer = Composer()
+    composed_lines = composer.compose_lines(tasks)
+    for line in composed_lines:
+        print(line)
 
 ###--- END: src/otm/display.py ---###
 
@@ -5016,7 +5400,7 @@ from otm.composer import Composer
 def test_compose_line():
     task = Task(raw_line="", description="A complex task", is_completed=True, number=42, tags=["tagged", "important"], priority=10, creation_date=date(2025, 8, 1), start_date=date(2025, 8, 20), due_date=date(2025, 8, 27), indentation_level=1)
     composer = Composer()
-    composed_line = composer._compose_line(task)
+    composed_line = composer.compose_line(task)
     expected_line = "    x 42 A complex task @tagged @important p:10 c:2025-08-01 s:2025-08-20 d:2025-08-27"
     assert composed_line == expected_line
 
