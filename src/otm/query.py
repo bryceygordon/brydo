@@ -201,11 +201,13 @@ class QueryExecutor:
         field_value = self._get_field_value(task, condition.field)
         
         if condition.operator == '=':
-            if condition.field == 'tag':
-                # Special handling for tags - check if tag is in task's tags
-                return condition.value in (task.tags or [])
+            # Handle list-based fields like 'tag' and 'virtual_tag'
+            if isinstance(field_value, list):
+                return condition.value in field_value
             return field_value == condition.value
         elif condition.operator == '!=':
+            if isinstance(field_value, list):
+                return condition.value not in field_value
             return field_value != condition.value
         elif condition.operator == '>':
             return self._safe_compare(field_value, condition.value, lambda a, b: a > b)
@@ -230,27 +232,13 @@ class QueryExecutor:
 
     def _get_field_value(self, task: Task, field: str) -> Any:
         """Get the value of a field from a task."""
-        if field == 'tag':
+        if hasattr(task, field):
+            return getattr(task, field)
+        elif field == 'tag':
             return task.tags
-        elif field == 'description':
-            return task.description
-        elif field == 'priority':
-            return task.priority
-        elif field == 'due_date':
-            return task.due_date
-        elif field == 'creation_date':
-            return task.creation_date
-        elif field == 'start_date':
-            return task.start_date
-        elif field == 'completed':
-            return task.is_completed
-        elif field == 'number':
-            return task.number
+        elif field == 'virtual_tag':
+            return task.virtual_tags
         else:
-            # Check virtual tags
-            if hasattr(task, 'virtual_tags') and task.virtual_tags:
-                if field == 'virtual_tag':
-                    return task.virtual_tags
             return None
 
     def _safe_compare(self, a: Any, b: Any, compare_fn) -> bool:
@@ -293,7 +281,6 @@ class QueryExecutor:
                 return False
 
 
-
 class SavedQueryManager:
     """
     Manages saved queries from configuration.
@@ -310,7 +297,7 @@ class SavedQueryManager:
             queries_config: Dict mapping query names to their definitions.
                            Each definition should have 'query' and 'description' keys.
         """
-        self.queries = queries_config
+        self.queries = queries_config if queries_config else {}
 
     def get_query(self, query_name: str) -> str:
         """
@@ -346,89 +333,14 @@ class SavedQueryManager:
         
         return self.queries[query_name].get('description', '')
 
-    def list_queries(self) -> List[str]:
+    def list_queries(self) -> Dict[str, Dict[str, str]]:
         """
-        Get a list of all available query names.
+        Get a dictionary of all available queries.
         
         Returns:
-            List of query names
+            Dict of query names to their definitions
         """
-        return list(self.queries.keys())
-
-    def has_query(self, query_name: str) -> bool:
-        """
-        Check if a query exists.
-        
-        Args:
-            query_name: Name to check
-            
-        Returns:
-            True if query exists, False otherwise
-        """
-        return query_name in self.queries
-
-
-
-class SavedQueryManager:
-    """
-    Manages saved queries from configuration.
-    
-    Loads query definitions from the ###---queries---### config section
-    and provides access by name.
-    """
-    
-    def __init__(self, queries_config: Dict[str, Dict[str, str]]):
-        """
-        Initialize with queries configuration.
-        
-        Args:
-            queries_config: Dict mapping query names to their definitions.
-                           Each definition should have 'query' and 'description' keys.
-        """
-        self.queries = queries_config
-
-    def get_query(self, query_name: str) -> str:
-        """
-        Get a saved query by name.
-        
-        Args:
-            query_name: Name of the saved query
-            
-        Returns:
-            Query string for the named query
-            
-        Raises:
-            KeyError: If the query name is not found
-        """
-        if query_name not in self.queries:
-            available = list(self.queries.keys())
-            raise KeyError(f"Query '{query_name}' not found. Available queries: {available}")
-        
-        return self.queries[query_name]['query']
-
-    def get_description(self, query_name: str) -> str:
-        """
-        Get the description for a saved query.
-        
-        Args:
-            query_name: Name of the saved query
-            
-        Returns:
-            Description string for the named query
-        """
-        if query_name not in self.queries:
-            return ""
-        
-        return self.queries[query_name].get('description', '')
-
-    def list_queries(self) -> List[str]:
-        """
-        Get a list of all available query names.
-        
-        Returns:
-            List of query names
-        """
-        return list(self.queries.keys())
+        return self.queries
 
     def has_query(self, query_name: str) -> bool:
         """

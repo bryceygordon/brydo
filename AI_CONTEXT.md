@@ -4,11 +4,11 @@
 
 ## Recent Commits:
 ```
-- d78e3f6 feat: Query Engine Implementation (8 minutes ago)
-- d82aebe feat: sql like query parsing (30 minutes ago)
+- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (9 minutes ago)
+- d78e3f6 feat: Query Engine Implementation (29 minutes ago)
+- d82aebe feat: sql like query parsing (51 minutes ago)
 - 9432a15 feat: feat(display): implement advanced display system (7 hours ago)
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (7 hours ago)
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (7 hours ago)
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (8 hours ago)
 ```
 
 ## Active Files:
@@ -381,6 +381,7 @@ from otm.sorter import Sorter
 from otm.composer import Composer
 from otm.file_manager import FileManager
 from otm.task import Task
+from otm.validator import TaskValidator
 
 logger = logging.getLogger(__name__)
 
@@ -470,6 +471,26 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None, archive: boo
     config = Config(filepath=todo_filepath)
     parser = Parser()
     tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw, config.no_raw)
+    
+    # Feature 7.6: Task validation and error handling
+    validation_enabled = config.defaults_config.get('validation_enabled', True)
+    if validation_enabled:
+        strict_mode = config.defaults_config.get('strict_mode', False)
+        validator = TaskValidator(strict_mode=strict_mode)
+        logger.info(f"Before validation: {len(tasks)} tasks")
+        tasks = validator.validate_tasks(tasks)
+        logger.info(f"After validation: {len(tasks)} tasks")
+        
+        if validator.has_errors():
+            error_count = len(validator.get_errors())
+            logger.info(f"Validated tasks: {error_count} errors found and marked")
+            
+            # Debug: Log details about marked tasks
+            invalid_tasks = [t for t in tasks if "@@invalid" in t.virtual_tags]
+            logger.info(f"Tasks marked as invalid: {len(invalid_tasks)}")
+            for task in invalid_tasks:
+                logger.info(f"  Invalid task: '{task.description}' - tags: {task.virtual_tags}")
+    
     processors = [
         AliasProcessor(config.aliases_config),
         ConstructorProcessor(config.constructors_config),
@@ -838,98 +859,198 @@ cachedir: .pytest_cache
 rootdir: /home/bryceg/sync/scripts/brydo
 configfile: pyproject.toml
 plugins: mock-3.14.0
-collecting ... collected 89 items
+collecting ... collected 98 items
 
 tests/test_advanced_features.py::test_alias_expansion PASSED             [  1%]
-tests/test_cli.py::test_init_command PASSED                              [  2%]
-tests/test_cli.py::test_process_command PASSED                           [  3%]
-tests/test_cli.py::test_done_command PASSED                              [  4%]
+tests/test_cli.py::test_init_command ERROR                               [  2%]
+tests/test_cli.py::test_process_command ERROR                            [  3%]
+tests/test_cli.py::test_done_command ERROR                               [  4%]
 tests/test_composer.py::test_compose_line PASSED                         [  5%]
 tests/test_config.py::test_config_loads_successfully PASSED              [  6%]
 tests/test_config.py::test_config_raises_error_if_file_not_found PASSED  [  7%]
 tests/test_constructors.py::test_constructor_applies_attributes_to_children PASSED [  8%]
-tests/test_constructors.py::test_defined_constructor_is_parsed PASSED    [ 10%]
-tests/test_constructors.py::test_named_constructor_applies_attributes PASSED [ 11%]
-tests/test_constructors.py::test_named_constructor_prepends_string PASSED [ 12%]
-tests/test_display_system.py::TestTagInheritance::test_filtering_by_parent_tag_includes_children PASSED [ 13%]
-tests/test_display_system.py::TestTagInheritance::test_private_tagged_children_are_excluded PASSED [ 14%]
-tests/test_display_system.py::TestColorConfiguration::test_task_with_configured_tag_is_colorized PASSED [ 15%]
-tests/test_display_system.py::TestColorConfiguration::test_color_hierarchy_applies_highest_priority_color PASSED [ 16%]
-tests/test_display_system.py::TestColorConfiguration::test_priority_color_overrides_regular_tag_color PASSED [ 17%]
-tests/test_display_system.py::TestVirtualTagExposure::test_virtual_tags_are_exposed_when_configured PASSED [ 19%]
-tests/test_display_system.py::TestVirtualTagExposure::test_virtual_tags_are_hidden_when_configured PASSED [ 20%]
-tests/test_end_to_end.py::test_full_process_run PASSED                   [ 21%]
-tests/test_error_handling.py::TestTaskValidator::test_validator_creates_without_errors PASSED [ 22%]
-tests/test_error_handling.py::TestTaskValidator::test_valid_task_passes_validation PASSED [ 23%]
-tests/test_error_handling.py::TestTaskValidator::test_invalid_priority_detected PASSED [ 24%]
-tests/test_error_handling.py::TestTaskValidator::test_date_logic_validation PASSED [ 25%]
-tests/test_error_handling.py::TestTaskValidator::test_invalid_tag_characters PASSED [ 26%]
-tests/test_error_handling.py::TestTaskValidator::test_empty_description_detected PASSED [ 28%]
-tests/test_error_handling.py::TestTaskValidator::test_mark_invalid_adds_tags PASSED [ 29%]
-tests/test_error_handling.py::TestTaskValidator::test_strict_mode_more_restrictive PASSED [ 30%]
-tests/test_error_handling.py::TestTaskValidator::test_validate_tasks_processes_list PASSED [ 31%]
-tests/test_error_handling.py::TestTaskValidator::test_error_summary_counts PASSED [ 32%]
-tests/test_error_handling.py::TestErrorRecovery::test_invalid_tasks_dont_crash_processing PASSED [ 33%]
-tests/test_error_handling.py::TestValidationConfiguration::test_validation_can_be_disabled PASSED [ 34%]
-tests/test_error_handling.py::TestValidationConfiguration::test_error_reporting_is_clear PASSED [ 35%]
-tests/test_ghost_children_comprehensive.py::test_ghost_processor_with_list_children PASSED [ 37%]
-tests/test_ghost_children_comprehensive.py::test_direct_ghost_processor_children PASSED [ 38%]
-tests/test_ghost_integration.py::test_full_ghost_workflow PASSED         [ 39%]
-tests/test_ghost_integration.py::test_child_date_adjustment PASSED       [ 40%]
-tests/test_ghost_processor.py::test_ghost_processor_moves_recurring_task_to_ghost PASSED [ 41%]
-tests/test_ghost_processor.py::test_ghost_processor_spawns_if_due_today PASSED [ 42%]
-tests/test_ghost_processor.py::test_ghost_processor_with_todo_file PASSED [ 43%]
-tests/test_ghost_processor.py::test_ghost_children_spawn_with_parent PASSED [ 44%]
-tests/test_ghost_processor.py::test_child_dates_adjust_relative_to_parent PASSED [ 46%]
-tests/test_lock.py::test_lock_acquire_and_release PASSED                 [ 47%]
-tests/test_numbering_processor.py::test_number_recycling PASSED          [ 48%]
-tests/test_parser.py::test_parser_handles_basic_tasks PASSED             [ 49%]
-tests/test_parser.py::test_parser_strips_tags_from_middle_of_string_correctly PASSED [ 50%]
-tests/test_parser_attributes.py::test_parser_handles_task_numbers PASSED [ 51%]
-tests/test_postpone_processor.py::test_postpone_task_with_default_duration PASSED [ 52%]
-tests/test_project_management.py::TestCascadeCompletion::test_parent_completion_cascades_to_children PASSED [ 53%]
-tests/test_project_management.py::TestCascadeCompletion::test_cascade_completion_adds_completed_tag PASSED [ 55%]
-tests/test_project_management.py::TestProjectVirtualTags::test_parent_gets_project_virtual_tag PASSED [ 56%]
-tests/test_project_management.py::TestProjectVirtualTags::test_children_get_child_virtual_tag PASSED [ 57%]
-tests/test_project_management.py::TestDirectProcessorFunctionality::test_cascade_completion_processor_directly PASSED [ 58%]
-tests/test_projects.py::test_project_hierarchy_parsing PASSED            [ 59%]
-tests/test_query_engine.py::TestQueryParser::test_parses_simple_tag_query PASSED [ 60%]
-tests/test_query_engine.py::TestQueryParser::test_parses_and_condition PASSED [ 61%]
-tests/test_query_engine.py::TestQueryParser::test_parses_like_operator PASSED [ 62%]
-tests/test_query_engine.py::TestQueryParser::test_parses_regex_operator PASSED [ 64%]
-tests/test_query_engine.py::TestQueryParser::test_parses_date_range_query PASSED [ 65%]
-tests/test_query_engine.py::TestQueryExecutor::test_executes_simple_tag_filter PASSED [ 66%]
-tests/test_query_engine.py::TestQueryExecutor::test_executes_priority_comparison PASSED [ 67%]
-tests/test_query_engine.py::TestQueryExecutor::test_executes_and_condition PASSED [ 68%]
-tests/test_query_engine.py::TestQueryExecutor::test_executes_like_pattern PASSED [ 69%]
-tests/test_query_engine.py::TestSavedQueries::test_saved_query_manager_loads_queries PASSED [ 70%]
-tests/test_query_engine.py::TestSavedQueries::test_saved_query_manager_lists_available_queries PASSED [ 71%]
-tests/test_query_engine.py::TestSavedQueries::test_saved_query_manager_checks_existence PASSED [ 73%]
-tests/test_query_engine.py::TestSavedQueries::test_saved_query_manager_raises_for_missing_query PASSED [ 74%]
-tests/test_query_engine.py::TestSavedQueries::test_saved_query_execution_integration PASSED [ 75%]
-tests/test_query_engine.py::TestCLIIntegration::test_query_command_with_direct_query PASSED [ 76%]
-tests/test_query_engine.py::TestCLIIntegration::test_query_command_with_saved_query PASSED [ 77%]
-tests/test_query_engine.py::TestCLIIntegration::test_query_command_lists_available_queries PASSED [ 78%]
-tests/test_query_engine.py::TestCLIIntegration::test_query_command_error_handling PASSED [ 79%]
-tests/test_query_engine.py::TestCLIIntegration::test_query_command_no_results PASSED [ 80%]
-tests/test_recurrence.py::test_recurrence_spawning_and_updating PASSED   [ 82%]
-tests/test_segregation_archiving.py::TestArchiveProcessor::test_completed_tasks_move_to_done_file PASSED [ 83%]
-tests/test_segregation_archiving.py::TestArchiveProcessor::test_archive_adds_done_tag_with_date PASSED [ 84%]
-tests/test_segregation_archiving.py::TestArchiveProcessor::test_archive_preserves_task_hierarchy PASSED [ 85%]
-tests/test_segregation_archiving.py::TestArchiveProcessor::test_configurable_archive_path PASSED [ 86%]
-tests/test_segregation_archiving.py::TestNoTaskProcessor::test_no_tasks_move_to_no_section PASSED [ 87%]
-tests/test_segregation_archiving.py::TestNoTaskProcessor::test_no_tasks_delete_associated_ghosts PASSED [ 88%]
-tests/test_segregation_archiving.py::TestNoTaskProcessor::test_no_tasks_maintain_numbers PASSED [ 89%]
-tests/test_segregation_archiving.py::TestGhostVirtualTags::test_ghost_section_tasks_get_ghost_tag PASSED [ 91%]
-tests/test_segregation_archiving.py::TestGhostVirtualTags::test_regular_tasks_dont_get_ghost_tag PASSED [ 92%]
-tests/test_segregation_archiving.py::TestSectionManagement::test_missing_sections_created_automatically PASSED [ 93%]
-tests/test_segregation_archiving.py::TestSectionManagement::test_section_order_maintained PASSED [ 94%]
-tests/test_segregation_archiving.py::TestDirectProcessorFunctionality::test_archive_processor_directly PASSED [ 95%]
-tests/test_segregation_archiving.py::TestDirectProcessorFunctionality::test_no_task_processor_directly PASSED [ 96%]
-tests/test_sorter.py::test_task_sorting_logic PASSED                     [ 97%]
-tests/test_status_processor.py::test_date_based_statuses PASSED          [ 98%]
-tests/test_task.py::test_task_instantiation PASSED                       [100%]
+tests/test_constructors.py::test_defined_constructor_is_parsed PASSED    [  9%]
+tests/test_constructors.py::test_named_constructor_applies_attributes PASSED [ 10%]
+tests/test_constructors.py::test_named_constructor_prepends_string PASSED [ 11%]
+tests/test_display_system.py::TestTagInheritance::test_filtering_by_parent_tag_includes_children PASSED [ 12%]
+tests/test_display_system.py::TestTagInheritance::test_private_tagged_children_are_excluded PASSED [ 13%]
+tests/test_display_system.py::TestColorConfiguration::test_task_with_configured_tag_is_colorized PASSED [ 14%]
+tests/test_display_system.py::TestColorConfiguration::test_color_hierarchy_applies_highest_priority_color PASSED [ 15%]
+tests/test_display_system.py::TestColorConfiguration::test_priority_color_overrides_regular_tag_color PASSED [ 16%]
+tests/test_display_system.py::TestVirtualTagExposure::test_virtual_tags_are_exposed_when_configured PASSED [ 17%]
+tests/test_display_system.py::TestVirtualTagExposure::test_virtual_tags_are_hidden_when_configured PASSED [ 18%]
+tests/test_end_to_end.py::test_full_process_run PASSED                   [ 19%]
+tests/test_error_handling.py::TestTaskValidator::test_validator_creates_without_errors PASSED [ 20%]
+tests/test_error_handling.py::TestTaskValidator::test_valid_task_passes_validation PASSED [ 21%]
+tests/test_error_handling.py::TestTaskValidator::test_invalid_priority_detected PASSED [ 22%]
+tests/test_error_handling.py::TestTaskValidator::test_date_logic_validation PASSED [ 23%]
+tests/test_error_handling.py::TestTaskValidator::test_invalid_tag_characters PASSED [ 24%]
+tests/test_error_handling.py::TestTaskValidator::test_empty_description_detected PASSED [ 25%]
+tests/test_error_handling.py::TestTaskValidator::test_mark_invalid_adds_tags PASSED [ 26%]
+tests/test_error_handling.py::TestTaskValidator::test_strict_mode_more_restrictive PASSED [ 27%]
+tests/test_error_handling.py::TestTaskValidator::test_validate_tasks_processes_list PASSED [ 28%]
+tests/test_error_handling.py::TestTaskValidator::test_error_summary_counts PASSED [ 29%]
+tests/test_error_handling.py::TestErrorRecovery::test_invalid_tasks_dont_crash_processing PASSED [ 30%]
+tests/test_error_handling.py::TestValidationConfiguration::test_validation_can_be_disabled PASSED [ 31%]
+tests/test_error_handling.py::TestValidationConfiguration::test_error_reporting_is_clear PASSED [ 32%]
+tests/test_ghost_children_comprehensive.py::test_ghost_processor_with_list_children PASSED [ 33%]
+tests/test_ghost_children_comprehensive.py::test_direct_ghost_processor_children PASSED [ 34%]
+tests/test_ghost_integration.py::test_full_ghost_workflow PASSED         [ 35%]
+tests/test_ghost_integration.py::test_child_date_adjustment PASSED       [ 36%]
+tests/test_ghost_processor.py::test_ghost_processor_moves_recurring_task_to_ghost PASSED [ 37%]
+tests/test_ghost_processor.py::test_ghost_processor_spawns_if_due_today PASSED [ 38%]
+tests/test_ghost_processor.py::test_ghost_processor_with_todo_file PASSED [ 39%]
+tests/test_ghost_processor.py::test_ghost_children_spawn_with_parent PASSED [ 40%]
+tests/test_ghost_processor.py::test_child_dates_adjust_relative_to_parent PASSED [ 41%]
+tests/test_lock.py::test_lock_acquire_and_release PASSED                 [ 42%]
+tests/test_numbering_processor.py::test_number_recycling PASSED          [ 43%]
+tests/test_parser.py::test_parser_handles_basic_tasks PASSED             [ 44%]
+tests/test_parser.py::test_parser_strips_tags_from_middle_of_string_correctly PASSED [ 45%]
+tests/test_parser_attributes.py::test_parser_handles_task_numbers PASSED [ 46%]
+tests/test_postpone_processor.py::test_postpone_task_with_default_duration PASSED [ 47%]
+tests/test_project_management.py::TestCascadeCompletion::test_parent_completion_cascades_to_children PASSED [ 48%]
+tests/test_project_management.py::TestCascadeCompletion::test_cascade_completion_adds_completed_tag PASSED [ 50%]
+tests/test_project_management.py::TestProjectVirtualTags::test_parent_gets_project_virtual_tag PASSED [ 51%]
+tests/test_project_management.py::TestProjectVirtualTags::test_children_get_child_virtual_tag PASSED [ 52%]
+tests/test_project_management.py::TestDirectProcessorFunctionality::test_cascade_completion_processor_directly PASSED [ 53%]
+tests/test_projects.py::test_project_hierarchy_parsing PASSED            [ 54%]
+tests/test_query_engine.py::TestQueryParser::test_parses_simple_tag_query PASSED [ 55%]
+tests/test_query_engine.py::TestQueryParser::test_parses_and_condition PASSED [ 56%]
+tests/test_query_engine.py::TestQueryParser::test_parses_like_operator PASSED [ 57%]
+tests/test_query_engine.py::TestQueryParser::test_parses_regex_operator PASSED [ 58%]
+tests/test_query_engine.py::TestQueryParser::test_parses_date_range_query PASSED [ 59%]
+tests/test_query_engine.py::TestQueryExecutor::test_executes_simple_tag_filter PASSED [ 60%]
+tests/test_query_engine.py::TestQueryExecutor::test_executes_priority_comparison PASSED [ 61%]
+tests/test_query_engine.py::TestQueryExecutor::test_executes_and_condition PASSED [ 62%]
+tests/test_query_engine.py::TestQueryExecutor::test_executes_like_pattern PASSED [ 63%]
+tests/test_query_engine.py::TestSavedQueries::test_saved_query_manager_loads_queries PASSED [ 64%]
+tests/test_query_engine.py::TestSavedQueries::test_saved_query_manager_lists_available_queries PASSED [ 65%]
+tests/test_query_engine.py::TestSavedQueries::test_saved_query_manager_checks_existence PASSED [ 66%]
+tests/test_query_engine.py::TestSavedQueries::test_saved_query_manager_raises_for_missing_query PASSED [ 67%]
+tests/test_query_engine.py::TestSavedQueries::test_saved_query_execution_integration PASSED [ 68%]
+tests/test_query_engine.py::TestCLIIntegration::test_query_command_with_direct_query FAILED [ 69%]
+tests/test_query_engine.py::TestCLIIntegration::test_query_command_with_saved_query FAILED [ 70%]
+tests/test_query_engine.py::TestCLIIntegration::test_query_command_lists_available_queries FAILED [ 71%]
+tests/test_query_engine.py::TestCLIIntegration::test_query_command_error_handling FAILED [ 72%]
+tests/test_query_engine.py::TestCLIIntegration::test_query_command_no_results FAILED [ 73%]
+tests/test_recurrence.py::test_recurrence_spawning_and_updating PASSED   [ 74%]
+tests/test_segregation_archiving.py::TestArchiveProcessor::test_completed_tasks_move_to_done_file PASSED [ 75%]
+tests/test_segregation_archiving.py::TestArchiveProcessor::test_archive_adds_done_tag_with_date PASSED [ 76%]
+tests/test_segregation_archiving.py::TestArchiveProcessor::test_archive_preserves_task_hierarchy PASSED [ 77%]
+tests/test_segregation_archiving.py::TestArchiveProcessor::test_configurable_archive_path PASSED [ 78%]
+tests/test_segregation_archiving.py::TestNoTaskProcessor::test_no_tasks_move_to_no_section PASSED [ 79%]
+tests/test_segregation_archiving.py::TestNoTaskProcessor::test_no_tasks_delete_associated_ghosts PASSED [ 80%]
+tests/test_segregation_archiving.py::TestNoTaskProcessor::test_no_tasks_maintain_numbers PASSED [ 81%]
+tests/test_segregation_archiving.py::TestGhostVirtualTags::test_ghost_section_tasks_get_ghost_tag PASSED [ 82%]
+tests/test_segregation_archiving.py::TestGhostVirtualTags::test_regular_tasks_dont_get_ghost_tag PASSED [ 83%]
+tests/test_segregation_archiving.py::TestSectionManagement::test_missing_sections_created_automatically PASSED [ 84%]
+tests/test_segregation_archiving.py::TestSectionManagement::test_section_order_maintained PASSED [ 85%]
+tests/test_segregation_archiving.py::TestDirectProcessorFunctionality::test_archive_processor_directly PASSED [ 86%]
+tests/test_segregation_archiving.py::TestDirectProcessorFunctionality::test_no_task_processor_directly PASSED [ 87%]
+tests/test_sorter.py::test_task_sorting_logic PASSED                     [ 88%]
+tests/test_status_processor.py::test_date_based_statuses PASSED          [ 89%]
+tests/test_task.py::test_task_instantiation PASSED                       [ 90%]
+tests/test_validator_integration.py::TestValidatorIntegration::test_invalid_tasks_marked_during_processing PASSED [ 91%]
+tests/test_validator_integration.py::TestValidatorIntegration::test_validation_respects_strict_mode_config PASSED [ 92%]
+tests/test_validator_integration.py::TestValidatorIntegration::test_validation_can_be_disabled_via_config PASSED [ 93%]
+tests/test_validator_integration.py::TestValidatorIntegration::test_processor_pipeline_continues_with_invalid_tasks PASSED [ 94%]
+tests/test_validator_integration.py::TestCLIValidation::test_validate_command_checks_tasks PASSED [ 95%]
+tests/test_validator_integration.py::TestCLIValidation::test_validate_fix_provides_interactive_fixing PASSED [ 96%]
+tests/test_validator_integration.py::TestCLIValidation::test_validate_strict_uses_strict_mode PASSED [ 97%]
+tests/test_validator_integration.py::TestErrorReporting::test_validation_errors_logged_appropriately PASSED [ 98%]
+tests/test_validator_integration.py::TestErrorReporting::test_error_summary_available_for_reporting PASSED [100%]
 
-============================== 89 passed in 0.25s ==============================
+==================================== ERRORS ====================================
+_____________________ ERROR at setup of test_init_command ______________________
+tests/test_cli.py:17: in mock_home_dir
+    mocker.patch('otm.cli.os.path.expanduser', side_effect=mock_expanduser)
+.venv/lib/python3.13/site-packages/pytest_mock/plugin.py:440: in __call__
+    return self._start_patch(
+.venv/lib/python3.13/site-packages/pytest_mock/plugin.py:258: in _start_patch
+    mocked: MockType = p.start()
+                       ^^^^^^^^^
+/usr/lib/python3.13/unittest/mock.py:1654: in start
+    result = self.__enter__()
+             ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/unittest/mock.py:1481: in __enter__
+    self.target = self.getter()
+                  ^^^^^^^^^^^^^
+/usr/lib/python3.13/pkgutil.py:528: in resolve_name
+    result = getattr(result, p)
+             ^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'otm.cli' has no attribute 'os'
+____________________ ERROR at setup of test_process_command ____________________
+tests/test_cli.py:17: in mock_home_dir
+    mocker.patch('otm.cli.os.path.expanduser', side_effect=mock_expanduser)
+.venv/lib/python3.13/site-packages/pytest_mock/plugin.py:440: in __call__
+    return self._start_patch(
+.venv/lib/python3.13/site-packages/pytest_mock/plugin.py:258: in _start_patch
+    mocked: MockType = p.start()
+                       ^^^^^^^^^
+/usr/lib/python3.13/unittest/mock.py:1654: in start
+    result = self.__enter__()
+             ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/unittest/mock.py:1481: in __enter__
+    self.target = self.getter()
+                  ^^^^^^^^^^^^^
+/usr/lib/python3.13/pkgutil.py:528: in resolve_name
+    result = getattr(result, p)
+             ^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'otm.cli' has no attribute 'os'
+_____________________ ERROR at setup of test_done_command ______________________
+tests/test_cli.py:17: in mock_home_dir
+    mocker.patch('otm.cli.os.path.expanduser', side_effect=mock_expanduser)
+.venv/lib/python3.13/site-packages/pytest_mock/plugin.py:440: in __call__
+    return self._start_patch(
+.venv/lib/python3.13/site-packages/pytest_mock/plugin.py:258: in _start_patch
+    mocked: MockType = p.start()
+                       ^^^^^^^^^
+/usr/lib/python3.13/unittest/mock.py:1654: in start
+    result = self.__enter__()
+             ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/unittest/mock.py:1481: in __enter__
+    self.target = self.getter()
+                  ^^^^^^^^^^^^^
+/usr/lib/python3.13/pkgutil.py:528: in resolve_name
+    result = getattr(result, p)
+             ^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'otm.cli' has no attribute 'os'
+=================================== FAILURES ===================================
+___________ TestCLIIntegration.test_query_command_with_direct_query ____________
+/home/bryceg/sync/scripts/brydo/tests/test_query_engine.py:291: in test_query_command_with_direct_query
+    assert result.exit_code == 0
+E   assert 2 == 0
+E    +  where 2 = <Result SystemExit(2)>.exit_code
+____________ TestCLIIntegration.test_query_command_with_saved_query ____________
+/home/bryceg/sync/scripts/brydo/tests/test_query_engine.py:323: in test_query_command_with_saved_query
+    assert result.exit_code == 0
+E   assert 2 == 0
+E    +  where 2 = <Result SystemExit(2)>.exit_code
+________ TestCLIIntegration.test_query_command_lists_available_queries _________
+/home/bryceg/sync/scripts/brydo/tests/test_query_engine.py:358: in test_query_command_lists_available_queries
+    assert result.exit_code == 0
+E   assert 2 == 0
+E    +  where 2 = <Result SystemExit(2)>.exit_code
+_____________ TestCLIIntegration.test_query_command_error_handling _____________
+/home/bryceg/sync/scripts/brydo/tests/test_query_engine.py:382: in test_query_command_error_handling
+    assert result.exit_code == 0  # Click commands return 0 even for user errors
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert 2 == 0
+E    +  where 2 = <Result SystemExit(2)>.exit_code
+_______________ TestCLIIntegration.test_query_command_no_results _______________
+/home/bryceg/sync/scripts/brydo/tests/test_query_engine.py:416: in test_query_command_no_results
+    assert result.exit_code == 0
+E   assert 2 == 0
+E    +  where 2 = <Result SystemExit(2)>.exit_code
+=========================== short test summary info ============================
+FAILED tests/test_query_engine.py::TestCLIIntegration::test_query_command_with_direct_query
+FAILED tests/test_query_engine.py::TestCLIIntegration::test_query_command_with_saved_query
+FAILED tests/test_query_engine.py::TestCLIIntegration::test_query_command_lists_available_queries
+FAILED tests/test_query_engine.py::TestCLIIntegration::test_query_command_error_handling
+FAILED tests/test_query_engine.py::TestCLIIntegration::test_query_command_no_results
+ERROR tests/test_cli.py::test_init_command - AttributeError: module 'otm.cli'...
+ERROR tests/test_cli.py::test_process_command - AttributeError: module 'otm.c...
+ERROR tests/test_cli.py::test_done_command - AttributeError: module 'otm.cli'...
+==================== 5 failed, 90 passed, 3 errors in 0.47s ====================
 
 ```

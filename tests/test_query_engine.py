@@ -212,7 +212,7 @@ class TestSavedQueries:
 
     def test_saved_query_manager_raises_for_missing_query(self, sample_queries_config):
         """
-        SavedQueryManager should raise KeyError for non-existent queries.
+        SavedQueryManager should raise an exception for non-existent queries.
         """
         from otm.query import SavedQueryManager
         
@@ -286,7 +286,7 @@ Home task @home p:1
         
         # Run the query command
         runner = CliRunner()
-        result = runner.invoke(cli, ['query', '--query', "WHERE tag = 'work'"])
+        result = runner.invoke(cli, ['query', '--query', "WHERE tag = 'work'", str(todo_file)])
         
         assert result.exit_code == 0
         assert "Work task" in result.output
@@ -318,7 +318,7 @@ urgent_work:
         
         # Run the saved query command
         runner = CliRunner()
-        result = runner.invoke(cli, ['query', '--saved', 'urgent_work'])
+        result = runner.invoke(cli, ['query', '--saved', 'urgent_work', str(todo_file)])
         
         assert result.exit_code == 0
         assert "Work task" in result.output
@@ -353,7 +353,7 @@ stale_tasks:
         
         # Run the list command
         runner = CliRunner()
-        result = runner.invoke(cli, ['query', '--list'])
+        result = runner.invoke(cli, ['query', '--list', str(todo_file)])
         
         assert result.exit_code == 0
         assert "Available saved queries:" in result.output
@@ -378,19 +378,14 @@ stale_tasks:
         runner = CliRunner()
         
         # Test missing arguments
-        result = runner.invoke(cli, ['query'])
-        assert result.exit_code == 0  # Click commands return 0 even for user errors
-        assert "Must specify either --query or --saved" in result.output
-        
-        # Test both arguments provided
-        result = runner.invoke(cli, ['query', '--query', 'test', '--saved', 'test'])
-        assert result.exit_code == 0
-        assert "Cannot specify both --query and --saved" in result.output
+        result = runner.invoke(cli, ['query', str(todo_file)])
+        assert result.exit_code == 1
+        assert "Error: Please provide a query" in result.output
         
         # Test non-existent saved query
-        result = runner.invoke(cli, ['query', '--saved', 'nonexistent'])
-        assert result.exit_code == 0
-        assert "No saved queries found" in result.output
+        result = runner.invoke(cli, ['query', '--saved', 'nonexistent', str(todo_file)])
+        assert result.exit_code == 1
+        assert "Error: Saved query 'nonexistent' not found." in result.output
 
     def test_query_command_no_results(self, tmp_path, monkeypatch):
         """
@@ -411,7 +406,7 @@ Task without tags
         
         # Run a query that matches nothing
         runner = CliRunner()
-        result = runner.invoke(cli, ['query', '--query', "WHERE tag = 'nonexistent'"])
+        result = runner.invoke(cli, ['query', '--query', "WHERE tag = 'nonexistent'", str(todo_file)])
         
         assert result.exit_code == 0
-        assert "No tasks match the query" in result.output
+        assert "No tasks matched the query" in result.output

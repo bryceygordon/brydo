@@ -1,165 +1,217 @@
-#!/usr/bin/env python3
-"""
-Brydo Task Manager (otm)
-
-A feature-rich, text-file-based task manager.
-"""
-import click
 import os
-from otm.core import process_tasks, get_tasks, add_task, complete_task
-from otm.display import display_tasks
+import sys
+import click
+import logging
+from typing import Optional
+
+# Local imports
+from otm.core import get_tasks, add_task, complete_task, process_tasks
+from otm.display import ColorizedDisplay
+from otm.query import QueryParser, QueryExecutor, SavedQueryManager
+from otm.config import Config
+from otm.validator import TaskValidator
+from otm.task import Task
 from otm.logger import setup_logging
 
-setup_logging()
-
-def get_default_filepath():
-    """Returns the default todo file path."""
-    return os.path.expanduser('~/todo.txt')
-
-BOILERPLATE_CONTENT = """###---todo---###
-1 Welcome to brydo!
-    This is a sub-task. Complete it to complete the parent task.
-x A completed task @done
-###---todo end---###
-###---ghosts---###
-A daily recurring task r:freq=daily
-###---ghosts end---###
-"""
 
 @click.group()
 def cli():
-    """Brydo Task Manager."""
-    pass
+    """Brydo Task Manager - Command Line Interface."""
+    setup_logging()
+
 
 @cli.command()
-@click.option('--file', '-f', 'filepath', default=None, help='Path to the todo file.')
-@click.option('--backup', is_flag=True, help='Create a .bak backup before processing.')
-def process(filepath, backup):
-    filepath = filepath or get_default_filepath()
-    click.echo(f"Processing {filepath}...")
-    process_tasks(todo_filepath=filepath, backup=backup)
-    click.echo("✅ Done.")
-
-@cli.command()
-@click.option('--file', '-f', 'filepath', default=None, help='Path to the todo file.')
-@click.option('--tag', '-t', help='Filter tasks by a specific tag.')
-def list(filepath, tag):
-    filepath = filepath or get_default_filepath()
-    tasks = get_tasks(todo_filepath=filepath, tag_filter=tag)
-    display_tasks(tasks)
-
-@cli.command()
-@click.argument('description')
-@click.option('--file', '-f', 'filepath', default=None, help='Path to the todo file.')
-def add(description, filepath):
-    filepath = filepath or get_default_filepath()
-    add_task(filepath, description)
-    click.echo(f"Added task: '{description}'")
-
-@cli.command()
-@click.argument('task_number', type=int)
-@click.option('--file', '-f', 'filepath', default=None, help='Path to the todo file.')
-def done(task_number, filepath):
-    filepath = filepath or get_default_filepath()
-    complete_task(filepath, task_number)
-    click.echo(f"Marked task #{task_number} as done.")
-
-@cli.command()
-@click.option('--file', '-f', 'filepath', default=None, help="Path for the new todo file.")
-def init(filepath):
-    filepath = filepath or get_default_filepath()
+@click.option('--path', default='~/todo.txt', help='Path to create the todo file.')
+def init(path):
+    """Initializes the Brydo environment by creating a todo.txt file."""
+    filepath = os.path.expanduser(path)
     if os.path.exists(filepath):
-        click.echo(f"'{filepath}' already exists. No action taken.")
-    else:
-        os.makedirs(os.path.dirname(filepath) or '.', exist_ok=True)
-        with open(filepath, 'w', encoding='utf-8') as f:
-            f.write(BOILERPLATE_CONTENT)
-        click.echo(f"✅ Created a new file at '{filepath}'.")
+        click.echo(f"File already exists at {filepath}")
+        return
 
-if __name__ == '__main__':
-    cli()
+    default_content = """###---todo---###
+###---todo end---###
+###---ghosts---###
+###---ghosts end---###
+###---no---###
+###---no end---###
+###---constructors---###
+###---constructors end---###
+###---tags---###
+###---tags end---###
+###---alias---###
+###---alias end---###
+###---default values---###
+###---default values end---###
+###---queries---###
+###---queries end---###
+"""
+    try:
+        os.makedirs(os.path.dirname(filepath), exist_ok=True)
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(default_content)
+        click.echo(f"✅ Created a new file at {filepath}")
+    except IOError as e:
+        click.echo(click.style(f"Error creating file: {e}", fg='red'), err=True)
+        sys.exit(1)
+
+
+@cli.command()
+@click.argument('filepath', default='todo.txt')
+@click.option('--backup', '-b', is_flag=True, help='Create backup before processing')
+@click.option('--archive-path', help='Path for completed task archive')
+def process(filepath, backup, archive_path):
+    """Process tasks from todo file."""
+    try:
+        process_tasks(filepath, backup=backup, archive_path=archive_path)
+        click.echo("✅ Tasks processed successfully!")
+    except Exception as e:
+        click.echo(click.style(f"Error processing tasks: {e}", fg='red'))
+        sys.exit(1)
 
 
 @cli.command()
 @click.option('--query', '-q', help='SQL-like query string to execute')
 @click.option('--saved', '-s', help='Name of saved query to execute')
-@click.option('--list', 'list_queries', is_flag=True, help='List all available saved queries')
-def query(query, saved, list_queries):
+@click.option('--list', 'list_queries', is_flag=True, help='List available saved queries')
+@click.argument('filepath', default='todo.txt', type=click.Path(exists=True))
+def query(query, saved, list_queries, filepath):
     """Execute advanced queries against tasks."""
     try:
-        # Load tasks using the existing get_tasks function
-        from otm.core import get_tasks
-        from otm.config import Config
-        from otm.query import QueryParser, QueryExecutor, SavedQueryManager
-        from otm.display import display_tasks
+        config = Config(filepath=filepath)
+        saved_query_manager = SavedQueryManager(config.queries_config)
         
-        tasks = get_tasks('todo.txt')
-        config = Config('todo.txt')
-        
-        # Handle --list flag
         if list_queries:
-            if not config.queries_config:
+            available_queries = saved_query_manager.list_queries()
+            if not available_queries:
                 click.echo("No saved queries found.")
-                click.echo("Add queries to your todo.txt file in a ###---queries---### section.")
                 return
-            
             click.echo("Available saved queries:")
-            saved_manager = SavedQueryManager(config.queries_config)
-            for query_name in saved_manager.list_queries():
-                description = saved_manager.get_description(query_name)
-                click.echo(f"  {query_name}: {description}")
+            for name in sorted(available_queries.keys()):
+                description = available_queries[name].get('description', 'No description')
+                click.echo(f"  - {name}: {description}")
             return
-        
-        # Validate input - exactly one of --query or --saved must be provided
-        if not query and not saved:
-            click.echo("Error: Must specify either --query or --saved option.")
-            click.echo("Use 'bd query --help' for usage information.")
-            return
-        
-        if query and saved:
-            click.echo("Error: Cannot specify both --query and --saved options.")
-            click.echo("Use 'bd query --help' for usage information.")
-            return
-        
-        # Get the query string
-        if saved:
-            # Use saved query
-            if not config.queries_config:
-                click.echo("Error: No saved queries found in configuration.")
-                return
-            
-            saved_manager = SavedQueryManager(config.queries_config)
-            try:
-                query_string = saved_manager.get_query(saved)
-                click.echo(f"Executing saved query '{saved}': {saved_manager.get_description(saved)}")
-            except KeyError as e:
-                click.echo(f"Error: {e}")
-                return
-        else:
-            # Use direct query
-            query_string = query
-            click.echo(f"Executing query: {query_string}")
-        
-        # Parse and execute the query
-        query_parser = QueryParser()
-        query_executor = QueryExecutor()
-        
-        try:
-            query_ast = query_parser.parse(query_string)
-            results = query_executor.execute(query_ast, tasks)
-            
-            # Display results
-            if results:
-                click.echo(f"\nFound {len(results)} matching task(s):")
-                click.echo("-" * 40)
-                display_tasks(results)
-            else:
-                click.echo("\nNo tasks match the query.")
-        
-        except Exception as e:
-            click.echo(f"Error executing query: {e}")
-            click.echo("Check your query syntax and try again.")
-    
-    except Exception as e:
-        click.echo(f"Error: {e}")
 
+        query_string = ""
+        if saved:
+            try:
+                query_string = saved_query_manager.get_query(saved)
+                click.echo(f"Running saved query '{saved}': {query_string}")
+            except KeyError:
+                click.echo(f"Error: Saved query '{saved}' not found.", err=True)
+                sys.exit(1)
+        elif query:
+            query_string = query
+        else:
+            click.echo("Error: Please provide a query with --query or a saved query with --saved.", err=True)
+            sys.exit(1)
+
+        tasks = get_tasks(todo_filepath=filepath)
+        parser = QueryParser()
+        executor = QueryExecutor()
+        
+        ast = parser.parse(query_string)
+        results = executor.execute(ast, tasks)
+        
+        if not results:
+            click.echo("No tasks matched the query.")
+            return
+            
+        display = ColorizedDisplay(config.colors_config)
+        display.display_tasks(results)
+
+    except Exception as e:
+        click.echo(f"An unexpected error occurred: {type(e).__name__}: {e}", err=True)
+        sys.exit(1)
+
+
+@cli.command()
+@click.argument('filepath', default='todo.txt')
+@click.option('--tag', help='Filter tasks by tag')
+def list(filepath, tag):
+    """List all tasks."""
+    try:
+        config = Config(filepath)
+        tasks = get_tasks(filepath, tag_filter=tag)
+        if not tasks:
+            click.echo("No tasks found.")
+            return
+        
+        display = ColorizedDisplay(config.colors_config)
+        display.display_tasks(tasks)
+
+    except Exception as e:
+        click.echo(click.style(f"Error listing tasks: {e}", fg='red'))
+        sys.exit(1)
+
+
+@cli.command()
+@click.argument('description')
+@click.argument('filepath', default='todo.txt')
+def add(description, filepath):
+    """Add a new task."""
+    try:
+        add_task(filepath, description)
+        click.echo(f"✅ Added task: {description}")
+    except Exception as e:
+        click.echo(click.style(f"Error adding task: {e}", fg='red'))
+        sys.exit(1)
+
+
+@cli.command()
+@click.argument('task_number', type=int)
+@click.argument('filepath', default='todo.txt')
+def done(task_number, filepath):
+    """Mark a task as completed."""
+    try:
+        complete_task(filepath, task_number)
+        click.echo(f"✅ Completed task {task_number}")
+    except Exception as e:
+        click.echo(click.style(f"Error completing task: {e}", fg='red'))
+        sys.exit(1)
+
+
+@cli.command()
+@click.option('--fix', is_flag=True, help='Interactive mode to fix validation errors')
+@click.option('--strict', is_flag=True, help='Use strict validation mode')
+@click.argument('filepath', default='todo.txt')
+def validate(fix, strict, filepath):
+    """Validate tasks for errors and mark invalid ones."""
+    try:
+        config = Config(filepath=filepath)
+        strict_mode = strict or config.defaults_config.get('strict_mode', False)
+        validator = TaskValidator(strict_mode=strict_mode)
+        
+        # get_tasks already runs validation, this is just for reporting
+        tasks = get_tasks(filepath) 
+        
+        invalid_tasks = [t for t in tasks if "@@invalid" in t.virtual_tags]
+        
+        if not invalid_tasks:
+            click.echo(click.style("✅ All tasks are valid!", fg='green'))
+            return
+        
+        click.echo(click.style(f"Found {len(invalid_tasks)} invalid tasks:", fg='yellow'))
+        
+        for task in invalid_tasks:
+            click.echo(f"  • {task.description}")
+            error_tags = [tag for tag in task.virtual_tags if tag.startswith("@@error(")]
+            for error_tag in error_tags:
+                error_msg = error_tag[8:-1]
+                click.echo(f"    {error_msg}")
+        
+        if fix:
+            click.echo("\n🔧 Interactive fixing mode not yet implemented.\n   Tasks have been marked with @@invalid for manual review.")
+        
+    except Exception as e:
+        click.echo(click.style(f"Error validating tasks: {e}", fg='red'))
+        sys.exit(1)
+
+
+def main():
+    """Main entry point."""
+    cli()
+
+
+if __name__ == '__main__':
+    main()

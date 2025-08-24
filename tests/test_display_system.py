@@ -73,7 +73,7 @@ class TestColorConfiguration:
         task = Task(raw_line="A task with @work tag", description="A task with @work tag", tags=['work'])
         color_config = {'tags': {'work': 'red'}}
         display = ColorizedDisplay(color_config)
-        colorized_line = display.colorize_task(task)
+        colorized_line = display.colorize_task_line(task, task.description)
         assert colorized_line.startswith(RED)
         assert colorized_line.endswith(RESET)
         assert "A task with @work tag" in colorized_line
@@ -96,7 +96,7 @@ class TestColorConfiguration:
             'virtual_tags': { '@@due': 'yellow' }
         }
         display = ColorizedDisplay(color_config)
-        colorized_line = display.colorize_task(task)
+        colorized_line = display.colorize_task_line(task, task.description)
         assert colorized_line.startswith(YELLOW)
         assert colorized_line.endswith(RESET)
         assert "Due task @work" in colorized_line
@@ -122,7 +122,7 @@ class TestColorConfiguration:
             }
         }
         display = ColorizedDisplay(color_config)
-        colorized_line = display.colorize_task(task)
+        colorized_line = display.colorize_task_line(task, task.description)
         assert colorized_line.startswith(BRIGHT_RED)
         assert colorized_line.endswith(RESET)
 

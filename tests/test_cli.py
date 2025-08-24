@@ -36,7 +36,7 @@ def test_process_command(tmp_path, mocker):
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\na task\n###---todo end---###")
     runner = CliRunner()
-    result = runner.invoke(cli, ['process', '--file', str(todo_file)])
+    result = runner.invoke(cli, ['process', str(todo_file)])
     assert result.exit_code == 0
     updated_content = todo_file.read_text()
     assert "1 a task" in updated_content
@@ -52,9 +52,9 @@ def test_done_command(tmp_path, mocker):
     todo_file = tmp_path / "todo.txt"
     todo_file.write_text("###---todo---###\nan existing task\n###---todo end---###\n")
     runner = CliRunner()
-    runner.invoke(cli, ['process', '--file', str(todo_file)])
+    runner.invoke(cli, ['process', str(todo_file)])
     
-    result = runner.invoke(cli, ['done', '1', '--file', str(todo_file)])
+    result = runner.invoke(cli, ['done', '1', str(todo_file)])
     assert result.exit_code == 0
     updated_content = todo_file.read_text()
     assert "x 1 an existing task" in updated_content

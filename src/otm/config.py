@@ -23,6 +23,7 @@ class Config:
         self.constructors_config = {}
         self.defaults_config = {}
         self.queries_config = {}
+        self.colors_config = {}
 
         if not os.path.exists(self.filepath):
             logger.error(f"Configuration file not found at: {self.filepath}")
@@ -44,12 +45,14 @@ class Config:
             constructors_content = self._extract_section(content, 'constructors', is_yaml=True)
             defaults_content = self._extract_section(content, 'default values', is_yaml=True)
             queries_content = self._extract_section(content, 'queries', is_yaml=True)
+            colors_content = self._extract_section(content, 'colors', is_yaml=True)
 
             if tags_content: self.tags_config = yaml.safe_load('\n'.join(tags_content)) or {}
             if aliases_content: self.aliases_config = yaml.safe_load('\n'.join(aliases_content)) or {}
             if constructors_content: self.constructors_config = yaml.safe_load('\n'.join(constructors_content)) or {}
             if defaults_content: self.defaults_config = yaml.safe_load('\n'.join(defaults_content)) or {}
             if queries_content: self.queries_config = yaml.safe_load('\n'.join(queries_content)) or {}
+            if colors_content: self.colors_config = yaml.safe_load('\n'.join(colors_content)) or {}
             
             logger.info("Successfully parsed all configuration sections.")
 

@@ -1,5 +1,6 @@
-from typing import Dict
+from typing import Dict, List
 from otm.task import Task
+from otm.composer import Composer
 
 class ColorizedDisplay:
     """Handles color output for tasks based on configuration."""
@@ -30,11 +31,11 @@ class ColorizedDisplay:
 
     def _get_color_code(self, color_name: str) -> str:
         """Safely gets a color code from the COLORS map."""
-        return self.COLORS.get(color_name)
+        return self.COLORS.get(color_name, "")
 
-    def colorize_task(self, task: Task) -> str:
+    def colorize_task_line(self, task: Task, line: str) -> str:
         """
-        Applies ANSI color codes to a task's description based on a
+        Applies ANSI color codes to a full task line based on a
         defined tag and priority hierarchy.
         """
         color_to_apply = None
@@ -66,25 +67,18 @@ class ColorizedDisplay:
         if color_to_apply:
             color_code = self._get_color_code(color_to_apply)
             if color_code:
-                return f"{color_code}{task.description}{self.COLORS['reset']}"
+                return f"{color_code}{line}{self.COLORS['reset']}"
 
-        # 4. Return the raw description if no color mapping is found.
-        return task.description
+        # 4. Return the raw line if no color mapping is found.
+        return line
 
-
-from typing import List
-from otm.composer import Composer
-
-def display_tasks(tasks: List[Task]):
-    """
-    Prints a list of tasks to the console.
-
-    Note: This is a basic implementation to fix a regression.
-    It does not yet use the new colorization features.
-    """
-    # For now, we don't have access to the config here, so we use a
-    # default composer.
-    composer = Composer()
-    composed_lines = composer.compose_lines(tasks)
-    for line in composed_lines:
-        print(line)
+    def display_tasks(self, tasks: List[Task]):
+        """
+        Composes and prints a list of tasks to the console, applying colors.
+        """
+        composer = Composer()
+        for task in tasks:
+            # We compose one line at a time to associate the task with its line
+            composed_line = composer.compose_lines([task])[0]
+            colorized_line = self.colorize_task_line(task, composed_line)
+            print(colorized_line)
