@@ -12,7 +12,14 @@ from otm.config import Config
 from otm.validator import TaskValidator
 from otm.task import Task
 from otm.logger import setup_logging
+from otm.brydo_config import get_brydo_config
 
+
+
+def get_default_todo_path():
+    """Get the default todo.txt path from configuration."""
+    brydo_config = get_brydo_config()
+    return brydo_config.get_todo_path()
 
 @click.group()
 def cli():
@@ -57,11 +64,13 @@ def init(path):
 
 
 @cli.command()
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 @click.option('--backup', '-b', is_flag=True, help='Create backup before processing')
 @click.option('--archive-path', help='Path for completed task archive')
 def process(filepath, backup, archive_path):
     """Process tasks from todo file."""
+    if filepath is None:
+        filepath = get_default_todo_path()
     try:
         process_tasks(filepath, backup=backup, archive_path=archive_path)
         click.echo("✅ Tasks processed successfully!")
@@ -126,7 +135,7 @@ def query(query, saved, list_queries, filepath):
 
 
 @cli.command()
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 @click.option('--tag', help='Filter tasks by tag')
 def list(filepath, tag):
     """List all tasks."""
@@ -147,7 +156,7 @@ def list(filepath, tag):
 
 @cli.command()
 @click.argument('description')
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 def add(description, filepath):
     """Add a new task."""
     try:
@@ -160,7 +169,7 @@ def add(description, filepath):
 
 @cli.command()
 @click.argument('task_number', type=int)
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 def done(task_number, filepath):
     """Mark a task as completed."""
     try:
@@ -174,7 +183,7 @@ def done(task_number, filepath):
 @cli.command()
 @click.option('--fix', is_flag=True, help='Interactive mode to fix validation errors')
 @click.option('--strict', is_flag=True, help='Use strict validation mode')
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 def validate(fix, strict, filepath):
     """Validate tasks for errors and mark invalid ones."""
     try:
@@ -211,7 +220,7 @@ def validate(fix, strict, filepath):
 
 
 @cli.command()
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 @click.option('--task-count', default=1000, type=int, help='Number of test tasks to generate')
 @click.option('--profile', is_flag=True, help='Run detailed profiling')
 def benchmark(filepath, task_count, profile):
@@ -299,7 +308,7 @@ validation_enabled: true
 
 
 @cli.command()
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 @click.option('--task-count', default=500, type=int, help='Number of test tasks')
 def benchmark(filepath, task_count):
     """Run performance benchmark."""

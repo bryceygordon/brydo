@@ -63,6 +63,8 @@ files_to_embed:
 - src/otm/lazy_loading.py
 - tests/test_performance.py
 - INSTALL.md
+- src/otm/brydo_config.py
+- test_completion.py
 files_to_ignore:
 - .venv
 - .git
@@ -354,3 +356,9 @@ files_to_ignore:
 - ai_scripts/archive/success/20250825_131408_update_20250825_131400.py
 - pyproject.toml.backup_20250825_131135
 - pyproject.toml.backup_20250825_131408
+- ai_scripts/archive/success/20250825_133538_update_20250825_133530.py
+- ai_scripts/archive/success/20250825_134010_update_20250825_133930.py
+- ai_scripts/archive/success/20250825_134209_update_20250825_134202.py
+- ai_scripts/archive/success/20250825_134243_update_20250825_134202.py
+- ai_scripts/archive/success/20250825_134322_update_20250825_134202.py
+- src/otm/cli.py.backup_20250825_134010

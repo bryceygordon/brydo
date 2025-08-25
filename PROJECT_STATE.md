@@ -935,13 +935,14 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 3858a3b feat: improved init to ask for todo location (1 second ago) <Bryce>
-- ec1a86b perf: performance tests succeeded (29 minutes ago) <Bryce>
+- 499bfd9 feat: make persistant todo list location choice and interactive init (1 second ago) <Bryce>
+- a0ea29f feat: improved init to ask for todo location (15 minutes ago) <Bryce>
+- ec1a86b perf: performance tests succeeded (44 minutes ago) <Bryce>
 - ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (16 hours ago) <Bryce>
-- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (16 hours ago) <Bryce>
+- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (17 hours ago) <Bryce>
 - d78e3f6 feat: Query Engine Implementation (17 hours ago) <Bryce>
 - d82aebe feat: sql like query parsing (17 hours ago) <Bryce>
-- 9432a15 feat: feat(display): implement advanced display system (23 hours ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (24 hours ago) <Bryce>
 - c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (24 hours ago) <Bryce>
 - 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (24 hours ago) <Bryce>
 - c64336b feat: project mananager 1 (2 days ago) <Bryce>
@@ -954,12 +955,155 @@ The last 20 commits to the repository.
 - 7b375ac chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
 - 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
 - 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (4 days ago) <Bryce>
-- 6ba4d8f feat: (constructors): complete full implementation and add documentation (4 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `src/otm/brydo_config.py`
+###--- START: src/otm/brydo_config.py ---###
+
+"""
+Brydo configuration management for persistent directory settings.
+"""
+
+import os
+import json
+from pathlib import Path
+from typing import Optional
+
+
+class BrydoConfig:
+    """Manages Brydo's global configuration."""
+    
+    CONFIG_FILE = Path.home() / ".brydo_config"
+    
+    DEFAULT_CONFIG = {
+        "todo_directory": str(Path.home()),
+        "todo_filename": "todo.txt",
+        "done_filename": "done.txt",
+        "version": "1.0.0"
+    }
+    
+    def __init__(self):
+        self._config = self.load_config()
+    
+    def load_config(self) -> dict:
+        """Load configuration from file or create default."""
+        if self.CONFIG_FILE.exists():
+            try:
+                with open(self.CONFIG_FILE, 'r') as f:
+                    config = json.load(f)
+                # Ensure all default keys exist
+                for key, value in self.DEFAULT_CONFIG.items():
+                    if key not in config:
+                        config[key] = value
+                return config
+            except (json.JSONDecodeError, FileNotFoundError):
+                return self.DEFAULT_CONFIG.copy()
+        else:
+            return self.DEFAULT_CONFIG.copy()
+    
+    def save_config(self):
+        """Save current configuration to file."""
+        try:
+            with open(self.CONFIG_FILE, 'w') as f:
+                json.dump(self._config, f, indent=2)
+        except Exception as e:
+            print(f"Warning: Could not save config: {e}")
+    
+    def get_todo_path(self) -> str:
+        """Get full path to todo.txt file."""
+        directory = Path(self._config["todo_directory"]).expanduser()
+        return str(directory / self._config["todo_filename"])
+    
+    def get_done_path(self) -> str:
+        """Get full path to done.txt file."""
+        directory = Path(self._config["todo_directory"]).expanduser()
+        return str(directory / self._config["done_filename"])
+    
+    def get_directory(self) -> str:
+        """Get the configured directory path."""
+        return str(Path(self._config["todo_directory"]).expanduser())
+    
+    def set_directory(self, directory: str):
+        """Set the todo directory and save config."""
+        self._config["todo_directory"] = str(Path(directory).expanduser())
+        self.save_config()
+
+
+def get_brydo_config() -> BrydoConfig:
+    """Get the global Brydo configuration instance."""
+    return BrydoConfig()
+
+###--- END: src/otm/brydo_config.py ---###
+
+### `test_completion.py`
+###--- START: test_completion.py ---###
+
+#!/usr/bin/env python3
+"""
+Test script to debug completion archiving
+"""
+
+def test_completion():
+    """Test if task completion and archiving works."""
+    import os
+    from otm.core import get_tasks, process_tasks
+    from otm.config import Config
+    
+    todo_path = os.path.expanduser("~/todo.txt")
+    done_path = os.path.expanduser("~/done.txt")
+    
+    print("=== BEFORE PROCESSING ===")
+    print(f"Todo.txt exists: {os.path.exists(todo_path)}")
+    print(f"Done.txt exists: {os.path.exists(done_path)}")
+    
+    if os.path.exists(todo_path):
+        with open(todo_path, 'r') as f:
+            content = f.read()
+        print("\nTodo.txt content:")
+        print(content[:500])  # First 500 chars
+        
+        # Check for completed tasks (x prefix)
+        completed_lines = [line for line in content.split('\n') if line.strip().startswith('x ')]
+        print(f"\nFound {len(completed_lines)} completed tasks:")
+        for line in completed_lines:
+            print(f"  - {line}")
+    
+    print("\n=== PROCESSING ===")
+    try:
+        process_tasks(todo_path)
+        print("✅ Processing completed")
+    except Exception as e:
+        print(f"❌ Processing failed: {e}")
+        return
+    
+    print("\n=== AFTER PROCESSING ===")
+    print(f"Done.txt exists: {os.path.exists(done_path)}")
+    
+    if os.path.exists(done_path):
+        with open(done_path, 'r') as f:
+            done_content = f.read()
+        print("\nDone.txt content:")
+        print(done_content)
+    else:
+        print("❌ done.txt was not created")
+        
+        # Check config
+        try:
+            config = Config(todo_path)
+            archive_path = config.defaults_config.get('archive_path')
+            print(f"\nConfig archive_path: {archive_path}")
+        except Exception as e:
+            print(f"❌ Config error: {e}")
+
+if __name__ == "__main__":
+    test_completion()
+
+###--- END: test_completion.py ---###
+
 
 ### `INSTALL.md`
 ###--- START: INSTALL.md ---###
@@ -3971,13 +4115,14 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 3858a3b feat: improved init to ask for todo location (1 second ago) <Bryce>
-- ec1a86b perf: performance tests succeeded (29 minutes ago) <Bryce>
+- 499bfd9 feat: make persistant todo list location choice and interactive init (1 second ago) <Bryce>
+- a0ea29f feat: improved init to ask for todo location (15 minutes ago) <Bryce>
+- ec1a86b perf: performance tests succeeded (44 minutes ago) <Bryce>
 - ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (16 hours ago) <Bryce>
-- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (16 hours ago) <Bryce>
+- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (17 hours ago) <Bryce>
 - d78e3f6 feat: Query Engine Implementation (17 hours ago) <Bryce>
 - d82aebe feat: sql like query parsing (17 hours ago) <Bryce>
-- 9432a15 feat: feat(display): implement advanced display system (23 hours ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (24 hours ago) <Bryce>
 - c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (24 hours ago) <Bryce>
 - 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (24 hours ago) <Bryce>
 - c64336b feat: project mananager 1 (2 days ago) <Bryce>
@@ -3990,7 +4135,6 @@ The last 20 commits to the repository.
 - 7b375ac chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
 - 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
 - 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (4 days ago) <Bryce>
-- 6ba4d8f feat: (constructors): complete full implementation and add documentation (4 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -4218,6 +4362,11 @@ if __name__ == "__main__":
 {"session_id": "20250825_130431", "timestamp": "2025-08-25T13:04:47.017889", "action": "script:update_20250825_130431.py", "status": "success"}
 {"session_id": "20250825_130431", "timestamp": "2025-08-25T13:11:35.804819", "action": "script:update_20250825_130431.py", "status": "success"}
 {"session_id": "20250825_131400", "timestamp": "2025-08-25T13:14:08.605612", "action": "script:update_20250825_131400.py", "status": "success"}
+{"session_id": "20250825_133530", "timestamp": "2025-08-25T13:35:38.630472", "action": "script:update_20250825_133530.py", "status": "success"}
+{"session_id": "20250825_133930", "timestamp": "2025-08-25T13:40:10.608737", "action": "script:update_20250825_133930.py", "status": "success"}
+{"session_id": "20250825_134202", "timestamp": "2025-08-25T13:42:09.241966", "action": "script:update_20250825_134202.py", "status": "success"}
+{"session_id": "20250825_134202", "timestamp": "2025-08-25T13:42:43.313777", "action": "script:update_20250825_134202.py", "status": "success"}
+{"session_id": "20250825_134202", "timestamp": "2025-08-25T13:43:22.802858", "action": "script:update_20250825_134202.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
@@ -5292,7 +5441,14 @@ from otm.config import Config
 from otm.validator import TaskValidator
 from otm.task import Task
 from otm.logger import setup_logging
+from otm.brydo_config import get_brydo_config
 
+
+
+def get_default_todo_path():
+    """Get the default todo.txt path from configuration."""
+    brydo_config = get_brydo_config()
+    return brydo_config.get_todo_path()
 
 @click.group()
 def cli():
@@ -5337,11 +5493,13 @@ def init(path):
 
 
 @cli.command()
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 @click.option('--backup', '-b', is_flag=True, help='Create backup before processing')
 @click.option('--archive-path', help='Path for completed task archive')
 def process(filepath, backup, archive_path):
     """Process tasks from todo file."""
+    if filepath is None:
+        filepath = get_default_todo_path()
     try:
         process_tasks(filepath, backup=backup, archive_path=archive_path)
         click.echo("✅ Tasks processed successfully!")
@@ -5406,7 +5564,7 @@ def query(query, saved, list_queries, filepath):
 
 
 @cli.command()
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 @click.option('--tag', help='Filter tasks by tag')
 def list(filepath, tag):
     """List all tasks."""
@@ -5427,7 +5585,7 @@ def list(filepath, tag):
 
 @cli.command()
 @click.argument('description')
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 def add(description, filepath):
     """Add a new task."""
     try:
@@ -5440,7 +5598,7 @@ def add(description, filepath):
 
 @cli.command()
 @click.argument('task_number', type=int)
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 def done(task_number, filepath):
     """Mark a task as completed."""
     try:
@@ -5454,7 +5612,7 @@ def done(task_number, filepath):
 @cli.command()
 @click.option('--fix', is_flag=True, help='Interactive mode to fix validation errors')
 @click.option('--strict', is_flag=True, help='Use strict validation mode')
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 def validate(fix, strict, filepath):
     """Validate tasks for errors and mark invalid ones."""
     try:
@@ -5491,7 +5649,7 @@ def validate(fix, strict, filepath):
 
 
 @cli.command()
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 @click.option('--task-count', default=1000, type=int, help='Number of test tasks to generate')
 @click.option('--profile', is_flag=True, help='Run detailed profiling')
 def benchmark(filepath, task_count, profile):
@@ -5579,7 +5737,7 @@ validation_enabled: true
 
 
 @cli.command()
-@click.argument('filepath', default='todo.txt')
+@click.argument('filepath', default=None)
 @click.option('--task-count', default=500, type=int, help='Number of test tasks')
 def benchmark(filepath, task_count):
     """Run performance benchmark."""
@@ -7609,6 +7767,7 @@ src/brydo.egg-info/entry_points.txt
 src/brydo.egg-info/requires.txt
 src/brydo.egg-info/top_level.txt
 src/otm/__init__.py
+src/otm/brydo_config.py
 src/otm/cli.py
 src/otm/composer.py
 src/otm/config.py
@@ -8631,6 +8790,20 @@ FileNotFoundError: todo.txt not found: todo.txt
 2025-08-25 13:19:28 - otm.processor - INFO - Processing @@no task segregation...
 2025-08-25 13:19:28 - otm.sorter - INFO - Sorting tasks...
 2025-08-25 13:19:28 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-25 13:29:27 - root - INFO - Logging has been setup.
+2025-08-25 13:29:42 - root - INFO - Logging has been setup.
+2025-08-25 13:29:42 - otm.core - ERROR - File not found: todo.txt
+2025-08-25 13:36:28 - root - INFO - Logging has been setup.
+2025-08-25 13:36:28 - otm.lock - INFO - Lock acquired. PID: 7978
+2025-08-25 13:36:28 - otm.config - ERROR - Configuration file not found at: todo.txt
+2025-08-25 13:36:28 - otm.core - ERROR - An unexpected critical error occurred: todo.txt not found: todo.txt
+Traceback (most recent call last):
+  File "/home/bryceg/.local/share/pipx/venvs/brydo/lib/python3.13/site-packages/otm/core.py", line 213, in process_tasks
+    config = Config(filepath=todo_filepath)
+  File "/home/bryceg/.local/share/pipx/venvs/brydo/lib/python3.13/site-packages/otm/config.py", line 30, in __init__
+    raise FileNotFoundError(f"todo.txt not found: {self.filepath}")
+FileNotFoundError: todo.txt not found: todo.txt
+2025-08-25 13:36:28 - otm.lock - INFO - Lock released.
 
 ###--- END: todo.log ---###
 
