@@ -62,6 +62,7 @@ files_to_embed:
 - requirements-dev.txt
 - src/otm/lazy_loading.py
 - tests/test_performance.py
+- INSTALL.md
 files_to_ignore:
 - .venv
 - .git
@@ -348,3 +349,8 @@ files_to_ignore:
 - src/otm/core.py.ai_backup_20250825_124512
 - src/otm/core.py.backup_20250825_124638
 - src/otm/parser.py.ai_backup_20250825_124512
+- ai_scripts/archive/success/20250825_130447_update_20250825_130431.py
+- ai_scripts/archive/success/20250825_131135_update_20250825_130431.py
+- ai_scripts/archive/success/20250825_131408_update_20250825_131400.py
+- pyproject.toml.backup_20250825_131135
+- pyproject.toml.backup_20250825_131408

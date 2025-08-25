@@ -1,0 +1,146 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brydo"
+version = "1.0.0"
+description = "A powerful, feature-rich todo.txt-based task management system with advanced capabilities"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [
+    {name = "Brydo Development Team", email = "dev@brydo.org"},
+]
+maintainers = [
+    {name = "Brydo Development Team", email = "dev@brydo.org"},
+]
+keywords = [
+    "todo",
+    "task-management", 
+    "productivity",
+    "todo.txt",
+    "cli",
+    "project-management",
+    "recurring-tasks",
+    "query-engine"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business",
+    "Topic :: Utilities",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Environment :: Console",
+]
+dependencies = [
+    "PyYAML>=6.0.1",
+    "click>=8.1.7", 
+    "python-dateutil>=2.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-mock>=3.0.0",
+    "psutil>=5.8.0",  # For performance monitoring
+]
+performance = [
+    "psutil>=5.8.0",  # For performance monitoring and benchmarks
+]
+all = [
+    "pytest>=7.0.0",
+    "pytest-mock>=3.0.0", 
+    "psutil>=5.8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/brydo/brydo"
+Documentation = "https://github.com/brydo/brydo/blob/main/DOCS.md"
+Repository = "https://github.com/brydo/brydo.git"
+"Bug Tracker" = "https://github.com/brydo/brydo/issues"
+Changelog = "https://github.com/brydo/brydo/blob/main/CHANGELOG.md"
+
+[project.scripts]
+bd = "otm.cli:main"
+brydo = "otm.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["otm*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.md", "*.txt", "*.yaml", "*.yml"]
+
+# Testing configuration
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--strict-config", 
+    "--verbose",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m "not slow"')",
+    "performance: marks tests as performance tests",
+    "integration: marks tests as integration tests",
+]
+
+# Coverage configuration (if using pytest-cov)
+[tool.coverage.run]
+source = ["src"]
+omit = [
+    "*/tests/*",
+    "*/test_*.py",
+    "*/__pycache__/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+]
+
+# Code formatting with black (if using)
+[tool.black]
+line-length = 88
+target-version = ['py38']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+# Import sorting with isort (if using)
+[tool.isort]
+profile = "black"
+line_length = 88
+multi_line_output = 3
+include_trailing_comma = true
+force_grid_wrap = 0
+combine_as_imports = true

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brydo"
+version = "0.2.0"
+description = "A feature-rich, text-file-based task manager."
+dependencies = [
+    "PyYAML==6.0.1",
+    "click==8.1.7",
+    "rich==13.7.1",
+    "python-dateutil"
+]
+
+[project.scripts]
+bd = "otm.cli:cli"
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.4.0",
+    "pytest-mock==3.14.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
