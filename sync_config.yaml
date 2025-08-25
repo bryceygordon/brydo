@@ -383,3 +383,16 @@ files_to_ignore:
 - tests/test_cli.py.ai_backup_final_test_fix
 - tests/test_cli.py.ai_backup_non_interactive
 - tests/test_cli.py.ai_backup_test_fix
+- ai_scripts/archive/failed/20250825_183319_update_20250825_183309.py
+- ai_scripts/archive/failed/20250825_192206_update_20250825_183309.py
+- ai_scripts/archive/failed/20250825_192216_update_20250825_183309.py
+- ai_scripts/archive/failed/20250825_192342_update_20250825_183309.py
+- ai_scripts/archive/success/20250825_183434_update_20250825_183309.py
+- ai_scripts/archive/success/20250825_192926_update_20250825_183309.py
+- ai_scripts/archive/success/20250825_193152_update_20250825_183309.py
+- ai_scripts/archive/success/20250825_193255_update_20250825_183309.py
+- ai_scripts/archive/success/20250825_193531_update_20250825_183309.py
+- tests/test_cli.py.bak_before_null_fix
+- tests/test_cli.py.bak_final_fix
+- tests/test_cli.py.corrupted_backup
+- tests/test_cli.py.last_backup

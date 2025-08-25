@@ -935,17 +935,18 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- a536055 feat: fixed bad implementation of the interactive init (1 second ago) <Bryce>
-- f4cee41 feat: make persistant todo list location choice and interactive init (3 hours ago) <Bryce>
-- a0ea29f feat: improved init to ask for todo location (3 hours ago) <Bryce>
-- ec1a86b perf: performance tests succeeded (3 hours ago) <Bryce>
-- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (18 hours ago) <Bryce>
-- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (19 hours ago) <Bryce>
-- d78e3f6 feat: Query Engine Implementation (20 hours ago) <Bryce>
-- d82aebe feat: sql like query parsing (20 hours ago) <Bryce>
-- 9432a15 feat: feat(display): implement advanced display system (26 hours ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (27 hours ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (27 hours ago) <Bryce>
+- 45a8aff feat: supposed change of default todo directory but it didnt work (1 second ago) <Bryce>
+- ec8083e feat: fixed bad implementation of the interactive init (3 hours ago) <Bryce>
+- f4cee41 feat: make persistant todo list location choice and interactive init (6 hours ago) <Bryce>
+- a0ea29f feat: improved init to ask for todo location (6 hours ago) <Bryce>
+- ec1a86b perf: performance tests succeeded (7 hours ago) <Bryce>
+- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (22 hours ago) <Bryce>
+- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (23 hours ago) <Bryce>
+- d78e3f6 feat: Query Engine Implementation (23 hours ago) <Bryce>
+- d82aebe feat: sql like query parsing (23 hours ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (30 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (30 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (30 hours ago) <Bryce>
 - c64336b feat: project mananager 1 (2 days ago) <Bryce>
 - 5632b7a feat: fully ghost task implementation (2 days ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (3 days ago) <Bryce>
@@ -954,7 +955,6 @@ The last 20 commits to the repository.
 - 8df08d7 feat: (parser): correctly convert mid-string tags to text (3 days ago) <Bryce>
 - 09618e8 chore(workflow): adopt && operator for safe, atomic commands (3 days ago) <Bryce>
 - 7b375ac chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
-- 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -4115,17 +4115,18 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- a536055 feat: fixed bad implementation of the interactive init (1 second ago) <Bryce>
-- f4cee41 feat: make persistant todo list location choice and interactive init (3 hours ago) <Bryce>
-- a0ea29f feat: improved init to ask for todo location (3 hours ago) <Bryce>
-- ec1a86b perf: performance tests succeeded (3 hours ago) <Bryce>
-- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (18 hours ago) <Bryce>
-- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (19 hours ago) <Bryce>
-- d78e3f6 feat: Query Engine Implementation (20 hours ago) <Bryce>
-- d82aebe feat: sql like query parsing (20 hours ago) <Bryce>
-- 9432a15 feat: feat(display): implement advanced display system (26 hours ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (27 hours ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (27 hours ago) <Bryce>
+- 45a8aff feat: supposed change of default todo directory but it didnt work (1 second ago) <Bryce>
+- ec8083e feat: fixed bad implementation of the interactive init (3 hours ago) <Bryce>
+- f4cee41 feat: make persistant todo list location choice and interactive init (6 hours ago) <Bryce>
+- a0ea29f feat: improved init to ask for todo location (6 hours ago) <Bryce>
+- ec1a86b perf: performance tests succeeded (7 hours ago) <Bryce>
+- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (22 hours ago) <Bryce>
+- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (23 hours ago) <Bryce>
+- d78e3f6 feat: Query Engine Implementation (23 hours ago) <Bryce>
+- d82aebe feat: sql like query parsing (23 hours ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (30 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (30 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (30 hours ago) <Bryce>
 - c64336b feat: project mananager 1 (2 days ago) <Bryce>
 - 5632b7a feat: fully ghost task implementation (2 days ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (3 days ago) <Bryce>
@@ -4134,7 +4135,6 @@ The last 20 commits to the repository.
 - 8df08d7 feat: (parser): correctly convert mid-string tags to text (3 days ago) <Bryce>
 - 09618e8 chore(workflow): adopt && operator for safe, atomic commands (3 days ago) <Bryce>
 - 7b375ac chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
-- 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -4378,6 +4378,15 @@ if __name__ == "__main__":
 {"session_id": "20250825_161037", "timestamp": "2025-08-25T16:18:17.884777", "action": "script:update_20250825_161037.py", "status": "success"}
 {"session_id": "20250825_161037", "timestamp": "2025-08-25T16:19:30.334057", "action": "script:update_20250825_161037.py", "status": "success"}
 {"session_id": "20250825_161037", "timestamp": "2025-08-25T16:21:17.501061", "action": "script:update_20250825_161037.py", "status": "success"}
+{"session_id": "20250825_183309", "timestamp": "2025-08-25T18:33:19.106112", "action": "script:update_20250825_183309.py", "status": "failed"}
+{"session_id": "20250825_183309", "timestamp": "2025-08-25T18:34:34.655070", "action": "script:update_20250825_183309.py", "status": "success"}
+{"session_id": "20250825_183309", "timestamp": "2025-08-25T19:22:06.519968", "action": "script:update_20250825_183309.py", "status": "failed"}
+{"session_id": "20250825_183309", "timestamp": "2025-08-25T19:22:16.774093", "action": "script:update_20250825_183309.py", "status": "failed"}
+{"session_id": "20250825_183309", "timestamp": "2025-08-25T19:23:42.849297", "action": "script:update_20250825_183309.py", "status": "failed"}
+{"session_id": "20250825_183309", "timestamp": "2025-08-25T19:29:26.430598", "action": "script:update_20250825_183309.py", "status": "success"}
+{"session_id": "20250825_183309", "timestamp": "2025-08-25T19:31:52.188809", "action": "script:update_20250825_183309.py", "status": "success"}
+{"session_id": "20250825_183309", "timestamp": "2025-08-25T19:32:55.384253", "action": "script:update_20250825_183309.py", "status": "success"}
+{"session_id": "20250825_183309", "timestamp": "2025-08-25T19:35:31.129271", "action": "script:update_20250825_183309.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
@@ -8083,17 +8092,14 @@ from otm.cli import cli
 import os
 import pytest
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def mock_home_dir(mocker, tmp_path):
-    """Mocks os.path.expanduser to use the test's temp directory."""
-    def mock_expanduser(path):
-        if path.startswith('~'):
-            return os.path.join(tmp_path, path[2:])
-        return path
-    mocker.patch('otm.cli.os.path.expanduser', side_effect=mock_expanduser)
+    """Mocks pathlib.Path.home() to use the test's temp directory."""
+    # Patch the method that BrydoConfig actually uses to find the home dir
+    mocker.patch('otm.brydo_config.Path.home', return_value=tmp_path)
     return tmp_path
 
-def test_init_command(tmp_path):
+def test_init_command(mock_home_dir, tmp_path):
     runner = CliRunner()
     todo_file = tmp_path / "todo.txt"
 
@@ -8111,7 +8117,7 @@ def test_init_command(tmp_path):
     result_rerun = runner.invoke(cli, ['init', '--path', str(todo_file)])
     assert "already exists" in result_rerun.output
 
-def test_process_command(tmp_path, mocker):
+def test_process_command(mock_home_dir, tmp_path, mocker):
     # ROBUST MOCKING PATTERN
     mock_today = date(2025, 8, 20)
     mocked_date = mocker.patch('otm.parser.date')
@@ -8125,7 +8131,7 @@ def test_process_command(tmp_path, mocker):
     updated_content = todo_file.read_text()
     assert "1 a task" in updated_content
 
-def test_done_command(tmp_path, mocker):
+def test_done_command(mock_home_dir, tmp_path, mocker):
     # ROBUST MOCKING PATTERN
     mock_today = date(2025, 8, 20)
     mocked_parser_date = mocker.patch('otm.parser.date')
@@ -8770,6 +8776,9 @@ FileNotFoundError: todo.txt not found: todo.txt
 2025-08-25 13:36:28 - otm.lock - INFO - Lock released.
 2025-08-25 13:44:44 - root - INFO - Logging has been setup.
 2025-08-25 13:45:05 - root - INFO - Logging has been setup.
+2025-08-25 18:30:17 - root - INFO - Logging has been setup.
+2025-08-25 19:37:51 - root - INFO - Logging has been setup.
+2025-08-25 19:38:50 - root - INFO - Logging has been setup.
 
 ###--- END: todo.log ---###
 
