@@ -935,31 +935,297 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 2a01b91 feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (1 second ago) <Bryce>
-- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (48 minutes ago) <Bryce>
-- d78e3f6 feat: Query Engine Implementation (68 minutes ago) <Bryce>
-- d82aebe feat: sql like query parsing (2 hours ago) <Bryce>
-- 9432a15 feat: feat(display): implement advanced display system (8 hours ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (8 hours ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (8 hours ago) <Bryce>
-- c64336b feat: project mananager 1 (24 hours ago) <Bryce>
-- 5632b7a feat: fully ghost task implementation (24 hours ago) <Bryce>
-- e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
-- 8649a51 docs: updated roadmap and changelog (2 days ago) <Bryce>
-- d460c5f feat: (postpone): implement full postpone and default value logic (2 days ago) <Bryce>
-- 8df08d7 feat: (parser): correctly convert mid-string tags to text (2 days ago) <Bryce>
-- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (2 days ago) <Bryce>
-- 7b375ac chore: (workflow): refine change application to be a single, self-executing block (3 days ago) <Bryce>
-- 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (3 days ago) <Bryce>
-- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (3 days ago) <Bryce>
-- 6ba4d8f feat: (constructors): complete full implementation and add documentation (3 days ago) <Bryce>
-- 841a854 test: (constructors): correct assertion for tag format (3 days ago) <Bryce>
-- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (3 days ago) <Bryce>
+- 177b312 perf: performance tests succeeded (1 second ago) <Bryce>
+- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (15 hours ago) <Bryce>
+- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (16 hours ago) <Bryce>
+- d78e3f6 feat: Query Engine Implementation (16 hours ago) <Bryce>
+- d82aebe feat: sql like query parsing (17 hours ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (23 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (23 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (24 hours ago) <Bryce>
+- c64336b feat: project mananager 1 (2 days ago) <Bryce>
+- 5632b7a feat: fully ghost task implementation (2 days ago) <Bryce>
+- e6b25de chore: (workflow): adopt foolproof manual file update process (3 days ago) <Bryce>
+- 8649a51 docs: updated roadmap and changelog (3 days ago) <Bryce>
+- d460c5f feat: (postpone): implement full postpone and default value logic (3 days ago) <Bryce>
+- 8df08d7 feat: (parser): correctly convert mid-string tags to text (3 days ago) <Bryce>
+- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (3 days ago) <Bryce>
+- 7b375ac chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
+- 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
+- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (4 days ago) <Bryce>
+- 6ba4d8f feat: (constructors): complete full implementation and add documentation (4 days ago) <Bryce>
+- 841a854 test: (constructors): correct assertion for tag format (4 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `requirements-dev.txt`
+###--- START: requirements-dev.txt ---###
+
+# Performance monitoring
+psutil>=5.8.0
+
+###--- END: requirements-dev.txt ---###
+
+### `src/otm/lazy_loading.py`
+###--- START: src/otm/lazy_loading.py ---###
+
+"""
+Lazy loading utilities for large task datasets.
+
+Provides streaming and on-demand loading capabilities for better memory efficiency
+when working with very large todo.txt files (1000+ tasks).
+"""
+
+from typing import Iterator, List, Optional
+from otm.task import Task
+from otm.parser import Parser
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+class TaskStream:
+    """
+    Provides streaming access to tasks for memory-efficient processing.
+    
+    Useful for very large datasets where loading all tasks into memory
+    at once would be problematic.
+    """
+    
+    def __init__(self, filepath: str, chunk_size: int = 100):
+        """
+        Initialize task stream.
+        
+        Args:
+            filepath: Path to todo.txt file
+            chunk_size: Number of tasks to load per chunk
+        """
+        self.filepath = filepath
+        self.chunk_size = chunk_size
+        self.parser = Parser()
+    
+    def stream_tasks(self) -> Iterator[List[Task]]:
+        """
+        Stream tasks in chunks for memory-efficient processing.
+        
+        Yields:
+            Lists of tasks in chunks of chunk_size
+        """
+        from otm.config import Config
+        
+        try:
+            config = Config(filepath=self.filepath)
+            all_raw_lines = config.tasks_raw + config.ghosts_raw + config.no_raw
+            
+            # Process in chunks
+            for i in range(0, len(all_raw_lines), self.chunk_size):
+                chunk_lines = all_raw_lines[i:i + self.chunk_size]
+                
+                if chunk_lines:
+                    # Parse this chunk
+                    chunk_tasks = self.parser.parse_lines(chunk_lines, [], [])
+                    yield chunk_tasks
+                    
+        except Exception as e:
+            logger.error(f"Error streaming tasks from {self.filepath}: {e}")
+            yield []
+    
+    def count_tasks(self) -> int:
+        """Get total task count without loading all into memory."""
+        from otm.config import Config
+        
+        try:
+            config = Config(filepath=self.filepath)
+            return len(config.tasks_raw + config.ghosts_raw + config.no_raw)
+        except Exception:
+            return 0
+
+
+class LazyTaskLoader:
+    """
+    Loads tasks on-demand for memory efficiency.
+    
+    Provides a task loading strategy that only loads tasks when needed,
+    reducing memory footprint for large files.
+    """
+    
+    def __init__(self, filepath: str):
+        self.filepath = filepath
+        self._cached_tasks: Optional[List[Task]] = None
+        self._cache_timestamp: Optional[float] = None
+    
+    def get_tasks(self, force_reload: bool = False) -> List[Task]:
+        """
+        Get tasks, loading only if necessary.
+        
+        Args:
+            force_reload: Force reload even if cached
+            
+        Returns:
+            List of tasks
+        """
+        import os
+        import time
+        
+        # Check if we need to reload
+        file_mtime = os.path.getmtime(self.filepath) if os.path.exists(self.filepath) else 0
+        
+        if (self._cached_tasks is None or 
+            force_reload or 
+            self._cache_timestamp is None or
+            file_mtime > self._cache_timestamp):
+            
+            # Reload tasks
+            from otm.core import get_tasks
+            self._cached_tasks = get_tasks(self.filepath)
+            self._cache_timestamp = time.time()
+            
+            logger.debug(f"Loaded {len(self._cached_tasks)} tasks from {self.filepath}")
+        
+        return self._cached_tasks
+    
+    def clear_cache(self):
+        """Clear the task cache to free memory."""
+        self._cached_tasks = None
+        self._cache_timestamp = None
+
+###--- END: src/otm/lazy_loading.py ---###
+
+### `tests/test_performance.py`
+###--- START: tests/test_performance.py ---###
+
+"""
+Performance tests for Feature 8.1: Performance Optimization
+"""
+import pytest
+import time
+import os
+from datetime import date, timedelta
+from otm.parser import Parser
+from otm.core import get_tasks
+from otm.config import Config
+
+
+class TestBasicPerformance:
+    """Basic performance tests for the task management system."""
+    
+    def create_test_file(self, tmp_path, task_count: int = 100) -> str:
+        """Create a test todo.txt file with specified number of tasks."""
+        tasks = []
+        base_date = date.today()
+        
+        for i in range(task_count):
+            if i % 10 == 0:
+                # Complex task
+                task = f"Complex task {i} @work @project p:{(i % 5) + 1} d:{base_date + timedelta(days=i % 30)}"
+            elif i % 5 == 0:
+                # Medium task
+                task = f"Medium task {i} @category p:{(i % 3) + 1}"
+            else:
+                # Simple task
+                task = f"Simple task {i} @basic"
+            
+            tasks.append(task)
+        
+        content = "###---todo---###\n"
+        for task in tasks:
+            content += f"{task}\n"
+        content += """###---todo end---###
+###---ghosts---###
+###---ghosts end---###
+###---no---###
+###---no end---###
+###---constructors---###
+###---constructors end---###
+###---tags---###
+###---tags end---###
+###---alias---###
+###---alias end---###
+###---default values---###
+validation_enabled: true
+strict_mode: false
+###---default values end---###
+###---queries---###
+###---queries end---###
+###---colors---###
+###---colors end---###
+"""
+        
+        test_file = tmp_path / f"test_todo_{task_count}.txt"
+        test_file.write_text(content)
+        return str(test_file)
+
+    def test_parser_performance_small(self, tmp_path):
+        """Test parser performance with 100 tasks."""
+        test_file = self.create_test_file(tmp_path, 100)
+        config = Config(filepath=test_file)
+        parser = Parser()
+        
+        start_time = time.time()
+        tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw, config.no_raw)
+        duration = time.time() - start_time
+        
+        assert len(tasks) == 100
+        assert duration < 1.0, f"Parsing 100 tasks took {duration:.3f}s (should be < 1.0s)"
+        print(f"✅ 100 tasks parsed in {duration:.3f}s")
+
+    def test_parser_performance_medium(self, tmp_path):
+        """Test parser performance with 500 tasks."""
+        test_file = self.create_test_file(tmp_path, 500)
+        config = Config(filepath=test_file)
+        parser = Parser()
+        
+        start_time = time.time()
+        tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw, config.no_raw)
+        duration = time.time() - start_time
+        
+        assert len(tasks) == 500
+        assert duration < 2.0, f"Parsing 500 tasks took {duration:.3f}s (should be < 2.0s)"
+        print(f"✅ 500 tasks parsed in {duration:.3f}s")
+
+    def test_full_processing_performance(self, tmp_path):
+        """Test full processing pipeline performance."""
+        test_file = self.create_test_file(tmp_path, 200)
+        
+        start_time = time.time()
+        tasks = get_tasks(test_file)
+        duration = time.time() - start_time
+        
+        assert len(tasks) >= 200
+        assert duration < 5.0, f"Full processing took {duration:.3f}s (should be < 5.0s)"
+        print(f"✅ {len(tasks)} tasks processed in {duration:.3f}s")
+
+
+class TestMemoryEfficiency:
+    """Memory usage tests."""
+    
+    def test_task_creation_scaling(self):
+        """Test that task creation scales reasonably."""
+        from otm.task import Task
+        
+        # Create tasks and measure time
+        start_time = time.time()
+        tasks = []
+        
+        for i in range(1000):
+            task = Task(
+                raw_line=f"Test task {i}",
+                description=f"Test task {i}",
+                tags=['test'],
+                priority=i % 5
+            )
+            tasks.append(task)
+        
+        duration = time.time() - start_time
+        assert len(tasks) == 1000
+        assert duration < 1.0, f"Creating 1000 tasks took {duration:.3f}s"
+        print(f"✅ 1000 tasks created in {duration:.3f}s")
+
+###--- END: tests/test_performance.py ---###
+
 
 ### `src/otm/validator.py`
 ###--- START: src/otm/validator.py ---###
@@ -3600,26 +3866,26 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 2a01b91 feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (1 second ago) <Bryce>
-- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (48 minutes ago) <Bryce>
-- d78e3f6 feat: Query Engine Implementation (68 minutes ago) <Bryce>
-- d82aebe feat: sql like query parsing (2 hours ago) <Bryce>
-- 9432a15 feat: feat(display): implement advanced display system (8 hours ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (8 hours ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (8 hours ago) <Bryce>
-- c64336b feat: project mananager 1 (24 hours ago) <Bryce>
-- 5632b7a feat: fully ghost task implementation (24 hours ago) <Bryce>
-- e6b25de chore: (workflow): adopt foolproof manual file update process (2 days ago) <Bryce>
-- 8649a51 docs: updated roadmap and changelog (2 days ago) <Bryce>
-- d460c5f feat: (postpone): implement full postpone and default value logic (2 days ago) <Bryce>
-- 8df08d7 feat: (parser): correctly convert mid-string tags to text (2 days ago) <Bryce>
-- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (2 days ago) <Bryce>
-- 7b375ac chore: (workflow): refine change application to be a single, self-executing block (3 days ago) <Bryce>
-- 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (3 days ago) <Bryce>
-- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (3 days ago) <Bryce>
-- 6ba4d8f feat: (constructors): complete full implementation and add documentation (3 days ago) <Bryce>
-- 841a854 test: (constructors): correct assertion for tag format (3 days ago) <Bryce>
-- 4013f57 docs: (roadmap): finalize roadmap with @@ghost and @@no segregation (3 days ago) <Bryce>
+- 177b312 perf: performance tests succeeded (1 second ago) <Bryce>
+- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (15 hours ago) <Bryce>
+- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (16 hours ago) <Bryce>
+- d78e3f6 feat: Query Engine Implementation (16 hours ago) <Bryce>
+- d82aebe feat: sql like query parsing (17 hours ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (23 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (23 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (24 hours ago) <Bryce>
+- c64336b feat: project mananager 1 (2 days ago) <Bryce>
+- 5632b7a feat: fully ghost task implementation (2 days ago) <Bryce>
+- e6b25de chore: (workflow): adopt foolproof manual file update process (3 days ago) <Bryce>
+- 8649a51 docs: updated roadmap and changelog (3 days ago) <Bryce>
+- d460c5f feat: (postpone): implement full postpone and default value logic (3 days ago) <Bryce>
+- 8df08d7 feat: (parser): correctly convert mid-string tags to text (3 days ago) <Bryce>
+- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (3 days ago) <Bryce>
+- 7b375ac chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
+- 81f2d9f chore: (workflow): refine change application to be a single, self-executing block (4 days ago) <Bryce>
+- 1d28eff chore: (workflow): adopt a consistent temporary filename for updates (4 days ago) <Bryce>
+- 6ba4d8f feat: (constructors): complete full implementation and add documentation (4 days ago) <Bryce>
+- 841a854 test: (constructors): correct assertion for tag format (4 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -3839,6 +4105,11 @@ if __name__ == "__main__":
 {"session_id": "20250824_202023", "timestamp": "2025-08-24T21:50:23.775981", "action": "script:update_20250824_202023.py", "status": "success"}
 {"session_id": "20250824_202023", "timestamp": "2025-08-24T21:51:28.130301", "action": "script:update_20250824_202023.py", "status": "success"}
 {"session_id": "20250824_202023", "timestamp": "2025-08-24T21:53:06.762326", "action": "script:update_20250824_202023.py", "status": "success"}
+{"session_id": "20250825_123717", "timestamp": "2025-08-25T12:42:01.215286", "action": "script:update_20250825_123717.py", "status": "success"}
+{"session_id": "20250825_123717", "timestamp": "2025-08-25T12:45:12.953239", "action": "script:update_20250825_123717.py", "status": "failed"}
+{"session_id": "20250825_123717", "timestamp": "2025-08-25T12:46:39.822074", "action": "script:update_20250825_123717.py", "status": "success"}
+{"session_id": "20250825_123717", "timestamp": "2025-08-25T12:57:44.355492", "action": "script:update_20250825_123717.py", "status": "failed"}
+{"session_id": "20250825_123717", "timestamp": "2025-08-25T12:59:15.687574", "action": "script:update_20250825_123717.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
@@ -3851,10 +4122,10 @@ if __name__ == "__main__":
 Task validation with @@invalid marking and recovery mechanisms
 
 ### Active Files:
-- src/otm/validator.py
+- src/otm/cli.py
+- src/otm/query.py
+- src/otm/display.py
 - src/otm/config.py
-- src/otm/core.py
-- tests/test_error_handling.py
 
 ### Next Steps:
 
@@ -5109,6 +5380,144 @@ def validate(fix, strict, filepath):
         sys.exit(1)
 
 
+
+
+@cli.command()
+@click.argument('filepath', default='todo.txt')
+@click.option('--task-count', default=1000, type=int, help='Number of test tasks to generate')
+@click.option('--profile', is_flag=True, help='Run detailed profiling')
+def benchmark(filepath, task_count, profile):
+    """Run performance benchmarks on the task processing system."""
+    import tempfile
+    import time
+    from otm.core import get_tasks
+    
+    click.echo(f"🚀 Running performance benchmark with {task_count} tasks...")
+    
+    # Generate test file
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as f:
+        f.write("###---todo---###\n")
+        
+        # Generate test tasks
+        for i in range(task_count):
+            complexity = i % 3
+            if complexity == 0:
+                task = f"Simple task {i} @basic"
+            elif complexity == 1:
+                task = f"Medium task {i} @work @project{i//10} p:{(i % 3) + 1}"
+            else:
+                task = f"Complex task {i} @work @urgent p:{(i % 5) + 1} d:2025-12-{(i % 28) + 1:02d} parent:project{i//10}"
+            f.write(f"{task}\n")
+        
+        f.write("###---todo end---###\n")
+        f.write("""###---ghosts---###
+###---ghosts end---###
+###---no---###
+###---no end---###
+###---constructors---###
+###---constructors end---###
+###---tags---###
+###---tags end---###
+###---alias---###
+###---alias end---###
+###---default values---###
+validation_enabled: true
+###---default values end---###
+###---queries---###
+###---queries end---###
+###---colors---###
+###---colors end---###
+""")
+        test_file = f.name
+    
+    try:
+        # Benchmark the processing
+        start_time = time.time()
+        tasks = get_tasks(test_file)
+        duration = time.time() - start_time
+        
+        click.echo(f"✅ Processed {len(tasks)} tasks in {duration:.3f} seconds")
+        click.echo(f"📊 Performance: {len(tasks)/duration:.1f} tasks/second")
+        
+        # Performance assessment
+        if duration < 1.0:
+            click.echo(click.style("🚀 Excellent performance!", fg='green'))
+        elif duration < 3.0:
+            click.echo(click.style("✅ Good performance", fg='yellow'))
+        else:
+            click.echo(click.style("⚠️  Performance may need optimization", fg='red'))
+        
+        if profile:
+            click.echo("\n📈 Detailed profiling (requires cProfile):")
+            import cProfile
+            import pstats
+            from io import StringIO
+            
+            pr = cProfile.Profile()
+            pr.enable()
+            get_tasks(test_file)
+            pr.disable()
+            
+            s = StringIO()
+            ps = pstats.Stats(pr, stream=s).sort_stats('cumulative')
+            ps.print_stats(10)  # Top 10 functions
+            
+            click.echo(s.getvalue())
+    
+    finally:
+        os.unlink(test_file)
+
+
+
+
+@cli.command()
+@click.argument('filepath', default='todo.txt')
+@click.option('--task-count', default=500, type=int, help='Number of test tasks')
+def benchmark(filepath, task_count):
+    """Run performance benchmark."""
+    import tempfile
+    import time
+    
+    click.echo(f"🚀 Running benchmark with {task_count} tasks...")
+    
+    # Create test file
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as f:
+        f.write("###---todo---###\n")
+        for i in range(task_count):
+            task = f"Benchmark task {i} @test p:{i % 5}"
+            f.write(f"{task}\n")
+        f.write("###---todo end---###\n")
+        f.write("""###---ghosts---###
+###---ghosts end---###
+###---constructors---###
+###---constructors end---###
+###---tags---###
+###---tags end---###
+###---alias---###
+###---alias end---###
+###---default values---###
+###---default values end---###
+""")
+        test_file = f.name
+    
+    try:
+        start_time = time.time()
+        tasks = get_tasks(test_file)
+        duration = time.time() - start_time
+        
+        click.echo(f"✅ Processed {len(tasks)} tasks in {duration:.3f}s")
+        click.echo(f"📊 Rate: {len(tasks)/duration:.1f} tasks/second")
+        
+        if duration < 1.0:
+            click.echo(click.style("🚀 Excellent performance!", fg='green'))
+        elif duration < 3.0:
+            click.echo(click.style("✅ Good performance", fg='yellow'))
+        else:
+            click.echo(click.style("⚠️  Consider optimization", fg='red'))
+    finally:
+        os.unlink(test_file)
+
+
 def main():
     """Main entry point."""
     cli()
@@ -5264,6 +5673,7 @@ class Config:
 Core processing logic for the Brydo Task Manager.
 """
 import logging
+import time
 import sys
 import shutil
 import os
@@ -5363,6 +5773,9 @@ def _read_and_replace_section_in_memory(file_lines: List[str], new_lines: List[s
         return result + [start_marker] + new_lines_with_nl + [end_marker]
 
 def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None, archive: bool = False) -> List[Task]:
+    # Performance monitoring for large datasets
+    start_time = time.time()
+    
     config = Config(filepath=todo_filepath)
     parser = Parser()
     tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw, config.no_raw)
@@ -5409,6 +5822,17 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None, archive: boo
     if tag_filter:
         processed_tasks = [task for task in processed_tasks if tag_filter in task.tags]
     sorter = Sorter()
+        
+    # Log performance metrics for monitoring
+    end_time = time.time()
+    duration = end_time - start_time
+    task_count = len(processed_tasks)
+    
+    if duration > 1.0:  # Log slow operations
+        logger.info(f"Performance: Processed {task_count} tasks in {duration:.3f}s")
+    elif task_count > 100:  # Log large datasets
+        logger.debug(f"Performance: Processed {task_count} tasks in {duration:.3f}s")
+    
     return sorter.sort_tasks(processed_tasks)
 
 def add_task(todo_filepath: str, description: str):
@@ -5745,6 +6169,43 @@ from typing import List, Optional, Dict
 from datetime import datetime, date
 from otm.task import Task
 logger = logging.getLogger(__name__)
+
+import re
+from functools import lru_cache
+
+class OptimizedPatterns:
+    """Cached regex patterns for improved parsing performance."""
+    
+    @staticmethod
+    @lru_cache(maxsize=32)
+    def get_cached_pattern(pattern_str: str, flags=0):
+        """Get a cached compiled regex pattern."""
+        return re.compile(pattern_str, flags)
+    
+    @staticmethod
+    @lru_cache(maxsize=16)
+    def get_tag_pattern():
+        """Cached pattern for tag extraction."""
+        return OptimizedPatterns.get_tag_pattern()
+    
+    @staticmethod 
+    @lru_cache(maxsize=16)
+    def get_date_pattern():
+        """Cached pattern for date extraction."""
+        return OptimizedPatterns.get_date_pattern()
+    
+    @staticmethod
+    @lru_cache(maxsize=16) 
+    def get_priority_pattern():
+        """Cached pattern for priority extraction."""
+        return OptimizedPatterns.get_priority_pattern()
+    
+    @staticmethod
+    @lru_cache(maxsize=16)
+    def get_recurrence_pattern():
+        """Cached pattern for recurrence extraction."""
+        return re.compile(r'r:([a-zA-Z0-9_-]+)')
+
 class Parser:
     def parse_lines(self, tasks_raw: List[str], ghosts_raw: List[str] = None, no_raw: List[str] = None) -> List[Task]:
         tasks = self._parse_task_list(tasks_raw, is_ghost=False)

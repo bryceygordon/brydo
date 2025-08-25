@@ -59,6 +59,9 @@ files_to_embed:
 - src/otm/validator.py
 - tests/test_error_handling.py
 - tests/test_validator_integration.py
+- requirements-dev.txt
+- src/otm/lazy_loading.py
+- tests/test_performance.py
 files_to_ignore:
 - .venv
 - .git
@@ -335,3 +338,13 @@ files_to_ignore:
 - tests/test_cli.py.bak
 - tests/test_display_system.py.bak
 - tests/test_query_engine.py.bak
+- ai_scripts/archive/failed/20250825_124512_update_20250825_123717.py
+- ai_scripts/archive/failed/20250825_125744_update_20250825_123717.py
+- ai_scripts/archive/success/20250825_124201_update_20250825_123717.py
+- ai_scripts/archive/success/20250825_124639_update_20250825_123717.py
+- ai_scripts/archive/success/20250825_125915_update_20250825_123717.py
+- src/otm/cli.py.ai_backup_20250825_124512
+- src/otm/cli.py.backup_20250825_124638
+- src/otm/core.py.ai_backup_20250825_124512
+- src/otm/core.py.backup_20250825_124638
+- src/otm/parser.py.ai_backup_20250825_124512

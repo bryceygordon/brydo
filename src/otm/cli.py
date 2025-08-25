@@ -208,6 +208,144 @@ def validate(fix, strict, filepath):
         sys.exit(1)
 
 
+
+
+@cli.command()
+@click.argument('filepath', default='todo.txt')
+@click.option('--task-count', default=1000, type=int, help='Number of test tasks to generate')
+@click.option('--profile', is_flag=True, help='Run detailed profiling')
+def benchmark(filepath, task_count, profile):
+    """Run performance benchmarks on the task processing system."""
+    import tempfile
+    import time
+    from otm.core import get_tasks
+    
+    click.echo(f"🚀 Running performance benchmark with {task_count} tasks...")
+    
+    # Generate test file
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as f:
+        f.write("###---todo---###\n")
+        
+        # Generate test tasks
+        for i in range(task_count):
+            complexity = i % 3
+            if complexity == 0:
+                task = f"Simple task {i} @basic"
+            elif complexity == 1:
+                task = f"Medium task {i} @work @project{i//10} p:{(i % 3) + 1}"
+            else:
+                task = f"Complex task {i} @work @urgent p:{(i % 5) + 1} d:2025-12-{(i % 28) + 1:02d} parent:project{i//10}"
+            f.write(f"{task}\n")
+        
+        f.write("###---todo end---###\n")
+        f.write("""###---ghosts---###
+###---ghosts end---###
+###---no---###
+###---no end---###
+###---constructors---###
+###---constructors end---###
+###---tags---###
+###---tags end---###
+###---alias---###
+###---alias end---###
+###---default values---###
+validation_enabled: true
+###---default values end---###
+###---queries---###
+###---queries end---###
+###---colors---###
+###---colors end---###
+""")
+        test_file = f.name
+    
+    try:
+        # Benchmark the processing
+        start_time = time.time()
+        tasks = get_tasks(test_file)
+        duration = time.time() - start_time
+        
+        click.echo(f"✅ Processed {len(tasks)} tasks in {duration:.3f} seconds")
+        click.echo(f"📊 Performance: {len(tasks)/duration:.1f} tasks/second")
+        
+        # Performance assessment
+        if duration < 1.0:
+            click.echo(click.style("🚀 Excellent performance!", fg='green'))
+        elif duration < 3.0:
+            click.echo(click.style("✅ Good performance", fg='yellow'))
+        else:
+            click.echo(click.style("⚠️  Performance may need optimization", fg='red'))
+        
+        if profile:
+            click.echo("\n📈 Detailed profiling (requires cProfile):")
+            import cProfile
+            import pstats
+            from io import StringIO
+            
+            pr = cProfile.Profile()
+            pr.enable()
+            get_tasks(test_file)
+            pr.disable()
+            
+            s = StringIO()
+            ps = pstats.Stats(pr, stream=s).sort_stats('cumulative')
+            ps.print_stats(10)  # Top 10 functions
+            
+            click.echo(s.getvalue())
+    
+    finally:
+        os.unlink(test_file)
+
+
+
+
+@cli.command()
+@click.argument('filepath', default='todo.txt')
+@click.option('--task-count', default=500, type=int, help='Number of test tasks')
+def benchmark(filepath, task_count):
+    """Run performance benchmark."""
+    import tempfile
+    import time
+    
+    click.echo(f"🚀 Running benchmark with {task_count} tasks...")
+    
+    # Create test file
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as f:
+        f.write("###---todo---###\n")
+        for i in range(task_count):
+            task = f"Benchmark task {i} @test p:{i % 5}"
+            f.write(f"{task}\n")
+        f.write("###---todo end---###\n")
+        f.write("""###---ghosts---###
+###---ghosts end---###
+###---constructors---###
+###---constructors end---###
+###---tags---###
+###---tags end---###
+###---alias---###
+###---alias end---###
+###---default values---###
+###---default values end---###
+""")
+        test_file = f.name
+    
+    try:
+        start_time = time.time()
+        tasks = get_tasks(test_file)
+        duration = time.time() - start_time
+        
+        click.echo(f"✅ Processed {len(tasks)} tasks in {duration:.3f}s")
+        click.echo(f"📊 Rate: {len(tasks)/duration:.1f} tasks/second")
+        
+        if duration < 1.0:
+            click.echo(click.style("🚀 Excellent performance!", fg='green'))
+        elif duration < 3.0:
+            click.echo(click.style("✅ Good performance", fg='yellow'))
+        else:
+            click.echo(click.style("⚠️  Consider optimization", fg='red'))
+    finally:
+        os.unlink(test_file)
+
+
 def main():
     """Main entry point."""
     cli()

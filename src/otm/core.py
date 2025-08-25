@@ -3,6 +3,7 @@
 Core processing logic for the Brydo Task Manager.
 """
 import logging
+import time
 import sys
 import shutil
 import os
@@ -102,6 +103,9 @@ def _read_and_replace_section_in_memory(file_lines: List[str], new_lines: List[s
         return result + [start_marker] + new_lines_with_nl + [end_marker]
 
 def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None, archive: bool = False) -> List[Task]:
+    # Performance monitoring for large datasets
+    start_time = time.time()
+    
     config = Config(filepath=todo_filepath)
     parser = Parser()
     tasks = parser.parse_lines(config.tasks_raw, config.ghosts_raw, config.no_raw)
@@ -148,6 +152,17 @@ def get_tasks(todo_filepath: str, tag_filter: Optional[str] = None, archive: boo
     if tag_filter:
         processed_tasks = [task for task in processed_tasks if tag_filter in task.tags]
     sorter = Sorter()
+        
+    # Log performance metrics for monitoring
+    end_time = time.time()
+    duration = end_time - start_time
+    task_count = len(processed_tasks)
+    
+    if duration > 1.0:  # Log slow operations
+        logger.info(f"Performance: Processed {task_count} tasks in {duration:.3f}s")
+    elif task_count > 100:  # Log large datasets
+        logger.debug(f"Performance: Processed {task_count} tasks in {duration:.3f}s")
+    
     return sorter.sort_tasks(processed_tasks)
 
 def add_task(todo_filepath: str, description: str):

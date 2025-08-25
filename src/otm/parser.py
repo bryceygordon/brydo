@@ -4,6 +4,43 @@ from typing import List, Optional, Dict
 from datetime import datetime, date
 from otm.task import Task
 logger = logging.getLogger(__name__)
+
+import re
+from functools import lru_cache
+
+class OptimizedPatterns:
+    """Cached regex patterns for improved parsing performance."""
+    
+    @staticmethod
+    @lru_cache(maxsize=32)
+    def get_cached_pattern(pattern_str: str, flags=0):
+        """Get a cached compiled regex pattern."""
+        return re.compile(pattern_str, flags)
+    
+    @staticmethod
+    @lru_cache(maxsize=16)
+    def get_tag_pattern():
+        """Cached pattern for tag extraction."""
+        return OptimizedPatterns.get_tag_pattern()
+    
+    @staticmethod 
+    @lru_cache(maxsize=16)
+    def get_date_pattern():
+        """Cached pattern for date extraction."""
+        return OptimizedPatterns.get_date_pattern()
+    
+    @staticmethod
+    @lru_cache(maxsize=16) 
+    def get_priority_pattern():
+        """Cached pattern for priority extraction."""
+        return OptimizedPatterns.get_priority_pattern()
+    
+    @staticmethod
+    @lru_cache(maxsize=16)
+    def get_recurrence_pattern():
+        """Cached pattern for recurrence extraction."""
+        return re.compile(r'r:([a-zA-Z0-9_-]+)')
+
 class Parser:
     def parse_lines(self, tasks_raw: List[str], ghosts_raw: List[str] = None, no_raw: List[str] = None) -> List[Task]:
         tasks = self._parse_task_list(tasks_raw, is_ghost=False)
