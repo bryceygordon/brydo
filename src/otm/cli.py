@@ -181,6 +181,12 @@ def add(description, filepath):
         filepath = get_default_todo_path()
     if filepath is None:
         filepath = get_default_todo_path()
+    if filepath is None:
+        filepath = get_default_todo_path()
+    if filepath is None:
+        filepath = get_default_todo_path()
+    if filepath is None:
+        filepath = get_default_todo_path()
     try:
         add_task(filepath, description)
         click.echo(f"✅ Added task: {description}")
@@ -193,6 +199,12 @@ def add(description, filepath):
 @click.argument('filepath', default=None)
 def done(task_number, filepath):
     """Mark a task as completed."""
+    if filepath is None:
+        filepath = get_default_todo_path()
+    if filepath is None:
+        filepath = get_default_todo_path()
+    if filepath is None:
+        filepath = get_default_todo_path()
     if filepath is None:
         filepath = get_default_todo_path()
     if filepath is None:

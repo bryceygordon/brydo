@@ -397,3 +397,7 @@ files_to_ignore:
 - tests/test_cli.py.corrupted_backup
 - tests/test_cli.py.last_backup
 - ai_scripts/archive/success/20250825_194406_update_20250825_194334.py
+- ai_scripts/archive/success/20250825_194834_update_20250825_194825.py
+- ai_scripts/archive/success/20250825_195844_update_20250825_195538.py
+- ai_scripts/archive/success/20250825_200008_update_20250825_195538.py
+- ai_scripts/archive/success/20250825_202603_update_20250825_202540.py

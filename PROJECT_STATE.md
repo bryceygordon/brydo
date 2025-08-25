@@ -935,26 +935,26 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- af5dd4c fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (1 second ago) <Bryce>
-- bb1003b feat: supposed change of default todo directory but it didnt work (4 minutes ago) <Bryce>
-- ec8083e feat: fixed bad implementation of the interactive init (3 hours ago) <Bryce>
-- f4cee41 feat: make persistant todo list location choice and interactive init (6 hours ago) <Bryce>
-- a0ea29f feat: improved init to ask for todo location (6 hours ago) <Bryce>
+- 0bde8f6 fix: further fixing to default paths for arguments including process (1 second ago) <Bryce>
+- ac7901f fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (42 minutes ago) <Bryce>
+- bb1003b feat: supposed change of default todo directory but it didnt work (46 minutes ago) <Bryce>
+- ec8083e feat: fixed bad implementation of the interactive init (4 hours ago) <Bryce>
+- f4cee41 feat: make persistant todo list location choice and interactive init (7 hours ago) <Bryce>
+- a0ea29f feat: improved init to ask for todo location (7 hours ago) <Bryce>
 - ec1a86b perf: performance tests succeeded (7 hours ago) <Bryce>
-- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (22 hours ago) <Bryce>
+- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (23 hours ago) <Bryce>
 - b2a0617 feat: Feature 7.6 - Error Handling & Recovery (23 hours ago) <Bryce>
-- d78e3f6 feat: Query Engine Implementation (23 hours ago) <Bryce>
-- d82aebe feat: sql like query parsing (23 hours ago) <Bryce>
+- d78e3f6 feat: Query Engine Implementation (24 hours ago) <Bryce>
+- d82aebe feat: sql like query parsing (24 hours ago) <Bryce>
 - 9432a15 feat: feat(display): implement advanced display system (30 hours ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (30 hours ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (30 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (31 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (31 hours ago) <Bryce>
 - c64336b feat: project mananager 1 (2 days ago) <Bryce>
 - 5632b7a feat: fully ghost task implementation (2 days ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (3 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (3 days ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (3 days ago) <Bryce>
 - 8df08d7 feat: (parser): correctly convert mid-string tags to text (3 days ago) <Bryce>
-- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -4115,26 +4115,26 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- af5dd4c fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (1 second ago) <Bryce>
-- bb1003b feat: supposed change of default todo directory but it didnt work (4 minutes ago) <Bryce>
-- ec8083e feat: fixed bad implementation of the interactive init (3 hours ago) <Bryce>
-- f4cee41 feat: make persistant todo list location choice and interactive init (6 hours ago) <Bryce>
-- a0ea29f feat: improved init to ask for todo location (6 hours ago) <Bryce>
+- 0bde8f6 fix: further fixing to default paths for arguments including process (1 second ago) <Bryce>
+- ac7901f fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (42 minutes ago) <Bryce>
+- bb1003b feat: supposed change of default todo directory but it didnt work (46 minutes ago) <Bryce>
+- ec8083e feat: fixed bad implementation of the interactive init (4 hours ago) <Bryce>
+- f4cee41 feat: make persistant todo list location choice and interactive init (7 hours ago) <Bryce>
+- a0ea29f feat: improved init to ask for todo location (7 hours ago) <Bryce>
 - ec1a86b perf: performance tests succeeded (7 hours ago) <Bryce>
-- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (22 hours ago) <Bryce>
+- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (23 hours ago) <Bryce>
 - b2a0617 feat: Feature 7.6 - Error Handling & Recovery (23 hours ago) <Bryce>
-- d78e3f6 feat: Query Engine Implementation (23 hours ago) <Bryce>
-- d82aebe feat: sql like query parsing (23 hours ago) <Bryce>
+- d78e3f6 feat: Query Engine Implementation (24 hours ago) <Bryce>
+- d82aebe feat: sql like query parsing (24 hours ago) <Bryce>
 - 9432a15 feat: feat(display): implement advanced display system (30 hours ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (30 hours ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (30 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (31 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (31 hours ago) <Bryce>
 - c64336b feat: project mananager 1 (2 days ago) <Bryce>
 - 5632b7a feat: fully ghost task implementation (2 days ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (3 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (3 days ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (3 days ago) <Bryce>
 - 8df08d7 feat: (parser): correctly convert mid-string tags to text (3 days ago) <Bryce>
-- 09618e8 chore(workflow): adopt && operator for safe, atomic commands (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -4388,6 +4388,10 @@ if __name__ == "__main__":
 {"session_id": "20250825_183309", "timestamp": "2025-08-25T19:32:55.384253", "action": "script:update_20250825_183309.py", "status": "success"}
 {"session_id": "20250825_183309", "timestamp": "2025-08-25T19:35:31.129271", "action": "script:update_20250825_183309.py", "status": "success"}
 {"session_id": "20250825_194334", "timestamp": "2025-08-25T19:44:06.169938", "action": "script:update_20250825_194334.py", "status": "success"}
+{"session_id": "20250825_194825", "timestamp": "2025-08-25T19:48:34.773650", "action": "script:update_20250825_194825.py", "status": "success"}
+{"session_id": "20250825_195538", "timestamp": "2025-08-25T19:58:44.765789", "action": "script:update_20250825_195538.py", "status": "success"}
+{"session_id": "20250825_195538", "timestamp": "2025-08-25T20:00:08.222565", "action": "script:update_20250825_195538.py", "status": "success"}
+{"session_id": "20250825_202540", "timestamp": "2025-08-25T20:26:03.358803", "action": "script:update_20250825_202540.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
@@ -5631,6 +5635,12 @@ def add(description, filepath):
         filepath = get_default_todo_path()
     if filepath is None:
         filepath = get_default_todo_path()
+    if filepath is None:
+        filepath = get_default_todo_path()
+    if filepath is None:
+        filepath = get_default_todo_path()
+    if filepath is None:
+        filepath = get_default_todo_path()
     try:
         add_task(filepath, description)
         click.echo(f"✅ Added task: {description}")
@@ -5643,6 +5653,12 @@ def add(description, filepath):
 @click.argument('filepath', default=None)
 def done(task_number, filepath):
     """Mark a task as completed."""
+    if filepath is None:
+        filepath = get_default_todo_path()
+    if filepath is None:
+        filepath = get_default_todo_path()
+    if filepath is None:
+        filepath = get_default_todo_path()
     if filepath is None:
         filepath = get_default_todo_path()
     if filepath is None:
@@ -8736,6 +8752,13 @@ FileNotFoundError: todo.txt not found: todo.txt
 2025-08-25 18:30:17 - root - INFO - Logging has been setup.
 2025-08-25 19:37:51 - root - INFO - Logging has been setup.
 2025-08-25 19:38:50 - root - INFO - Logging has been setup.
+2025-08-25 19:46:25 - root - INFO - Logging has been setup.
+2025-08-25 19:46:54 - root - INFO - Logging has been setup.
+2025-08-25 19:46:54 - otm.core - INFO - Added task: 'this is the first task'
+2025-08-25 19:49:22 - root - INFO - Logging has been setup.
+2025-08-25 19:54:12 - root - INFO - Logging has been setup.
+2025-08-25 20:23:09 - root - INFO - Logging has been setup.
+2025-08-25 20:23:20 - root - INFO - Logging has been setup.
 
 ###--- END: todo.log ---###
 
