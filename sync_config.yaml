@@ -65,6 +65,7 @@ files_to_embed:
 - INSTALL.md
 - src/otm/brydo_config.py
 - test_completion.py
+- tests/test_default_filepath.py
 files_to_ignore:
 - .venv
 - .git
@@ -401,3 +402,4 @@ files_to_ignore:
 - ai_scripts/archive/success/20250825_195844_update_20250825_195538.py
 - ai_scripts/archive/success/20250825_200008_update_20250825_195538.py
 - ai_scripts/archive/success/20250825_202603_update_20250825_202540.py
+- ai_scripts/archive/success/20250825_203640_update_20250825_203539.py

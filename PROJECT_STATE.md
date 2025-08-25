@@ -935,13 +935,14 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 0bde8f6 fix: further fixing to default paths for arguments including process (1 second ago) <Bryce>
-- ac7901f fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (42 minutes ago) <Bryce>
-- bb1003b feat: supposed change of default todo directory but it didnt work (46 minutes ago) <Bryce>
+- 74a8049 fix: further fixing of defualt filepath for processing (0 seconds ago) <Bryce>
+- eb93cbb fix: further fixing to default paths for arguments including process (11 minutes ago) <Bryce>
+- ac7901f fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (52 minutes ago) <Bryce>
+- bb1003b feat: supposed change of default todo directory but it didnt work (57 minutes ago) <Bryce>
 - ec8083e feat: fixed bad implementation of the interactive init (4 hours ago) <Bryce>
 - f4cee41 feat: make persistant todo list location choice and interactive init (7 hours ago) <Bryce>
 - a0ea29f feat: improved init to ask for todo location (7 hours ago) <Bryce>
-- ec1a86b perf: performance tests succeeded (7 hours ago) <Bryce>
+- ec1a86b perf: performance tests succeeded (8 hours ago) <Bryce>
 - ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (23 hours ago) <Bryce>
 - b2a0617 feat: Feature 7.6 - Error Handling & Recovery (23 hours ago) <Bryce>
 - d78e3f6 feat: Query Engine Implementation (24 hours ago) <Bryce>
@@ -954,12 +955,81 @@ The last 20 commits to the repository.
 - e6b25de chore: (workflow): adopt foolproof manual file update process (3 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (3 days ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (3 days ago) <Bryce>
-- 8df08d7 feat: (parser): correctly convert mid-string tags to text (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
 
 ###>>> BRYDO-SYNC-POINT <<<###
+
+### `tests/test_default_filepath.py`
+###--- START: tests/test_default_filepath.py ---###
+
+#!/usr/bin/env python3
+"""
+Test script to verify all CLI commands work with default filepath
+"""
+
+import pytest
+from click.testing import CliRunner
+from otm.cli import cli
+import tempfile
+import os
+
+def test_all_commands_use_default_filepath(mocker, tmp_path):
+    """Test that all commands work without explicit filepath argument"""
+    
+    # Mock the get_default_todo_path to return our test file
+    test_file = tmp_path / "test_todo.txt"
+    test_file.write_text("""###---todo---###
+Test task @work p:2
+###---todo end---###
+###---ghosts---###
+###---ghosts end---###
+###---default values---###
+validation_enabled: false
+###---default values end---###
+""")
+    
+    mocker.patch('otm.cli.get_default_todo_path', return_value=str(test_file))
+    mocker.patch('otm.parser.date')
+    mocker.patch('otm.processor.date')
+    
+    runner = CliRunner()
+    
+    # Test process command without filepath
+    result = runner.invoke(cli, ['process'])
+    print(f"Process result: {result.exit_code}, output: {result.output}")
+    assert result.exit_code == 0, f"process failed: {result.output}"
+    
+    # Test list command without filepath  
+    result = runner.invoke(cli, ['list'])
+    print(f"List result: {result.exit_code}, output: {result.output}")
+    assert result.exit_code == 0, f"list failed: {result.output}"
+    
+    # Test add command without filepath
+    result = runner.invoke(cli, ['add', 'New test task'])
+    print(f"Add result: {result.exit_code}, output: {result.output}")
+    assert result.exit_code == 0, f"add failed: {result.output}"
+    
+    # Test done command without filepath (mark task 1 as done)
+    result = runner.invoke(cli, ['done', '1'])
+    print(f"Done result: {result.exit_code}, output: {result.output}")
+    assert result.exit_code == 0, f"done failed: {result.output}"
+    
+    # Test validate command without filepath
+    result = runner.invoke(cli, ['validate'])
+    print(f"Validate result: {result.exit_code}, output: {result.output}")
+    assert result.exit_code == 0, f"validate failed: {result.output}"
+    
+    print("✅ All commands successfully use default filepath!")
+
+if __name__ == "__main__":
+    # Run the test directly
+    import pytest
+    pytest.main([__file__, "-v"])
+
+###--- END: tests/test_default_filepath.py ---###
+
 
 ### `src/otm/brydo_config.py`
 ###--- START: src/otm/brydo_config.py ---###
@@ -4115,13 +4185,14 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 0bde8f6 fix: further fixing to default paths for arguments including process (1 second ago) <Bryce>
-- ac7901f fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (42 minutes ago) <Bryce>
-- bb1003b feat: supposed change of default todo directory but it didnt work (46 minutes ago) <Bryce>
+- 74a8049 fix: further fixing of defualt filepath for processing (0 seconds ago) <Bryce>
+- eb93cbb fix: further fixing to default paths for arguments including process (11 minutes ago) <Bryce>
+- ac7901f fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (52 minutes ago) <Bryce>
+- bb1003b feat: supposed change of default todo directory but it didnt work (57 minutes ago) <Bryce>
 - ec8083e feat: fixed bad implementation of the interactive init (4 hours ago) <Bryce>
 - f4cee41 feat: make persistant todo list location choice and interactive init (7 hours ago) <Bryce>
 - a0ea29f feat: improved init to ask for todo location (7 hours ago) <Bryce>
-- ec1a86b perf: performance tests succeeded (7 hours ago) <Bryce>
+- ec1a86b perf: performance tests succeeded (8 hours ago) <Bryce>
 - ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (23 hours ago) <Bryce>
 - b2a0617 feat: Feature 7.6 - Error Handling & Recovery (23 hours ago) <Bryce>
 - d78e3f6 feat: Query Engine Implementation (24 hours ago) <Bryce>
@@ -4134,7 +4205,6 @@ The last 20 commits to the repository.
 - e6b25de chore: (workflow): adopt foolproof manual file update process (3 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (3 days ago) <Bryce>
 - d460c5f feat: (postpone): implement full postpone and default value logic (3 days ago) <Bryce>
-- 8df08d7 feat: (parser): correctly convert mid-string tags to text (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -4392,6 +4462,7 @@ if __name__ == "__main__":
 {"session_id": "20250825_195538", "timestamp": "2025-08-25T19:58:44.765789", "action": "script:update_20250825_195538.py", "status": "success"}
 {"session_id": "20250825_195538", "timestamp": "2025-08-25T20:00:08.222565", "action": "script:update_20250825_195538.py", "status": "success"}
 {"session_id": "20250825_202540", "timestamp": "2025-08-25T20:26:03.358803", "action": "script:update_20250825_202540.py", "status": "success"}
+{"session_id": "20250825_203539", "timestamp": "2025-08-25T20:36:40.294165", "action": "script:update_20250825_203539.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
@@ -5541,11 +5612,13 @@ expose_virtual_tags: false
         sys.exit(1)
 
 @cli.command()
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 @click.option('--backup', '-b', is_flag=True, help='Create backup before processing')
 @click.option('--archive-path', help='Path for completed task archive')
 def process(filepath, backup, archive_path):
     """Process tasks from todo file."""
+    if filepath is None:
+        filepath = get_default_todo_path()
     if filepath is None:
         filepath = get_default_todo_path()
     try:
@@ -5608,10 +5681,12 @@ def query(query, saved, list_queries, filepath):
         sys.exit(1)
 
 @cli.command()
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 @click.option('--tag', help='Filter tasks by tag')
 def list(filepath, tag):
     """List all tasks."""
+    if filepath is None:
+        filepath = get_default_todo_path()
     if filepath is None:
         filepath = get_default_todo_path()
     try:
@@ -5650,7 +5725,7 @@ def add(description, filepath):
 
 @cli.command()
 @click.argument('task_number', type=int)
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 def done(task_number, filepath):
     """Mark a task as completed."""
     if filepath is None:
@@ -5673,7 +5748,7 @@ def done(task_number, filepath):
 @cli.command()
 @click.option('--fix', is_flag=True, help='Interactive mode to fix validation errors')
 @click.option('--strict', is_flag=True, help='Use strict validation mode')
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 def validate(fix, strict, filepath):
     """Validate tasks for errors and mark invalid ones."""
     if filepath is None:
@@ -5701,7 +5776,7 @@ def validate(fix, strict, filepath):
         sys.exit(1)
 
 @cli.command()
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 @click.option('--task-count', default=1000, type=int, help='Number of test tasks to generate')
 @click.option('--profile', is_flag=True, help='Run detailed profiling')
 def benchmark(filepath, task_count, profile):
@@ -8759,6 +8834,10 @@ FileNotFoundError: todo.txt not found: todo.txt
 2025-08-25 19:54:12 - root - INFO - Logging has been setup.
 2025-08-25 20:23:09 - root - INFO - Logging has been setup.
 2025-08-25 20:23:20 - root - INFO - Logging has been setup.
+2025-08-25 20:30:09 - root - INFO - Logging has been setup.
+2025-08-25 20:30:39 - root - INFO - Logging has been setup.
+2025-08-25 20:31:00 - root - INFO - Logging has been setup.
+2025-08-25 20:31:22 - root - INFO - Logging has been setup.
 
 ###--- END: todo.log ---###
 

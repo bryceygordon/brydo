@@ -87,11 +87,13 @@ expose_virtual_tags: false
         sys.exit(1)
 
 @cli.command()
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 @click.option('--backup', '-b', is_flag=True, help='Create backup before processing')
 @click.option('--archive-path', help='Path for completed task archive')
 def process(filepath, backup, archive_path):
     """Process tasks from todo file."""
+    if filepath is None:
+        filepath = get_default_todo_path()
     if filepath is None:
         filepath = get_default_todo_path()
     try:
@@ -154,10 +156,12 @@ def query(query, saved, list_queries, filepath):
         sys.exit(1)
 
 @cli.command()
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 @click.option('--tag', help='Filter tasks by tag')
 def list(filepath, tag):
     """List all tasks."""
+    if filepath is None:
+        filepath = get_default_todo_path()
     if filepath is None:
         filepath = get_default_todo_path()
     try:
@@ -196,7 +200,7 @@ def add(description, filepath):
 
 @cli.command()
 @click.argument('task_number', type=int)
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 def done(task_number, filepath):
     """Mark a task as completed."""
     if filepath is None:
@@ -219,7 +223,7 @@ def done(task_number, filepath):
 @cli.command()
 @click.option('--fix', is_flag=True, help='Interactive mode to fix validation errors')
 @click.option('--strict', is_flag=True, help='Use strict validation mode')
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 def validate(fix, strict, filepath):
     """Validate tasks for errors and mark invalid ones."""
     if filepath is None:
@@ -247,7 +251,7 @@ def validate(fix, strict, filepath):
         sys.exit(1)
 
 @cli.command()
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 @click.option('--task-count', default=1000, type=int, help='Number of test tasks to generate')
 @click.option('--profile', is_flag=True, help='Run detailed profiling')
 def benchmark(filepath, task_count, profile):
