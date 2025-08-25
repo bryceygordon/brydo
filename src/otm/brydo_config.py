@@ -15,7 +15,7 @@ class BrydoConfig:
     
     DEFAULT_CONFIG = {
         "todo_directory": str(Path.home()),
-        "todo_filename": "todo.txt",
+        "todo_filename": "todo.txt", 
         "done_filename": "done.txt",
         "version": "1.0.0"
     }

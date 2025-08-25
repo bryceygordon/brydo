@@ -174,9 +174,11 @@ def list(filepath, tag):
 
 @cli.command()
 @click.argument('description')
-@click.argument('filepath', default=None)
+@click.argument('filepath', default=None, required=False)
 def add(description, filepath):
     """Add a new task."""
+    if filepath is None:
+        filepath = get_default_todo_path()
     if filepath is None:
         filepath = get_default_todo_path()
     try:
@@ -191,6 +193,8 @@ def add(description, filepath):
 @click.argument('filepath', default=None)
 def done(task_number, filepath):
     """Mark a task as completed."""
+    if filepath is None:
+        filepath = get_default_todo_path()
     if filepath is None:
         filepath = get_default_todo_path()
     try:
