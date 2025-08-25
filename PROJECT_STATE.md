@@ -935,26 +935,26 @@ _This roadmap is a living document. Update progress and estimates as work procee
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 74a8049 fix: further fixing of defualt filepath for processing (0 seconds ago) <Bryce>
-- eb93cbb fix: further fixing to default paths for arguments including process (11 minutes ago) <Bryce>
-- ac7901f fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (52 minutes ago) <Bryce>
-- bb1003b feat: supposed change of default todo directory but it didnt work (57 minutes ago) <Bryce>
-- ec8083e feat: fixed bad implementation of the interactive init (4 hours ago) <Bryce>
-- f4cee41 feat: make persistant todo list location choice and interactive init (7 hours ago) <Bryce>
-- a0ea29f feat: improved init to ask for todo location (7 hours ago) <Bryce>
+- 72fe092 fix: fixing recurrence with rd: not showing (1 second ago) <Bryce>
+- bf1f7f5 fix: further fixing of defualt filepath for processing (52 minutes ago) <Bryce>
+- eb93cbb fix: further fixing to default paths for arguments including process (63 minutes ago) <Bryce>
+- ac7901f fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (2 hours ago) <Bryce>
+- bb1003b feat: supposed change of default todo directory but it didnt work (2 hours ago) <Bryce>
+- ec8083e feat: fixed bad implementation of the interactive init (5 hours ago) <Bryce>
+- f4cee41 feat: make persistant todo list location choice and interactive init (8 hours ago) <Bryce>
+- a0ea29f feat: improved init to ask for todo location (8 hours ago) <Bryce>
 - ec1a86b perf: performance tests succeeded (8 hours ago) <Bryce>
-- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (23 hours ago) <Bryce>
-- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (23 hours ago) <Bryce>
-- d78e3f6 feat: Query Engine Implementation (24 hours ago) <Bryce>
-- d82aebe feat: sql like query parsing (24 hours ago) <Bryce>
-- 9432a15 feat: feat(display): implement advanced display system (30 hours ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (31 hours ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (31 hours ago) <Bryce>
+- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (24 hours ago) <Bryce>
+- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (24 hours ago) <Bryce>
+- d78e3f6 feat: Query Engine Implementation (25 hours ago) <Bryce>
+- d82aebe feat: sql like query parsing (25 hours ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (31 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (32 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (32 hours ago) <Bryce>
 - c64336b feat: project mananager 1 (2 days ago) <Bryce>
 - 5632b7a feat: fully ghost task implementation (2 days ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (3 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (3 days ago) <Bryce>
-- d460c5f feat: (postpone): implement full postpone and default value logic (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 ###-- findme <--so i can find this placed
@@ -4185,26 +4185,26 @@ def update_git_log_in_state_file():
 The last 20 commits to the repository.
 
 ###--- START: GIT_LOG ---###
-- 74a8049 fix: further fixing of defualt filepath for processing (0 seconds ago) <Bryce>
-- eb93cbb fix: further fixing to default paths for arguments including process (11 minutes ago) <Bryce>
-- ac7901f fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (52 minutes ago) <Bryce>
-- bb1003b feat: supposed change of default todo directory but it didnt work (57 minutes ago) <Bryce>
-- ec8083e feat: fixed bad implementation of the interactive init (4 hours ago) <Bryce>
-- f4cee41 feat: make persistant todo list location choice and interactive init (7 hours ago) <Bryce>
-- a0ea29f feat: improved init to ask for todo location (7 hours ago) <Bryce>
+- 72fe092 fix: fixing recurrence with rd: not showing (1 second ago) <Bryce>
+- bf1f7f5 fix: further fixing of defualt filepath for processing (52 minutes ago) <Bryce>
+- eb93cbb fix: further fixing to default paths for arguments including process (63 minutes ago) <Bryce>
+- ac7901f fix: fixed the default path to be the home folder for the todo.tx and removed the requirement to have file path in the add line for adding tasks (2 hours ago) <Bryce>
+- bb1003b feat: supposed change of default todo directory but it didnt work (2 hours ago) <Bryce>
+- ec8083e feat: fixed bad implementation of the interactive init (5 hours ago) <Bryce>
+- f4cee41 feat: make persistant todo list location choice and interactive init (8 hours ago) <Bryce>
+- a0ea29f feat: improved init to ask for todo location (8 hours ago) <Bryce>
 - ec1a86b perf: performance tests succeeded (8 hours ago) <Bryce>
-- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (23 hours ago) <Bryce>
-- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (23 hours ago) <Bryce>
-- d78e3f6 feat: Query Engine Implementation (24 hours ago) <Bryce>
-- d82aebe feat: sql like query parsing (24 hours ago) <Bryce>
-- 9432a15 feat: feat(display): implement advanced display system (30 hours ago) <Bryce>
-- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (31 hours ago) <Bryce>
-- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (31 hours ago) <Bryce>
+- ff73a6f feat: Feature 7.6 - Error Handling & Recovery fix repair test suite and fix critical bugs in cli, query, and display modules (24 hours ago) <Bryce>
+- b2a0617 feat: Feature 7.6 - Error Handling & Recovery (24 hours ago) <Bryce>
+- d78e3f6 feat: Query Engine Implementation (25 hours ago) <Bryce>
+- d82aebe feat: sql like query parsing (25 hours ago) <Bryce>
+- 9432a15 feat: feat(display): implement advanced display system (31 hours ago) <Bryce>
+- c7e01b4 fix: fix(core, parser): resolve archiving and parsing test failures,This commit addresses two critical test failures and improves core processing logic. The `ArchiveProcessor` is now correctly instantiated and executed within `process_tasks`, allowing for configurable archiving of completed tasks. This resolves the failure in `test_configurable_archive_path`.A faulty assertion in `test_parser_strips_tags_from_middle_of_string_correctly` has been corrected to align with the parser's correct behavior.Refactors `process_tasks` to eliminate a redundant processor loop, improving efficiency and preventing tasks from being processed twice (32 hours ago) <Bryce>
+- 2b504e7 fix: fix(core, parser): resolve archiving and parsing test failures (32 hours ago) <Bryce>
 - c64336b feat: project mananager 1 (2 days ago) <Bryce>
 - 5632b7a feat: fully ghost task implementation (2 days ago) <Bryce>
 - e6b25de chore: (workflow): adopt foolproof manual file update process (3 days ago) <Bryce>
 - 8649a51 docs: updated roadmap and changelog (3 days ago) <Bryce>
-- d460c5f feat: (postpone): implement full postpone and default value logic (3 days ago) <Bryce>
 
 ###--- END: GIT_LOG ---###
 """
@@ -4463,6 +4463,7 @@ if __name__ == "__main__":
 {"session_id": "20250825_195538", "timestamp": "2025-08-25T20:00:08.222565", "action": "script:update_20250825_195538.py", "status": "success"}
 {"session_id": "20250825_202540", "timestamp": "2025-08-25T20:26:03.358803", "action": "script:update_20250825_202540.py", "status": "success"}
 {"session_id": "20250825_203539", "timestamp": "2025-08-25T20:36:40.294165", "action": "script:update_20250825_203539.py", "status": "success"}
+{"session_id": "20250825_212909", "timestamp": "2025-08-25T21:29:24.267229", "action": "script:update_20250825_212909.py", "status": "success"}
 
 ###--- END: AI_SESSIONS.log ---###
 
@@ -7850,6 +7851,7 @@ tests/test_cli.py
 tests/test_composer.py
 tests/test_config.py
 tests/test_constructors.py
+tests/test_default_filepath.py
 tests/test_display_system.py
 tests/test_end_to_end.py
 tests/test_error_handling.py
@@ -8838,6 +8840,242 @@ FileNotFoundError: todo.txt not found: todo.txt
 2025-08-25 20:30:39 - root - INFO - Logging has been setup.
 2025-08-25 20:31:00 - root - INFO - Logging has been setup.
 2025-08-25 20:31:22 - root - INFO - Logging has been setup.
+2025-08-25 20:43:18 - root - INFO - Logging has been setup.
+2025-08-25 20:43:23 - root - INFO - Logging has been setup.
+2025-08-25 20:43:23 - otm.lock - INFO - Lock acquired. PID: 9527
+2025-08-25 20:43:23 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 20:43:23 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 20:43:23 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-25 20:43:23 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-25 20:43:23 - otm.config - WARNING - Section 'constructors' not found in the file.
+2025-08-25 20:43:23 - otm.config - WARNING - Section 'colors' not found in the file.
+2025-08-25 20:43:23 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 20:43:23 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 20:43:23 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 20:43:23 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-25 20:43:23 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-25 20:43:23 - otm.config - WARNING - Section 'constructors' not found in the file.
+2025-08-25 20:43:23 - otm.config - WARNING - Section 'colors' not found in the file.
+2025-08-25 20:43:23 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 20:43:23 - otm.parser - INFO - Parsed 10 regular, 0 ghost, and 0 no tasks.
+2025-08-25 20:43:23 - otm.core - INFO - Before validation: 10 tasks
+2025-08-25 20:43:23 - otm.core - INFO - After validation: 10 tasks
+2025-08-25 20:43:23 - otm.processor - INFO - Applying constructors...
+2025-08-25 20:43:23 - otm.processor - INFO - Processing ghost task creation...
+2025-08-25 20:43:23 - otm.processor - WARNING - Error calculating recurrence: unknown parameter 'RULE'
+2025-08-25 20:43:23 - otm.processor - WARNING - Error calculating recurrence: unknown parameter 'RULE'
+2025-08-25 20:43:23 - otm.processor - INFO - Postponing tasks...
+2025-08-25 20:43:23 - otm.processor - INFO - Processing cascade completions...
+2025-08-25 20:43:23 - otm.processor - INFO - Processing @@no task segregation...
+2025-08-25 20:43:23 - otm.sorter - INFO - Sorting tasks...
+2025-08-25 20:43:23 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-25 20:43:23 - otm.core - INFO - Archiving completed tasks to /home/bryceg/done.txt
+2025-08-25 20:43:23 - otm.processor - INFO - Processing task archiving...
+2025-08-25 20:43:23 - otm.processor - INFO - Archived 1 completed tasks
+2025-08-25 20:43:23 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-25 20:43:23 - otm.lock - INFO - Lock released.
+2025-08-25 20:51:36 - root - INFO - Logging has been setup.
+2025-08-25 20:51:36 - otm.lock - INFO - Lock acquired. PID: 9952
+2025-08-25 20:51:36 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 20:51:36 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 20:51:36 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-25 20:51:36 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-25 20:51:36 - otm.config - WARNING - Section 'constructors' not found in the file.
+2025-08-25 20:51:36 - otm.config - WARNING - Section 'colors' not found in the file.
+2025-08-25 20:51:36 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 20:51:36 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 20:51:36 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 20:51:36 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-25 20:51:36 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-25 20:51:36 - otm.config - WARNING - Section 'constructors' not found in the file.
+2025-08-25 20:51:36 - otm.config - WARNING - Section 'colors' not found in the file.
+2025-08-25 20:51:36 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 20:51:36 - otm.parser - INFO - Parsed 10 regular, 1 ghost, and 0 no tasks.
+2025-08-25 20:51:36 - otm.core - INFO - Before validation: 11 tasks
+2025-08-25 20:51:36 - otm.validator - WARNING - Found 1 validation errors
+2025-08-25 20:51:36 - otm.validator - WARNING - RECURRENCE_FORMAT: Invalid recurrence keys: ['freq', 'by'] (line 10)
+2025-08-25 20:51:36 - otm.core - INFO - After validation: 11 tasks
+2025-08-25 20:51:36 - otm.core - INFO - Validated tasks: 1 errors found and marked
+2025-08-25 20:51:36 - otm.core - INFO - Tasks marked as invalid: 1
+2025-08-25 20:51:36 - otm.core - INFO -   Invalid task: 'new task' - tags: ['@@invalid', "@@error(Invalid recurrence keys: ['freq', 'by'])"]
+2025-08-25 20:51:36 - otm.processor - INFO - Applying constructors...
+2025-08-25 20:51:36 - otm.processor - INFO - Processing ghost task creation...
+2025-08-25 20:51:36 - otm.processor - WARNING - Error calculating recurrence: unknown parameter 'BY'
+2025-08-25 20:51:36 - otm.processor - WARNING - Error calculating recurrence: unknown parameter 'BY'
+2025-08-25 20:51:36 - otm.processor - INFO - Postponing tasks...
+2025-08-25 20:51:36 - otm.processor - INFO - Processing cascade completions...
+2025-08-25 20:51:36 - otm.processor - INFO - Processing @@no task segregation...
+2025-08-25 20:51:36 - otm.sorter - INFO - Sorting tasks...
+2025-08-25 20:51:36 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-25 20:51:36 - otm.core - INFO - Archiving completed tasks to /home/bryceg/done.txt
+2025-08-25 20:51:36 - otm.processor - INFO - Processing task archiving...
+2025-08-25 20:51:36 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-25 20:51:36 - otm.lock - INFO - Lock released.
+2025-08-25 21:09:42 - root - INFO - Logging has been setup.
+2025-08-25 21:09:42 - otm.lock - INFO - Lock acquired. PID: 25616
+2025-08-25 21:09:42 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:09:42 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 21:09:42 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-25 21:09:42 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-25 21:09:42 - otm.config - WARNING - Section 'constructors' not found in the file.
+2025-08-25 21:09:42 - otm.config - WARNING - Section 'colors' not found in the file.
+2025-08-25 21:09:42 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:09:42 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:09:42 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 21:09:42 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-25 21:09:42 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-25 21:09:42 - otm.config - WARNING - Section 'constructors' not found in the file.
+2025-08-25 21:09:42 - otm.config - WARNING - Section 'colors' not found in the file.
+2025-08-25 21:09:42 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:09:42 - otm.parser - INFO - Parsed 11 regular, 2 ghost, and 0 no tasks.
+2025-08-25 21:09:42 - otm.core - INFO - Before validation: 13 tasks
+2025-08-25 21:09:42 - otm.validator - WARNING - Found 1 validation errors
+2025-08-25 21:09:42 - otm.validator - WARNING - RECURRENCE_FORMAT: Invalid recurrence keys: ['byday', 'freq'] (line 11)
+2025-08-25 21:09:42 - otm.core - INFO - After validation: 13 tasks
+2025-08-25 21:09:42 - otm.core - INFO - Validated tasks: 1 errors found and marked
+2025-08-25 21:09:42 - otm.core - INFO - Tasks marked as invalid: 1
+2025-08-25 21:09:42 - otm.core - INFO -   Invalid task: 'this task is monday weekly' - tags: ['@@invalid', "@@error(Invalid recurrence keys: ['byday', 'freq'])"]
+2025-08-25 21:09:42 - otm.processor - INFO - Applying constructors...
+2025-08-25 21:09:42 - otm.processor - INFO - Processing ghost task creation...
+2025-08-25 21:09:42 - otm.processor - INFO - Postponing tasks...
+2025-08-25 21:09:42 - otm.processor - INFO - Processing cascade completions...
+2025-08-25 21:09:42 - otm.processor - INFO - Processing @@no task segregation...
+2025-08-25 21:09:42 - otm.sorter - INFO - Sorting tasks...
+2025-08-25 21:09:42 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-25 21:09:42 - otm.core - INFO - Archiving completed tasks to /home/bryceg/done.txt
+2025-08-25 21:09:42 - otm.processor - INFO - Processing task archiving...
+2025-08-25 21:09:42 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-25 21:09:42 - otm.lock - INFO - Lock released.
+2025-08-25 21:15:08 - root - INFO - Logging has been setup.
+2025-08-25 21:15:08 - otm.lock - INFO - Lock acquired. PID: 25799
+2025-08-25 21:15:08 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:15:08 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 21:15:08 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-25 21:15:08 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-25 21:15:08 - otm.config - WARNING - Section 'constructors' not found in the file.
+2025-08-25 21:15:08 - otm.config - WARNING - Section 'colors' not found in the file.
+2025-08-25 21:15:08 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:15:08 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:15:08 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 21:15:08 - otm.config - WARNING - Section 'tags' not found in the file.
+2025-08-25 21:15:08 - otm.config - WARNING - Section 'alias' not found in the file.
+2025-08-25 21:15:08 - otm.config - WARNING - Section 'constructors' not found in the file.
+2025-08-25 21:15:08 - otm.config - WARNING - Section 'colors' not found in the file.
+2025-08-25 21:15:08 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:15:08 - otm.parser - INFO - Parsed 11 regular, 3 ghost, and 0 no tasks.
+2025-08-25 21:15:08 - otm.core - INFO - Before validation: 14 tasks
+2025-08-25 21:15:08 - otm.core - INFO - After validation: 14 tasks
+2025-08-25 21:15:08 - otm.processor - INFO - Applying constructors...
+2025-08-25 21:15:08 - otm.processor - INFO - Processing ghost task creation...
+2025-08-25 21:15:08 - otm.processor - INFO - Postponing tasks...
+2025-08-25 21:15:08 - otm.processor - INFO - Processing cascade completions...
+2025-08-25 21:15:08 - otm.processor - INFO - Processing @@no task segregation...
+2025-08-25 21:15:08 - otm.sorter - INFO - Sorting tasks...
+2025-08-25 21:15:08 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-25 21:15:08 - otm.core - INFO - Archiving completed tasks to /home/bryceg/done.txt
+2025-08-25 21:15:08 - otm.processor - INFO - Processing task archiving...
+2025-08-25 21:15:08 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-25 21:15:08 - otm.lock - INFO - Lock released.
+2025-08-25 21:16:46 - root - INFO - Logging has been setup.
+2025-08-25 21:16:46 - otm.lock - INFO - Lock acquired. PID: 25915
+2025-08-25 21:16:46 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:16:46 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:16:46 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:16:46 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:16:46 - otm.parser - INFO - Parsed 11 regular, 3 ghost, and 0 no tasks.
+2025-08-25 21:16:46 - otm.core - INFO - Before validation: 14 tasks
+2025-08-25 21:16:46 - otm.core - INFO - After validation: 14 tasks
+2025-08-25 21:16:46 - otm.processor - INFO - Applying constructors...
+2025-08-25 21:16:46 - otm.processor - INFO - Processing ghost task creation...
+2025-08-25 21:16:46 - otm.processor - INFO - Postponing tasks...
+2025-08-25 21:16:46 - otm.processor - INFO - Processing cascade completions...
+2025-08-25 21:16:46 - otm.processor - INFO - Processing @@no task segregation...
+2025-08-25 21:16:46 - otm.sorter - INFO - Sorting tasks...
+2025-08-25 21:16:46 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-25 21:16:46 - otm.core - INFO - Archiving completed tasks to /home/bryceg/done.txt
+2025-08-25 21:16:46 - otm.processor - INFO - Processing task archiving...
+2025-08-25 21:16:46 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-25 21:16:46 - otm.lock - INFO - Lock released.
+2025-08-25 21:19:44 - root - INFO - Logging has been setup.
+2025-08-25 21:19:44 - otm.core - INFO - Added task: 'Weekly team meeting r:freq=weekly;byday=MO'
+2025-08-25 21:20:50 - root - INFO - Logging has been setup.
+2025-08-25 21:20:50 - otm.lock - INFO - Lock acquired. PID: 26092
+2025-08-25 21:20:50 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:20:50 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 21:20:50 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:20:50 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:20:50 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 21:20:50 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:20:50 - otm.parser - INFO - Parsed 12 regular, 3 ghost, and 0 no tasks.
+2025-08-25 21:20:50 - otm.core - INFO - Before validation: 15 tasks
+2025-08-25 21:20:50 - otm.validator - WARNING - Found 1 validation errors
+2025-08-25 21:20:50 - otm.validator - WARNING - RECURRENCE_FORMAT: Invalid recurrence keys: ['freq', 'byday'] (line 12)
+2025-08-25 21:20:50 - otm.core - INFO - After validation: 15 tasks
+2025-08-25 21:20:50 - otm.core - INFO - Validated tasks: 1 errors found and marked
+2025-08-25 21:20:50 - otm.core - INFO - Tasks marked as invalid: 1
+2025-08-25 21:20:50 - otm.core - INFO -   Invalid task: 'Weekly team meeting' - tags: ['@@invalid', "@@error(Invalid recurrence keys: ['freq', 'byday'])"]
+2025-08-25 21:20:50 - otm.processor - INFO - Applying constructors...
+2025-08-25 21:20:50 - otm.processor - INFO - Processing ghost task creation...
+2025-08-25 21:20:51 - otm.processor - INFO - Postponing tasks...
+2025-08-25 21:20:51 - otm.processor - INFO - Processing cascade completions...
+2025-08-25 21:20:51 - otm.processor - INFO - Processing @@no task segregation...
+2025-08-25 21:20:51 - otm.sorter - INFO - Sorting tasks...
+2025-08-25 21:20:51 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-25 21:20:51 - otm.core - INFO - Archiving completed tasks to /home/bryceg/done.txt
+2025-08-25 21:20:51 - otm.processor - INFO - Processing task archiving...
+2025-08-25 21:20:51 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-25 21:20:51 - otm.lock - INFO - Lock released.
+2025-08-25 21:23:20 - root - INFO - Logging has been setup.
+2025-08-25 21:23:20 - otm.core - INFO - Added task: 'Test weekly meeting r:freq=weekly'
+2025-08-25 21:23:36 - root - INFO - Logging has been setup.
+2025-08-25 21:23:36 - otm.lock - INFO - Lock acquired. PID: 26199
+2025-08-25 21:23:36 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:23:36 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 21:23:36 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:23:36 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:23:36 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 21:23:36 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:23:36 - otm.parser - INFO - Parsed 13 regular, 4 ghost, and 0 no tasks.
+2025-08-25 21:23:36 - otm.core - INFO - Before validation: 17 tasks
+2025-08-25 21:23:36 - otm.validator - WARNING - Found 1 validation errors
+2025-08-25 21:23:36 - otm.validator - WARNING - RECURRENCE_FORMAT: Invalid recurrence keys: ['freq'] (line 13)
+2025-08-25 21:23:36 - otm.core - INFO - After validation: 17 tasks
+2025-08-25 21:23:36 - otm.core - INFO - Validated tasks: 1 errors found and marked
+2025-08-25 21:23:36 - otm.core - INFO - Tasks marked as invalid: 1
+2025-08-25 21:23:36 - otm.core - INFO -   Invalid task: 'Test weekly meeting' - tags: ['@@invalid', "@@error(Invalid recurrence keys: ['freq'])"]
+2025-08-25 21:23:36 - otm.processor - INFO - Applying constructors...
+2025-08-25 21:23:36 - otm.processor - INFO - Processing ghost task creation...
+2025-08-25 21:23:36 - otm.processor - INFO - Postponing tasks...
+2025-08-25 21:23:36 - otm.processor - INFO - Processing cascade completions...
+2025-08-25 21:23:36 - otm.processor - INFO - Processing @@no task segregation...
+2025-08-25 21:23:36 - otm.sorter - INFO - Sorting tasks...
+2025-08-25 21:23:36 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-25 21:23:36 - otm.core - INFO - Archiving completed tasks to /home/bryceg/done.txt
+2025-08-25 21:23:36 - otm.processor - INFO - Processing task archiving...
+2025-08-25 21:23:36 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-25 21:23:36 - otm.lock - INFO - Lock released.
+2025-08-25 21:24:34 - root - INFO - Logging has been setup.
+2025-08-25 21:24:34 - otm.core - INFO - Added task: 'Test weekly meeting number two r:freq=weekly'
+2025-08-25 21:24:36 - root - INFO - Logging has been setup.
+2025-08-25 21:24:36 - otm.lock - INFO - Lock acquired. PID: 26278
+2025-08-25 21:24:36 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:24:36 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 21:24:36 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:24:36 - otm.config - INFO - Loading and parsing configuration from: /home/bryceg/todo.txt
+2025-08-25 21:24:36 - otm.config - WARNING - Section 'no' not found in the file.
+2025-08-25 21:24:36 - otm.config - INFO - Successfully parsed all configuration sections.
+2025-08-25 21:24:36 - otm.parser - INFO - Parsed 14 regular, 5 ghost, and 0 no tasks.
+2025-08-25 21:24:36 - otm.processor - INFO - Applying constructors...
+2025-08-25 21:24:36 - otm.processor - INFO - Processing ghost task creation...
+2025-08-25 21:24:36 - otm.processor - INFO - Postponing tasks...
+2025-08-25 21:24:36 - otm.processor - INFO - Processing cascade completions...
+2025-08-25 21:24:36 - otm.processor - INFO - Processing @@no task segregation...
+2025-08-25 21:24:36 - otm.sorter - INFO - Sorting tasks...
+2025-08-25 21:24:36 - otm.sorter - INFO - Tasks sorted successfully.
+2025-08-25 21:24:36 - otm.core - INFO - Archiving completed tasks to /home/bryceg/done.txt
+2025-08-25 21:24:36 - otm.processor - INFO - Processing task archiving...
+2025-08-25 21:24:36 - otm.file_manager - INFO - Successfully wrote to /home/bryceg/todo.txt
+2025-08-25 21:24:36 - otm.lock - INFO - Lock released.
 
 ###--- END: todo.log ---###
 
