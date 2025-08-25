@@ -224,11 +224,11 @@ def spawn_project(ghost_project, spawn_date):
 
 #### Success Criteria
 
-- [ ] Parent completion cascades to all descendants
-- [ ] @@project and @@child tags properly assigned
-- [ ] Project ghosts spawn complete structure
-- [ ] Child dates maintain relative offsets
-- [ ] No regression in existing functionality
+- [x] Parent completion cascades to all descendants
+- [x] @@project and @@child tags properly assigned
+- [x] Project ghosts spawn complete structure
+- [x] Child dates maintain relative offsets
+- [x] No regression in existing functionality
 
 ---
 
@@ -367,9 +367,9 @@ Rich terminal output with configurable colorization and tag inheritance.
 - src/otm/composer.py
 
 ### Next Steps:
-- [ ] Create test suite (tests/test_display_system.py)
-- [ ] Implement TagFilter class for tag inheritance
-- [ ] Implement ColorizedDisplay class for rich terminal output
+- [x] Create test suite (tests/test_display_system.py)
+- [x] Implement TagFilter class for tag inheritance
+- [x] Implement ColorizedDisplay class for rich terminal output
 
 ---
 
@@ -501,13 +501,13 @@ def compose_line(self, task, config):
 
 #### Success Criteria
 
-- [ ] Parent tag filtering includes all children
-- [ ] @private tag excludes from parent filters
-- [ ] Colors follow hierarchy (@@no overrides @@overdue)
-- [ ] Due dates colored by status
-- [ ] Virtual tags conditionally exposed
-- [ ] Works in 16-color terminals
-- [ ] Config fully customizable
+- [x] Parent tag filtering includes all children
+- [x] @private tag excludes from parent filters
+- [x] Colors follow hierarchy (@@no overrides @@overdue)
+- [x] Due dates colored by status
+- [x] Virtual tags conditionally exposed
+- [x] Works in 16-color terminals
+- [x] Config fully customizable
 
 ---
 
@@ -627,13 +627,13 @@ def query(query, saved):
 
 #### Success Criteria
 
-- [ ] SQL-like syntax fully supported
-- [ ] Regex patterns work correctly
-- [ ] Date ranges and relative dates work
-- [ ] Fuzzy matching for text search
-- [ ] Saved queries load from config
-- [ ] Performance < 100ms for 1000 tasks
-- [ ] Clear error messages for invalid queries
+- [x] SQL-like syntax fully supported
+- [x] Regex patterns work correctly
+- [x] Date ranges and relative dates work
+- [x] Fuzzy matching for text search
+- [x] Saved queries load from config
+- [x] Performance < 100ms for 1000 tasks
+- [x] Clear error messages for invalid queries
 
 ---
 
@@ -710,11 +710,11 @@ def process_tasks_with_recovery(filepath):
 
 #### Success Criteria
 
-- [ ] Invalid tasks marked but don't crash system
-- [ ] Strict mode enforces validation
-- [ ] Clear error reporting
-- [ ] Recovery allows partial processing
-- [ ] User can easily find/fix invalid tasks
+- [x] Invalid tasks marked but don't crash system
+- [x] Strict mode enforces validation
+- [x] Clear error reporting
+- [x] Recovery allows partial processing
+- [x] User can easily find/fix invalid tasks
 
 ---
 

@@ -19,12 +19,20 @@ def mock_home_dir(mocker, tmp_path):
 
 def test_init_command(tmp_path):
     runner = CliRunner()
-    # With the refactor, this now correctly uses the mocked home dir
-    result = runner.invoke(cli, ['init'])
-    assert result.exit_code == 0
-    assert "Created a new file" in result.output
-    assert os.path.exists(tmp_path / 'todo.txt')
-    result_rerun = runner.invoke(cli, ['init'])
+    todo_file = tmp_path / "todo.txt"
+
+    # Test non-interactively by providing the correct --path option
+    result = runner.invoke(cli, ['init', '--path', str(todo_file)])
+
+    # Use a simple, single-line assertion. Pytest will print the output on failure.
+    assert result.exit_code == 0, result.output
+
+    # Check for the expected success message with the full path
+    assert f"✅ Created todo file at {str(todo_file)}" in result.output
+    assert todo_file.exists()
+
+    # Test running init again to ensure it reports the file exists
+    result_rerun = runner.invoke(cli, ['init', '--path', str(todo_file)])
     assert "already exists" in result_rerun.output
 
 def test_process_command(tmp_path, mocker):
